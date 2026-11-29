@@ -40,7 +40,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 
 			// Read the module mark
 			moduleStream.Seek(26, SeekOrigin.Begin);
-			string mark4 = moduleStream.ReadMark(4);
+			string mark4 = moduleStream.ReadMark(4, false);
 			string mark3 = mark4.Substring(0, 3);
 
 			// Check the mark
