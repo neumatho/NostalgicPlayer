@@ -19,7 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Krypton.Toolkit" Version="85.24.10.288" />
+    <PackageReference Include="Krypton.Toolkit" Version="110.26.11.334" />
   </ItemGroup>
 
   <ItemGroup>
