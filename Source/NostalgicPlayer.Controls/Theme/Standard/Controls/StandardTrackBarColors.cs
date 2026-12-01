@@ -15,8 +15,6 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard.Controls
 	{
 		private readonly IButtonColors buttonColors = new StandardButtonColors();
 
-		private static readonly Color backgroundColor = Color.FromArgb(240, 240, 240);
-
 		private static readonly Color normalTrackBorderColor = Color.FromArgb(171, 186, 208);
 		private static readonly Color normalTrackBackgroundColor = Color.FromArgb(225, 230, 238);
 		private static readonly Color normalTrackFillStartColor = Color.FromArgb(117, 158, 220);
@@ -28,15 +26,6 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard.Controls
 		private static readonly Color disabledTrackFillStartColor = Color.FromArgb(200, 200, 200);
 		private static readonly Color disabledTrackFillStopColor = Color.FromArgb(200, 200, 200);
 		private static readonly Color disabledTickColor = Color.FromArgb(200, 200, 200);
-
-		/********************************************************************/
-		/// <summary>
-		///
-		/// </summary>
-		/********************************************************************/
-		public Color BackgroundColor => backgroundColor;
-
-
 
 		/********************************************************************/
 		/// <summary>

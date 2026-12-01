@@ -13,9 +13,6 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls
 	public interface ITrackBarColors
 	{
 		/// <summary></summary>
-		Color BackgroundColor { get; }
-
-		/// <summary></summary>
 		Color NormalTrackBorderColor { get; }
 		/// <summary></summary>
 		Color NormalTrackBackgroundColor { get; }

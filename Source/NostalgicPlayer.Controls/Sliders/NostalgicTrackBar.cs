@@ -152,7 +152,7 @@ namespace Polycode.NostalgicPlayer.Controls.Sliders
 		/********************************************************************/
 		public NostalgicTrackBar()
 		{
-			SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+			SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
 
 			Size = new Size(150, 45);
 
@@ -796,7 +796,7 @@ namespace Polycode.NostalgicPlayer.Controls.Sliders
 
 			StateColors stateColors = GetColors();
 
-			DrawBackground(g);
+			ClearBackground(g);
 
 			LayoutInfo layoutInfo = ComputeLayout();
 
@@ -1100,14 +1100,34 @@ namespace Polycode.NostalgicPlayer.Controls.Sliders
 
 		/********************************************************************/
 		/// <summary>
-		/// Draw the control background
+		/// Clear the background with the parent background, so the control
+		/// blends in with whatever sits behind it
 		/// </summary>
 		/********************************************************************/
-		private void DrawBackground(Graphics g)
+		private void ClearBackground(Graphics g)
 		{
-			using (SolidBrush brush = new SolidBrush(colors.BackgroundColor))
+			if (Parent != null)
 			{
-				g.FillRectangle(brush, ClientRectangle);
+				GraphicsState state = g.Save();
+
+				try
+				{
+					// Shift so we paint the part of the parent that sits "under" us
+					g.TranslateTransform(-Left, -Top);
+
+					Rectangle parentRect = new Rectangle(Point.Empty, Parent.ClientSize);
+
+					using (PaintEventArgs e = new PaintEventArgs(g, parentRect))
+					{
+						// Ask parent to paint its background + foreground (foreground needed if it draws custom stuff behind children)
+						InvokePaintBackground(Parent, e);
+						InvokePaint(Parent, e);
+					}
+				}
+				finally
+				{
+					g.Restore(state);
+				}
 			}
 		}
 
