@@ -60,7 +60,25 @@ namespace Polycode.NostalgicPlayer.Controls.Inputs
 		#region Redirected properties
 		/********************************************************************/
 		/// <summary>
-		/// 
+		/// The maximum number of characters the user can type into the
+		/// text box
+		/// </summary>
+		/********************************************************************/
+		[Category("Behavior")]
+		[Description("Specifies the maximum number of characters that can be entered into the edit control.")]
+		[DefaultValue(int.MaxValue)]
+		public int MaxLength
+		{
+			get => nostalgicTextBoxInternal.MaxLength;
+
+			set => nostalgicTextBoxInternal.MaxLength = value;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
 		/// </summary>
 		/********************************************************************/
 		[Browsable(false)]
