@@ -4,6 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -37,6 +38,11 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		private IFonts fonts;
 
 		private FontConfiguration fontConfiguration;
+
+		// The header height used in the last layout pass. Starts at 0, since
+		// there is no text when the children are added in InitializeComponent
+		private int lastHeaderHeight;
+		private bool adjustingChildren;
 
 		/********************************************************************/
 		/// <summary>
@@ -185,6 +191,62 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 
 		/********************************************************************/
 		/// <summary>
+		/// Keep the children at their designed positions when the header
+		/// height changes (theme or font set after the children have been
+		/// placed, or the text changed)
+		/// </summary>
+		/********************************************************************/
+		protected override void OnLayout(LayoutEventArgs levent)
+		{
+			int header = HeaderHeight;
+
+			if (adjustingChildren || (header == lastHeaderHeight))
+			{
+				base.OnLayout(levent);
+				return;
+			}
+
+			lastHeaderHeight = header;
+
+			// WinForms remembers the anchor distances relative to the
+			// DisplayRectangle at the time a child got its bounds. Since the
+			// header is part of the DisplayRectangle, those distances are now
+			// stale, and the layout would move some of the children (e.g.
+			// AutoSize ones) by the header difference. Remember where the top
+			// anchored children are, so they can be put back afterwards
+			List<(Control Control, int Top)> savedPositions = new List<(Control, int)>();
+
+			foreach (Control ctrl in Controls)
+			{
+				if ((ctrl.Dock == DockStyle.None) && ((ctrl.Anchor & AnchorStyles.Top) != 0))
+					savedPositions.Add((ctrl, ctrl.Top));
+			}
+
+			base.OnLayout(levent);
+
+			// Moving a child back makes WinForms recalculate its anchor
+			// distances relative to the new DisplayRectangle, so it will
+			// stay put in future layout passes
+			adjustingChildren = true;
+
+			try
+			{
+				foreach ((Control ctrl, int top) in savedPositions)
+				{
+					if (ctrl.Top != top)
+						ctrl.Top = top;
+				}
+			}
+			finally
+			{
+				adjustingChildren = false;
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Repaint when the size changes so the rounded border stays sharp
 		/// </summary>
 		/********************************************************************/
@@ -228,9 +290,14 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		{
 			get
 			{
+				if (string.IsNullOrEmpty(Text))
+					return 0;
+
+				// The font is not available until the theme has been set,
+				// which can happen after the first layout pass
 				Font font = GetFont();
 
-				return string.IsNullOrEmpty(Text) ? 0 : font.Height;
+				return font?.Height ?? 0;
 			}
 		}
 		#endregion
@@ -243,7 +310,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		/********************************************************************/
 		private Font GetFont()
 		{
-			return fontConfiguration?.Font ?? fonts.GroupFont;
+			return fontConfiguration?.Font ?? fonts?.GroupFont;
 		}
 
 
@@ -268,7 +335,11 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 			}
 
 			if (header > 0)
-				TextRenderer.DrawText(g, Text, font, new Point(TextOffset, 0), colors.HeaderColor);
+			{
+				// Preserve the transform and clipping, since transparent
+				// children paint us translated into their own background
+				TextRenderer.DrawText(g, Text, font, new Point(TextOffset, 0), colors.HeaderColor, TextFormatFlags.PreserveGraphicsTranslateTransform | TextFormatFlags.PreserveGraphicsClipping);
+			}
 		}
 
 
