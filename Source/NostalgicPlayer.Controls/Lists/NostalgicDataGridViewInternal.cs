@@ -37,6 +37,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		private NostalgicDataGridView parentControl;
 
 		private bool updatingScrollBars;
+		private bool resizingRows;
 
 		private struct HeaderStateColors
 		{
@@ -141,6 +142,32 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			parentControl.Resize += ParentControl_Resize;
 
 			InitializeScrollBars();
+			UpdateScrollBars();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Resize all rows to fit their content and update the scrollbars
+		/// afterwards, since the number of displayed rows may have changed
+		/// </summary>
+		/********************************************************************/
+		public new void AutoResizeRows()
+		{
+			// Each row height change would otherwise update the scrollbars,
+			// so do it once when all rows have been resized
+			resizingRows = true;
+
+			try
+			{
+				base.AutoResizeRows();
+			}
+			finally
+			{
+				resizingRows = false;
+			}
+
 			UpdateScrollBars();
 		}
 		#endregion
@@ -343,6 +370,22 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			UpdateScrollBars();
 
 			base.OnRowsAdded(e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// The number of rows that can be displayed depends on the row
+		/// heights, so the scrollbars need to be updated
+		/// </summary>
+		/********************************************************************/
+		protected override void OnRowHeightChanged(DataGridViewRowEventArgs e)
+		{
+			if (!resizingRows)
+				UpdateScrollBars();
+
+			base.OnRowHeightChanged(e);
 		}
 
 
@@ -608,11 +651,17 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			int displayedRows = 0;
 			int heightUsed = 0;
 
-			for (int i = 0; (i < Rows.Count) && (heightUsed < visibleHeight); i++)
+			// Only count rows that are fully displayed. If a partially displayed
+			// row is counted, the large change will be too big, and it will not
+			// be possible to scroll all the way to the last row
+			for (int i = 0; i < Rows.Count; i++)
 			{
 				if (IsRowVisible(i))
 				{
 					heightUsed += Rows.SharedRow(i).Height;
+					if (heightUsed > visibleHeight)
+						break;
+
 					displayedRows++;
 				}
 			}
