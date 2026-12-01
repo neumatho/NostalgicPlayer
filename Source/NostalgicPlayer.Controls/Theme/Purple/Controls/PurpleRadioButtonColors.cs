@@ -28,7 +28,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple.Controls
         private static readonly Color pressedBackgroundStopColor = Color.FromArgb(185, 170, 205);
 		private static readonly Color pressedDotColor = Color.FromArgb(55, 30, 85);
 
-        private static readonly Color focusedBorderColor = Color.FromArgb(255, 255, 255);
+        private static readonly Color focusedBorderColor = Color.FromArgb(120, 70, 175);
         private static readonly Color focusedBackgroundStartColor = Color.FromArgb(235, 230, 240);
         private static readonly Color focusedBackgroundStopColor = Color.FromArgb(225, 215, 242);
         private static readonly Color focusedDotColor = Color.FromArgb(55, 30, 85);
