@@ -337,7 +337,10 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		}
 
 		private ITabColors colors;
+		private IDataGridViewColors dataGridViewColors;
 		private IFonts fonts;
+
+		private bool useAlternativeBackgroundColor;
 
 		private FontConfiguration fontConfiguration;
 
@@ -409,6 +412,31 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 			set
 			{
 				Alignment = value == TabPlacement.Bottom ? TabAlignment.Bottom : TabAlignment.Top;
+
+				Invalidate();
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Indicate if the page background should use the alternative color
+		/// (the same as the data grid) instead of the normal tab background
+		/// color
+		/// </summary>
+		/********************************************************************/
+		[Category("Appearance")]
+		[Description("Indicate if the page background should use the alternative color (the same as the data grid) instead of the normal tab background color.")]
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+		[DefaultValue(false)]
+		public bool UseAlternativeBackgroundColor
+		{
+			get => useAlternativeBackgroundColor;
+
+			set
+			{
+				useAlternativeBackgroundColor = value;
 
 				Invalidate();
 			}
@@ -514,6 +542,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		public void SetTheme(ITheme theme)
 		{
 			colors = theme.TabColors;
+			dataGridViewColors = theme.DataGridViewColors;
 			fonts = theme.StandardFonts;
 
 			Invalidate();
@@ -1040,7 +1069,9 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 			Rectangle rect = DisplayRectangle;
 			rect.Inflate(1, 1);
 
-			using (SolidBrush bgBrush = new SolidBrush(colors.BackgroundColor))
+			Color backgroundColor = useAlternativeBackgroundColor ? dataGridViewColors.BackgroundColor : colors.BackgroundColor;
+
+			using (SolidBrush bgBrush = new SolidBrush(backgroundColor))
 			{
 				g.FillRectangle(bgBrush, rect);
 			}
