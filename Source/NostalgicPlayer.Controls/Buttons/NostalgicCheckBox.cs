@@ -24,6 +24,11 @@ namespace Polycode.NostalgicPlayer.Controls.Buttons
 		// Gap between the box and the text
 		private const int TextGap = 2;
 
+		// Flags used when drawing and measuring the text. TextBoxControl hides
+		// a partially visible last line, so EndEllipsis is shown on the last
+		// line that fits
+		private const TextFormatFlags TextFlags = TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.EndEllipsis;
+
 		private struct StateColors
 		{
 			public Color BorderColor { get; init; }
@@ -643,11 +648,25 @@ namespace Polycode.NostalgicPlayer.Controls.Buttons
 		private void DrawText(Graphics g, Rectangle rect, Rectangle boxRect, Font font, StateColors stateColors, out Rectangle textRect)
 		{
 			int x = boxRect.Right + TextGap;
+			int width = Math.Max(0, rect.Width - x);
 
-			textRect = new Rectangle(x, rect.Y, rect.Width - x, rect.Height);
+			// VerticalCenter only works together with SingleLine, so the text
+			// is measured and centered manually to support multiple lines
+			Size textSize = TextRenderer.MeasureText(g, Text, font, new Size(width, int.MaxValue), TextFlags);
 
-			TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
-			TextRenderer.DrawText(g, Text, font, textRect, stateColors.TextColor, flags);
+			int height = textSize.Height;
+			if (height > rect.Height)
+			{
+				// Only use whole lines, so the last visible line gets the ellipsis
+				int lineHeight = font.Height;
+				height = Math.Max(1, rect.Height / lineHeight) * lineHeight;
+			}
+
+			int y = rect.Y + ((rect.Height - height) / 2);
+
+			textRect = new Rectangle(x, y, width, height);
+
+			TextRenderer.DrawText(g, Text, font, textRect, stateColors.TextColor, TextFlags);
 		}
 
 
@@ -661,12 +680,9 @@ namespace Polycode.NostalgicPlayer.Controls.Buttons
 		{
 			if (Focused && ShowFocusCues && Enabled)
 			{
-				Size textSize = TextRenderer.MeasureText(g, Text, font, textRect.Size, TextFormatFlags.SingleLine);
+				Size textSize = TextRenderer.MeasureText(g, Text, font, new Size(textRect.Width, int.MaxValue), TextFlags);
 
-				int height = Math.Min(textSize.Height, textRect.Height);
-				int y = textRect.Y + ((textRect.Height - height) / 2);
-
-				Rectangle focusRect = new Rectangle(textRect.X - 1, y, Math.Min(textSize.Width, textRect.Width) + 2, height);
+				Rectangle focusRect = new Rectangle(textRect.X - 1, textRect.Y, Math.Min(textSize.Width, textRect.Width) + 2, textRect.Height);
 
 				// Keep the focus rectangle inside the control, so the right edge is not clipped
 				// when the text fills the available width
