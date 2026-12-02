@@ -25,6 +25,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple
 		private static readonly PurpleCheckBoxColors checkBoxColors = new PurpleCheckBoxColors();
 		private static readonly PurpleRadioButtonColors radioButtonColors = new PurpleRadioButtonColors();
 		private static readonly PurpleComboBoxColors comboBoxColors = new PurpleComboBoxColors();
+		private static readonly PurpleListBoxColors listBoxColors = new PurpleListBoxColors();
 		private static readonly PurpleTextBoxColors textBoxColors = new PurpleTextBoxColors();
 		private static readonly PurpleRichTextViewColors richTextViewColors = new PurpleRichTextViewColors();
 		private static readonly PurpleDataGridViewColors dataGridViewColors = new PurpleDataGridViewColors();
@@ -150,6 +151,15 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple
 		/// </summary>
 		/********************************************************************/
 		public IComboBoxColors ComboBoxColors => comboBoxColors;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return a collection of colors used by list boxes
+		/// </summary>
+		/********************************************************************/
+		public IListBoxColors ListBoxColors => listBoxColors;
 
 
 

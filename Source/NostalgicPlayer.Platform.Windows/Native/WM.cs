@@ -12,6 +12,8 @@ namespace Polycode.NostalgicPlayer.Platform.Native
 	public enum WM : uint
 	{
 		/// <summary></summary>
+		DESTROY = 0x0002,
+		/// <summary></summary>
 		SIZE = 0x0005,
 		/// <summary></summary>
 		ACTIVATE = 0x0006,
@@ -23,6 +25,8 @@ namespace Polycode.NostalgicPlayer.Platform.Native
 		SYSCOLORCHANGE = 0x0015,
 		/// <summary></summary>
 		SETICON = 0x0080,
+		/// <summary></summary>
+		NCDESTROY = 0x0082,
 		/// <summary></summary>
 		NCCALCSIZE = 0x0083,
 		/// <summary></summary>
@@ -53,6 +57,8 @@ namespace Polycode.NostalgicPlayer.Platform.Native
 		LBUTTONDBLCLK = 0x0203,
 		/// <summary></summary>
 		MOUSEWHEEL = 0x020A,
+		/// <summary></summary>
+		MOUSEHWHEEL = 0x020E,
 		/// <summary></summary>
 		MOUSELAST = 0x020E,
 		/// <summary></summary>

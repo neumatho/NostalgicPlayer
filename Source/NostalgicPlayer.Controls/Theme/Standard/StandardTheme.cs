@@ -23,6 +23,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard
 		private static readonly StandardCheckBoxColors checkBoxColors = new StandardCheckBoxColors();
 		private static readonly StandardRadioButtonColors radioButtonColors = new StandardRadioButtonColors();
 		private static readonly StandardComboBoxColors comboBoxColors = new StandardComboBoxColors();
+		private static readonly StandardListBoxColors listBoxColors = new StandardListBoxColors();
 		private static readonly StandardTextBoxColors textBoxColors = new StandardTextBoxColors();
 		private static readonly StandardRichTextViewColors richTextViewColors = new StandardRichTextViewColors();
 		private static readonly StandardDataGridViewColors dataGridViewColors = new StandardDataGridViewColors();
@@ -148,6 +149,15 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard
 		/// </summary>
 		/********************************************************************/
 		public IComboBoxColors ComboBoxColors => comboBoxColors;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return a collection of colors used by list boxes
+		/// </summary>
+		/********************************************************************/
+		public IListBoxColors ListBoxColors => listBoxColors;
 
 
 

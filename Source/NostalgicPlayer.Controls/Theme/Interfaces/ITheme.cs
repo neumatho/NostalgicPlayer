@@ -64,6 +64,11 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces
 		IComboBoxColors ComboBoxColors { get; }
 
 		/// <summary>
+		/// Return a collection of colors used by list boxes
+		/// </summary>
+		IListBoxColors ListBoxColors { get; }
+
+		/// <summary>
 		/// Return a collection of colors used by text boxes
 		/// </summary>
 		ITextBoxColors TextBoxColors { get; }
