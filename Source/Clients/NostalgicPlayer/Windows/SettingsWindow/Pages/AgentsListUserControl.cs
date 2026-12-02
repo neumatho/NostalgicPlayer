@@ -6,15 +6,16 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using Krypton.Toolkit;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
 using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Controls.Extensions;
+using Polycode.NostalgicPlayer.Controls.Images;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Gui.Components;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
@@ -58,6 +59,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		protected IAgentManager agentManager;
 		private IModuleHandlerService moduleHandler;
 		private ISettingsService settingsService;
+		private IThemeManager themeManager;
+		private INostalgicImageBank imageBank;
 
 		private SettingsAgentsWindowSettings winSettings;
 		private ISettings settings;
@@ -89,13 +92,15 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeControl(IMainWindowApi mainWindowApi, IAgentManager agentManager, IModuleHandlerService moduleHandlerService, ISettingsService settingsService)
+		public void InitializeControl(IMainWindowApi mainWindowApi, IAgentManager agentManager, IModuleHandlerService moduleHandlerService, ISettingsService settingsService, IThemeManager themeManager, INostalgicImageBank imageBank)
 		{
 			// Remember the arguments
 			this.mainWindowApi = mainWindowApi;
 			this.agentManager = agentManager;
 			moduleHandler = moduleHandlerService;
 			this.settingsService = settingsService;
+			this.themeManager = themeManager;
+			this.imageBank = imageBank;
 
 			// Add the columns to the agent grid
 			agentsDataGridView.Columns.Add(new DataGridViewImageColumn
@@ -107,14 +112,14 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 					Width = 20
 				});
 
-			agentsDataGridView.Columns.Add(new KryptonDataGridViewTextBoxColumn
+			agentsDataGridView.Columns.Add(new DataGridViewTextBoxColumn
 				{
 					Name = Resources.IDS_SETTINGS_AGENTS_AGENTS_COLUMN_NAME,
 					Resizable = DataGridViewTriState.True,
 					SortMode = DataGridViewColumnSortMode.Automatic
 				});
 
-			agentsDataGridView.Columns.Add(new KryptonDataGridViewTextBoxColumn
+			agentsDataGridView.Columns.Add(new DataGridViewTextBoxColumn
 				{
 					Name = Resources.IDS_SETTINGS_AGENTS_AGENTS_COLUMN_VERSION,
 					Resizable = DataGridViewTriState.True,
@@ -123,7 +128,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 				});
 
 			// Add the columns to the description grid
-			descriptionDataGridView.Columns.Add(new KryptonDataGridViewTextBoxColumn
+			descriptionDataGridView.Columns.Add(new DataGridViewTextBoxColumn
 				{
 					Name = Resources.IDS_SETTINGS_AGENTS_DESCRIPTION_COLUMN_DESCRIPTION,
 					Resizable = DataGridViewTriState.True,
@@ -272,40 +277,46 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void RefreshWindow()
 		{
-			void FindAndColorItems(Guid[] agentIds, Color itemColor)
-			{
-				foreach (Guid id in agentIds)
-				{
-					// Find the right row
-					DataGridViewRow row = agentsDataGridView.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => ((AgentListInfo)r.Tag)?.Id == id);
-					if (row != null)
-					{
-						DataGridViewCellStyle style = row.Cells[1].Style;
-						style.ForeColor = itemColor;
-						style.SelectionForeColor = itemColor;
+			// The colors are set in the CellFormatting event, so just
+			// remember the agents in use and repaint the list
+			inUseAgents = moduleHandler.IsModuleLoaded ? GetAgentIdsInUse(moduleHandler) : null;
 
-						style = row.Cells[2].Style;
-						style.ForeColor = itemColor;
-						style.SelectionForeColor = itemColor;
-					}
-				}
-			}
-
-			if (inUseAgents != null)
-			{
-				FindAndColorItems(inUseAgents, Color.Black);
-				inUseAgents = null;
-			}
-
-			if (moduleHandler.IsModuleLoaded)
-			{
-				inUseAgents = GetAgentIdsInUse(moduleHandler);
-				if (inUseAgents != null)
-					FindAndColorItems(inUseAgents, Color.Blue);
-			}
+			agentsDataGridView.Invalidate(true);
 		}
 
 		#region Event handlers
+		/********************************************************************/
+		/// <summary>
+		/// Is called when a cell is about to be painted. Find the checkmark
+		/// image and the text color to use. This is done here, so the
+		/// current theme is always used
+		/// </summary>
+		/********************************************************************/
+		private void AgentsDataGridView_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+		{
+			if ((e.RowIndex < 0) || (e.ColumnIndex < 0))
+				return;
+
+			AgentListInfo agentListInfo = (AgentListInfo)agentsDataGridView.Rows[e.RowIndex].Tag;
+			if (agentListInfo == null)
+				return;
+
+			if (e.ColumnIndex == 0)
+			{
+				e.Value = GetAgentCollection(agentListInfo).Any(agentInfo => agentInfo.Enabled) ? imageBank.Settings.AgentCheckmark : null;
+				e.FormattingApplied = true;
+			}
+			else if ((inUseAgents != null) && inUseAgents.Contains(agentListInfo.Id))
+			{
+				IDataGridViewColors colors = themeManager.CurrentTheme.DataGridViewColors;
+
+				e.CellStyle.ForeColor = colors.NormalCellHighlightTextColor;
+				e.CellStyle.SelectionForeColor = colors.SelectedCellHighlightTextColor;
+			}
+		}
+
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Is called when an agent has been selected
@@ -349,17 +360,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 				if (agentListInfo != null)
 				{
 					if (agentListInfo.AgentInfo.Enabled)
-					{
 						DisableAgent(agentListInfo);
-						agentsDataGridView.Rows[e.RowIndex].Cells[0].Value = null;
-					}
 					else
-					{
 						EnableAgent(agentListInfo);
-						agentsDataGridView.Rows[e.RowIndex].Cells[0].Value = Resources.IDB_CHECKMARK;
-					}
 
-					// Update the grid
+					// Update the grid. The check mark is found in the
+					// CellFormatting event
 					agentsDataGridView.InvalidateRow(e.RowIndex);
 
 					// Update other lists if needed
@@ -549,9 +555,9 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 				DataGridViewRow row = new DataGridViewRow { Tag = agentListInfo };
 				row.Cells.AddRange(new DataGridViewCell[]
 				{
-					new DataGridViewImageCell { Value = GetAgentCollection(agentListInfo).FirstOrDefault(agentInfo => agentInfo.Enabled) != null ? Resources.IDB_CHECKMARK : null },
-					new KryptonDataGridViewTextBoxCell { Value = agentListInfo.Name },
-					new KryptonDataGridViewTextBoxCell { Value = agentListInfo.AgentInfo.Version.ToString(3) }
+					new DataGridViewImageCell(),
+					new DataGridViewTextBoxCell { Value = agentListInfo.Name },
+					new DataGridViewTextBoxCell { Value = agentListInfo.AgentInfo.Version.ToString(3) }
 				});
 
 				agentsDataGridView.Rows.Add(row);

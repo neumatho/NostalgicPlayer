@@ -44,5 +44,10 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		/// Holds all the images needed by the Module Library window
 		/// </summary>
 		IModuleLibraryImages ModuleLibrary { get; }
+
+		/// <summary>
+		/// Holds all the images needed by the Settings window
+		/// </summary>
+		ISettingsImages Settings { get; }
 	}
 }

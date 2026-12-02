@@ -41,5 +41,10 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		/// Gets the search button image
 		/// </summary>
 		Bitmap Search { get; }
+
+		/// <summary>
+		/// Gets the path button image
+		/// </summary>
+		Bitmap Path { get; }
 	}
 }

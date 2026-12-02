@@ -43,6 +43,8 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls
 		Color NormalCellTextColor { get; }
 		/// <summary></summary>
 		Color NormalCellLinkColor { get; }
+		/// <summary></summary>
+		Color NormalCellHighlightTextColor { get; }
 
 		/// <summary></summary>
 		Color SelectedCellBackgroundStartColor { get; }
@@ -54,5 +56,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls
 		Color SelectedCellTextColor { get; }
 		/// <summary></summary>
 		Color SelectedCellLinkColor { get; }
+		/// <summary></summary>
+		Color SelectedCellHighlightTextColor { get; }
 	}
 }

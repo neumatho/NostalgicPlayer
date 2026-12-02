@@ -24,5 +24,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces
 		IImageAudiusColors AudiusColors { get; }
 		/// <summary></summary>
 		IImageModLibraryColors ModLibraryColors { get; }
+		/// <summary></summary>
+		IImageSettingsColors SettingsColors { get; }
 	}
 }

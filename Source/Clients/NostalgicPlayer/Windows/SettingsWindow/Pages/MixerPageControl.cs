@@ -6,12 +6,13 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Krypton.Toolkit;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Factories;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
 using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Buttons;
+using Polycode.NostalgicPlayer.Controls.Lists;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 using Polycode.NostalgicPlayer.Library.Agent;
@@ -40,7 +41,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 
 		private int channelsUsed;
 
-		private KryptonCheckBox[] channelCheckBoxes;
+		private NostalgicCheckBox[] channelCheckBoxes;
 		private bool doNotTrigChannelChanged = false;
 
 		/********************************************************************/
@@ -87,18 +88,18 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			]);
 
 			// Create channel checkboxes
-			channelCheckBoxes = new KryptonCheckBox[MaxNumberOfChannels];
+			channelCheckBoxes = new NostalgicCheckBox[MaxNumberOfChannels];
 
-			int y = 6;
+			int y = 24;
 			for (int i = 0; i < 4; i++)
 			{
-				int x = 106;
+				int x = 108;
 
 				for (int j = 0; j < 16; j++)
 				{
-					int channelNum = i * 16 + j;
+					int channelNum = (i * 16) + j;
 
-					KryptonCheckBox checkBox = new KryptonCheckBox();
+					NostalgicCheckBox checkBox = new NostalgicCheckBox();
 					checkBox.Name = "channel" + channelNum;
 					checkBox.Location = new Point(x, y);
 					checkBox.Size = new Size(19, 13);
@@ -115,7 +116,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 				y += 29;
 			}
 
-			channelsGroupBox.Panel.Controls.AddRange(channelCheckBoxes);
+			channelsGroupBox.Controls.AddRange(channelCheckBoxes);
 		}
 
 		#region ISettingsPage implementation
@@ -153,7 +154,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 
 			foreach (AgentInfo agentInfo in agentManager.GetAllAgents(AgentType.Output))
 			{
-				KryptonListItem listItem = new KryptonListItem(agentInfo.TypeName);
+				NostalgicListItem listItem = new NostalgicListItem(agentInfo.TypeName);
 				listItem.Tag = agentInfo;
 
 				outputAgentComboBox.Items.Add(listItem);
@@ -164,7 +165,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 
 			for (int i = outputAgentComboBox.Items.Count - 1; i >= 0; i--)
 			{
-				if (((AgentInfo)((KryptonListItem)outputAgentComboBox.Items[i]).Tag).TypeId == outputAgent)
+				if (((AgentInfo)((NostalgicListItem)outputAgentComboBox.Items[i]).Tag).TypeId == outputAgent)
 				{
 					outputAgentComboBox.SelectedIndex = i;
 					break;
@@ -227,7 +228,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			soundSettings.SurroundMode = (SurroundMode)surroundModeComboBox.SelectedIndex;
 			soundSettings.DisableCenterSpeaker = disableCenterSpeakerCheckBox.Checked;
 
-			soundSettings.OutputAgent = ((AgentInfo)((KryptonListItem)outputAgentComboBox.SelectedItem).Tag).TypeId;
+			soundSettings.OutputAgent = ((AgentInfo)((NostalgicListItem)outputAgentComboBox.SelectedItem).Tag).TypeId;
 		}
 
 
@@ -352,7 +353,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		private void OutputAgentComboBox_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			AgentInfo agentInfo = (AgentInfo)((KryptonListItem)outputAgentComboBox.SelectedItem).Tag;
+			AgentInfo agentInfo = (AgentInfo)((NostalgicListItem)outputAgentComboBox.SelectedItem).Tag;
 			outputAgentSettingsButton.Enabled = agentInfo.HasSettings && agentInfo.Enabled;
 		}
 
@@ -365,7 +366,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		private void OutputAgentSettingsButton_Click(object sender, EventArgs e)
 		{
-			AgentInfo agentInfo = (AgentInfo)((KryptonListItem)outputAgentComboBox.SelectedItem).Tag;
+			AgentInfo agentInfo = (AgentInfo)((NostalgicListItem)outputAgentComboBox.SelectedItem).Tag;
 
 			if (!agentInfo.Enabled)
 				mainWindowApi.ShowSimpleErrorMessage(Resources.IDS_ERR_AGENT_DISABLED, this);
@@ -385,7 +386,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		{
 			if (!doNotTrigChannelChanged)
 			{
-				KryptonCheckBox checkBox = (KryptonCheckBox)sender;
+				NostalgicCheckBox checkBox = (NostalgicCheckBox)sender;
 				moduleHandler.EnableChannels(checkBox.Checked, (int)checkBox.Tag);
 
 				SetMixerSettings();

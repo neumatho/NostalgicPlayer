@@ -23,6 +23,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		private Bitmap question;
 
 		private Bitmap search;
+		private Bitmap path;
 
 		/********************************************************************/
 		/// <summary>
@@ -70,6 +71,8 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 
 			search?.Dispose();
 			search = null;
+			path?.Dispose();
+			path = null;
 		}
 
 
@@ -177,6 +180,24 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 					search = GetSvgBitmap(Category, nameof(IGeneralImages.Search), CurrentColors.GeneralColors.SearchColor, 20, 20);
 
 				return search;
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Gets the path button image
+		/// </summary>
+		/********************************************************************/
+		public Bitmap Path
+		{
+			get
+			{
+				if (path == null)
+					path = GetSvgBitmap(Category, nameof(IGeneralImages.Path), CurrentColors.GeneralColors.PathColor, 20, 20);
+
+				return path;
 			}
 		}
 	}

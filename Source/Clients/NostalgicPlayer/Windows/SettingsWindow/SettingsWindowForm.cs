@@ -5,8 +5,6 @@
 /******************************************************************************/
 using System;
 using System.Windows.Forms;
-using Krypton.Navigator;
-using Krypton.Toolkit;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
@@ -16,7 +14,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 	/// <summary>
 	/// This shows the settings window
 	/// </summary>
-	public partial class SettingsWindowForm : WindowFormBase
+	public partial class SettingsWindowForm : WindowFormBase2
 	{
 		private IMainWindowApi mainWindowApi;
 
@@ -54,12 +52,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			this.mainWindowApi = mainWindowApi;
 			this.settingsService = settingsService;
 
-			// Some controls need to be initialized here, since the
-			// designer remove the properties
-			navigator.Panel.PanelBackStyle = PaletteBackStyle.TabLowProfile;
-			navigator.Button.CloseButtonDisplay = ButtonDisplay.Hide;
-			navigator.Button.ContextButtonDisplay = ButtonDisplay.Hide;
-
 			// Load window settings
 			windowSettings = new SettingsWindowSettings(allWindowSettings);
 
@@ -67,11 +59,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			Text = Resources.IDS_SETTINGS_TITLE;
 
 			// Set the string resources on each string per tab
-			navigator.Pages[Page_Options].Text = Resources.IDS_SETTINGS_TAB_OPTIONS;
-			navigator.Pages[Page_Modules].Text = Resources.IDS_SETTINGS_TAB_MODULES;
-			navigator.Pages[Page_Paths].Text = Resources.IDS_SETTINGS_TAB_PATHS;
-			navigator.Pages[Page_Mixer].Text = Resources.IDS_SETTINGS_TAB_MIXER;
-			navigator.Pages[Page_Agents].Text = Resources.IDS_SETTINGS_TAB_AGENTS;
+			tabControl.Pages[Page_Options].Text = Resources.IDS_SETTINGS_TAB_OPTIONS;
+			tabControl.Pages[Page_Modules].Text = Resources.IDS_SETTINGS_TAB_MODULES;
+			tabControl.Pages[Page_Paths].Text = Resources.IDS_SETTINGS_TAB_PATHS;
+			tabControl.Pages[Page_Mixer].Text = Resources.IDS_SETTINGS_TAB_MIXER;
+			tabControl.Pages[Page_Agents].Text = Resources.IDS_SETTINGS_TAB_AGENTS;
 
 			// Initialize the pages
 			InitSettings();
@@ -115,7 +107,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		{
 			get
 			{
-				switch (navigator.SelectedIndex)
+				switch (tabControl.SelectedIndex)
 				{
 					case Page_Options:
 						return "settings.html#options";
@@ -137,7 +129,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 				}
 			}
 		}
-
 		#endregion
 
 		#region Event handlers
@@ -156,7 +147,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 				CancelSettings();
 
 				// Save any specific window settings
-				windowSettings.ActiveTab = navigator.SelectedIndex;
+				windowSettings.ActiveTab = tabControl.SelectedIndex;
 
 				optionsPageControl.WriteWindowSettings();
 				modulesPageControl.WriteWindowSettings();
@@ -242,7 +233,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			RefreshWindow();
 
 			// Select the last selected tab page
-			navigator.SelectedIndex = windowSettings.ActiveTab;
+			tabControl.SelectedIndex = windowSettings.ActiveTab;
 		}
 
 

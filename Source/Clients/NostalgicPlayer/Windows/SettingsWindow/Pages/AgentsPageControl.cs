@@ -6,8 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
-using Krypton.Navigator;
-using Krypton.Toolkit;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
@@ -44,19 +42,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void InitializeControl()
 		{
-			// Some controls need to be initialized here, since the
-			// designer remove the properties
-			navigator.Panel.PanelBackStyle = PaletteBackStyle.TabLowProfile;
-			navigator.Button.CloseButtonDisplay = ButtonDisplay.Hide;
-			navigator.Button.ContextButtonDisplay = ButtonDisplay.Hide;
-
 			// Set the string resources on each string per tab
-			navigator.Pages[0].Text = Resources.IDS_SETTINGS_AGENTS_TAB_FORMATS;
-			navigator.Pages[1].Text = Resources.IDS_SETTINGS_AGENTS_TAB_PLAYERS;
-			navigator.Pages[2].Text = Resources.IDS_SETTINGS_AGENTS_TAB_OUTPUT;
-			navigator.Pages[3].Text = Resources.IDS_SETTINGS_AGENTS_TAB_SAMPLECONVERTERS;
-			navigator.Pages[4].Text = Resources.IDS_SETTINGS_AGENTS_TAB_VISUALS;
-			navigator.Pages[5].Text = Resources.IDS_SETTINGS_AGENTS_TAB_DECRUNCHERS;
+			tabControl.Pages[0].Text = Resources.IDS_SETTINGS_AGENTS_TAB_FORMATS;
+			tabControl.Pages[1].Text = Resources.IDS_SETTINGS_AGENTS_TAB_PLAYERS;
+			tabControl.Pages[2].Text = Resources.IDS_SETTINGS_AGENTS_TAB_OUTPUT;
+			tabControl.Pages[3].Text = Resources.IDS_SETTINGS_AGENTS_TAB_SAMPLECONVERTERS;
+			tabControl.Pages[4].Text = Resources.IDS_SETTINGS_AGENTS_TAB_VISUALS;
+			tabControl.Pages[5].Text = Resources.IDS_SETTINGS_AGENTS_TAB_DECRUNCHERS;
 		}
 
 		#region ISettingsPage implementation
@@ -116,7 +108,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void ReadWindowSettings()
 		{
-			navigator.SelectedIndex = winSettings.ActiveTab;
+			tabControl.SelectedIndex = winSettings.ActiveTab;
 
 			formatsListControl.ReadWindowSettings();
 			playersListControl.ReadWindowSettings();
@@ -153,7 +145,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void WriteWindowSettings()
 		{
-			winSettings.ActiveTab = navigator.SelectedIndex;
+			winSettings.ActiveTab = tabControl.SelectedIndex;
 
 			formatsListControl.WriteWindowSettings();
 			playersListControl.WriteWindowSettings();

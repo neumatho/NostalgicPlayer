@@ -59,9 +59,12 @@
 			nostalgicDataGridViewInternal.Size = new System.Drawing.Size(148, 148);
 			nostalgicDataGridViewInternal.TabIndex = 0;
 			nostalgicDataGridViewInternal.CellContentClick += CellContentClickHandler;
+			nostalgicDataGridViewInternal.CellContentDoubleClick += CellContentDoubleClickHandler;
+			nostalgicDataGridViewInternal.CellFormatting += CellFormattingHandler;
 			nostalgicDataGridViewInternal.CellToolTipTextNeeded += CellToolTipTextNeededHandler;
 			nostalgicDataGridViewInternal.CellValueNeeded += CellValueNeededHandler;
 			nostalgicDataGridViewInternal.ColumnHeaderMouseClick += ColumnHeaderMouseClickHandler;
+			nostalgicDataGridViewInternal.ColumnWidthChanged += ColumnWidthChangedHandler;
 			nostalgicDataGridViewInternal.SelectionChanged += SelectionChangedHandler;
 			nostalgicDataGridViewInternal.KeyDown += KeyDownHandler;
 			nostalgicDataGridViewInternal.KeyPress += KeyPressHandler;

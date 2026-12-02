@@ -20,6 +20,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple
 		private static readonly PurpleImageSampleInformationColors imageSampleInformationColors = new PurpleImageSampleInformationColors();
 		private static readonly PurpleImageAudiusColors imageAudiusColors = new PurpleImageAudiusColors();
 		private static readonly PurpleImageModLibraryColors imageModLibraryColors = new PurpleImageModLibraryColors();
+		private static readonly PurpleImageSettingsColors imageSettingsColors = new PurpleImageSettingsColors();
 
 		/********************************************************************/
 		/// <summary>
@@ -72,5 +73,14 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple
 		/// </summary>
 		/********************************************************************/
 		public IImageModLibraryColors ModLibraryColors => imageModLibraryColors;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public IImageSettingsColors SettingsColors => imageSettingsColors;
 	}
 }

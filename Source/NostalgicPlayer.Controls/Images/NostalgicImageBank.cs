@@ -22,6 +22,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		private SampleInformationImages sampleInformationImages;
 		private AudiusImages audiusImages;
 		private ModuleLibraryImages moduleLibraryImages;
+		private SettingsImages settingsImages;
 
 		private GeneralImages generalImagesCopy;
 		private FormImages formImagesCopy;
@@ -30,6 +31,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		private SampleInformationImages sampleInformationImagesCopy;
 		private AudiusImages audiusImagesCopy;
 		private ModuleLibraryImages moduleLibraryImagesCopy;
+		private SettingsImages settingsImagesCopy;
 
 		/********************************************************************/
 		/// <summary>
@@ -65,6 +67,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			sampleInformationImages.Dispose();
 			audiusImages.Dispose();
 			moduleLibraryImages.Dispose();
+			settingsImages.Dispose();
 		}
 
 
@@ -134,6 +137,15 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 
 		/********************************************************************/
 		/// <summary>
+		/// Holds all the images needed by the Settings window
+		/// </summary>
+		/********************************************************************/
+		public ISettingsImages Settings => settingsImages;
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Is called right before the theme changes. Make a copy of all
 		/// bitmaps
 		/// </summary>
@@ -147,6 +159,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			sampleInformationImagesCopy = sampleInformationImages;
 			audiusImagesCopy = audiusImages;
 			moduleLibraryImagesCopy = moduleLibraryImages;
+			settingsImagesCopy = settingsImages;
 
 			CreateImageContainers();
 		}
@@ -181,6 +194,9 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 
 			moduleLibraryImagesCopy.Dispose();
 			moduleLibraryImagesCopy = null;
+
+			settingsImagesCopy.Dispose();
+			settingsImagesCopy = null;
 		}
 
 
@@ -199,6 +215,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			sampleInformationImages = new SampleInformationImages(themeManager);
 			audiusImages = new AudiusImages(themeManager);
 			moduleLibraryImages = new ModuleLibraryImages(themeManager);
+			settingsImages = new SettingsImages(themeManager);
 		}
 	}
 }

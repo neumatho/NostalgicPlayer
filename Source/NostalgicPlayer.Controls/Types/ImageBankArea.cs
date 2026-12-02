@@ -24,5 +24,7 @@ namespace Polycode.NostalgicPlayer.Controls.Types
 		Audius,
 		/// <summary></summary>
 		ModLibrary,
+		/// <summary></summary>
+		Settings
 	}
 }

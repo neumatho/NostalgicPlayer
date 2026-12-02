@@ -27,6 +27,7 @@
     <None Remove="Images\Resources\General\Error.svg" />
     <None Remove="Images\Resources\General\Information.svg" />
     <None Remove="Images\Resources\General\Logo.png" />
+    <None Remove="Images\Resources\General\Path.svg" />
     <None Remove="Images\Resources\General\Question.svg" />
     <None Remove="Images\Resources\General\Search.svg" />
     <None Remove="Images\Resources\General\Warning.svg" />
@@ -82,6 +83,7 @@
     <EmbeddedResource Include="Images\Resources\Form\CaptionMaximize.png" />
     <EmbeddedResource Include="Images\Resources\Form\CaptionMinimize.png" />
     <EmbeddedResource Include="Images\Resources\Form\CaptionNormalize.png" />
+    <EmbeddedResource Include="Images\Resources\General\Path.svg" />
     <EmbeddedResource Include="Images\Resources\General\Question.svg" />
     <EmbeddedResource Include="Images\Resources\General\Search.svg" />
     <EmbeddedResource Include="Images\Resources\General\Warning.svg" />
@@ -127,6 +129,7 @@
     <EmbeddedResource Include="Images\Resources\SampleInformation\SampleMultiOctaves.svg" />
     <EmbeddedResource Include="Images\Resources\SampleInformation\SamplePingPong.svg" />
     <EmbeddedResource Include="Images\Resources\SampleInformation\SampleStereo.svg" />
+    <EmbeddedResource Include="Images\Resources\Settings\AgentCheckmark.svg" />
   </ItemGroup>
 
   <ItemGroup>

@@ -18,6 +18,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple.Images
 		private static readonly Color messageBoxInformationColor = Color.FromArgb(26, 64, 171);
 		private static readonly Color messageBoxQuestionColor = Color.FromArgb(26, 64, 171);
 		private static readonly Color searchColor = Color.FromArgb(0, 0, 0);
+		private static readonly Color pathColor = Color.FromArgb(0, 0, 0);
 
 		/********************************************************************/
 		/// <summary>
@@ -61,5 +62,14 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple.Images
 		/// </summary>
 		/********************************************************************/
 		public Color SearchColor => searchColor;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public Color PathColor => pathColor;
 	}
 }

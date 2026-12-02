@@ -28,51 +28,33 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-			components = new System.ComponentModel.Container();
-			fontPalette = new Kit.Gui.Components.FontPalette(components);
-			controlResource = new Kit.Gui.Designer.ControlResource();
-			loadingGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			doubleBufferingCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			doubleBufferingPanel = new System.Windows.Forms.Panel();
-			earlyLoadLabel = new Krypton.Toolkit.KryptonLabel();
-			doubleBufferingTrackBar = new Krypton.Toolkit.KryptonTrackBar();
-			moduleErrorLabel = new Krypton.Toolkit.KryptonLabel();
-			moduleErrorComboBox = new Krypton.Toolkit.KryptonComboBox();
-			playingGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			neverEndingCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			neverEndingNumberTextBox = new Controls.NumberTextBox();
-			neverEndingLabel = new Krypton.Toolkit.KryptonLabel();
-			moduleEndComboBox = new Krypton.Toolkit.KryptonComboBox();
-			moduleEndLabel = new Krypton.Toolkit.KryptonLabel();
-			moduleListEndComboBox = new Krypton.Toolkit.KryptonComboBox();
-			moduleListEndLabel = new Krypton.Toolkit.KryptonLabel();
-			showingGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			moduleInfoOrderDownButton = new Krypton.Toolkit.KryptonButton();
-			moduleInfoOrderUpButton = new Krypton.Toolkit.KryptonButton();
-			moduleInfoOrderLabel = new Krypton.Toolkit.KryptonLabel();
-			moduleInfoOrderListBox = new Krypton.Toolkit.KryptonListBox();
+			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			loadingGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			doubleBufferingCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			doubleBufferingPanel = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel();
+			earlyLoadLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			doubleBufferingTrackBar = new Polycode.NostalgicPlayer.Controls.Sliders.NostalgicTrackBar();
+			moduleErrorLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			moduleErrorComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
+			playingGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			neverEndingCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			neverEndingNumberTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicNumberTextBox();
+			neverEndingLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			moduleEndComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
+			moduleEndLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			moduleListEndComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
+			moduleListEndLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			showingGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			moduleInfoOrderDownButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
+			moduleInfoOrderUpButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
+			moduleInfoOrderLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			moduleInfoOrderListBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicListBox();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
-			((System.ComponentModel.ISupportInitialize)loadingGroupBox).BeginInit();
-			((System.ComponentModel.ISupportInitialize)loadingGroupBox.Panel).BeginInit();
-			loadingGroupBox.Panel.SuspendLayout();
+			loadingGroupBox.SuspendLayout();
 			doubleBufferingPanel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)moduleErrorComboBox).BeginInit();
-			((System.ComponentModel.ISupportInitialize)playingGroupBox).BeginInit();
-			((System.ComponentModel.ISupportInitialize)playingGroupBox.Panel).BeginInit();
-			playingGroupBox.Panel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)moduleEndComboBox).BeginInit();
-			((System.ComponentModel.ISupportInitialize)moduleListEndComboBox).BeginInit();
-			((System.ComponentModel.ISupportInitialize)showingGroupBox).BeginInit();
-			((System.ComponentModel.ISupportInitialize)showingGroupBox.Panel).BeginInit();
-			showingGroupBox.Panel.SuspendLayout();
+			playingGroupBox.SuspendLayout();
+			showingGroupBox.SuspendLayout();
 			SuspendLayout();
-			// 
-			// fontPalette
-			// 
-			fontPalette.BaseFont = new System.Drawing.Font("Segoe UI", 9F);
-			fontPalette.BasePaletteType = Krypton.Toolkit.BasePaletteType.Custom;
-			fontPalette.ThemeName = "";
-			fontPalette.UseKryptonFileDialogs = true;
 			// 
 			// controlResource
 			// 
@@ -80,260 +62,201 @@
 			// 
 			// loadingGroupBox
 			// 
-			loadingGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
+			loadingGroupBox.Controls.Add(doubleBufferingCheckBox);
+			loadingGroupBox.Controls.Add(doubleBufferingPanel);
+			loadingGroupBox.Controls.Add(moduleErrorLabel);
+			loadingGroupBox.Controls.Add(moduleErrorComboBox);
 			loadingGroupBox.Location = new System.Drawing.Point(8, 4);
 			loadingGroupBox.Name = "loadingGroupBox";
-			loadingGroupBox.Palette = fontPalette;
-			loadingGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			loadingGroupBox.Panel.Controls.Add(doubleBufferingCheckBox);
-			loadingGroupBox.Panel.Controls.Add(doubleBufferingPanel);
-			loadingGroupBox.Panel.Controls.Add(moduleErrorLabel);
-			loadingGroupBox.Panel.Controls.Add(moduleErrorComboBox);
 			controlResource.SetResourceKey(loadingGroupBox, "IDS_SETTINGS_MODULES_LOADING");
 			loadingGroupBox.Size = new System.Drawing.Size(592, 108);
 			loadingGroupBox.TabIndex = 0;
-			loadingGroupBox.Values.Heading = "Loading";
+			loadingGroupBox.Text = "Loading";
 			// 
 			// doubleBufferingCheckBox
 			// 
-			doubleBufferingCheckBox.Location = new System.Drawing.Point(4, 5);
+			doubleBufferingCheckBox.Location = new System.Drawing.Point(6, 23);
 			doubleBufferingCheckBox.Name = "doubleBufferingCheckBox";
-			doubleBufferingCheckBox.Palette = fontPalette;
-			doubleBufferingCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(doubleBufferingCheckBox, "IDS_SETTINGS_MODULES_LOADING_DOUBLEBUFFERING");
 			doubleBufferingCheckBox.Size = new System.Drawing.Size(104, 16);
 			doubleBufferingCheckBox.TabIndex = 0;
-			doubleBufferingCheckBox.Values.Text = "Double buffering";
+			doubleBufferingCheckBox.Text = "Double buffering";
 			doubleBufferingCheckBox.CheckedChanged += DoubleBufferingCheckBox_CheckedChanged;
 			// 
 			// doubleBufferingPanel
 			// 
-			doubleBufferingPanel.BackColor = System.Drawing.Color.Transparent;
 			doubleBufferingPanel.Controls.Add(earlyLoadLabel);
 			doubleBufferingPanel.Controls.Add(doubleBufferingTrackBar);
 			doubleBufferingPanel.Enabled = false;
-			doubleBufferingPanel.Location = new System.Drawing.Point(8, 26);
+			doubleBufferingPanel.Location = new System.Drawing.Point(10, 44);
 			doubleBufferingPanel.Name = "doubleBufferingPanel";
-			controlResource.SetResourceKey(doubleBufferingPanel, null);
 			doubleBufferingPanel.Size = new System.Drawing.Size(574, 30);
 			doubleBufferingPanel.TabIndex = 1;
 			// 
 			// earlyLoadLabel
 			// 
-			earlyLoadLabel.Location = new System.Drawing.Point(494, 5);
+			earlyLoadLabel.Location = new System.Drawing.Point(494, 6);
 			earlyLoadLabel.Name = "earlyLoadLabel";
-			earlyLoadLabel.Palette = fontPalette;
-			earlyLoadLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(earlyLoadLabel, "IDS_SETTINGS_MODULES_LOADING_EARLYLOAD");
-			earlyLoadLabel.Size = new System.Drawing.Size(59, 16);
+			earlyLoadLabel.Size = new System.Drawing.Size(53, 13);
 			earlyLoadLabel.TabIndex = 1;
-			earlyLoadLabel.Values.Text = "Early load";
+			earlyLoadLabel.Text = "Early load";
 			// 
 			// doubleBufferingTrackBar
-			//
-			doubleBufferingTrackBar.BackStyle = Krypton.Toolkit.PaletteBackStyle.ControlClient;
+			// 
 			doubleBufferingTrackBar.Location = new System.Drawing.Point(0, 0);
 			doubleBufferingTrackBar.Maximum = 8;
 			doubleBufferingTrackBar.Name = "doubleBufferingTrackBar";
-			controlResource.SetResourceKey(doubleBufferingTrackBar, null);
 			doubleBufferingTrackBar.Size = new System.Drawing.Size(490, 27);
 			doubleBufferingTrackBar.TabIndex = 0;
+			doubleBufferingTrackBar.TickStyle = System.Windows.Forms.TickStyle.TopLeft;
 			// 
 			// moduleErrorLabel
 			// 
-			moduleErrorLabel.Location = new System.Drawing.Point(4, 62);
+			moduleErrorLabel.Location = new System.Drawing.Point(6, 81);
 			moduleErrorLabel.Name = "moduleErrorLabel";
-			moduleErrorLabel.Palette = fontPalette;
-			moduleErrorLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(moduleErrorLabel, "IDS_SETTINGS_MODULES_LOADING_MODULEERROR");
-			moduleErrorLabel.Size = new System.Drawing.Size(166, 16);
+			moduleErrorLabel.Size = new System.Drawing.Size(158, 13);
 			moduleErrorLabel.TabIndex = 2;
-			moduleErrorLabel.Values.Text = "When a module error is reached";
+			moduleErrorLabel.Text = "When a module error is reached";
 			// 
 			// moduleErrorComboBox
 			// 
-			moduleErrorComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			moduleErrorComboBox.DropDownWidth = 121;
 			moduleErrorComboBox.IntegralHeight = false;
-			moduleErrorComboBox.Location = new System.Drawing.Point(180, 60);
+			moduleErrorComboBox.Location = new System.Drawing.Point(182, 78);
 			moduleErrorComboBox.Name = "moduleErrorComboBox";
-			moduleErrorComboBox.Palette = fontPalette;
-			moduleErrorComboBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			controlResource.SetResourceKey(moduleErrorComboBox, null);
-			moduleErrorComboBox.Size = new System.Drawing.Size(180, 19);
+			moduleErrorComboBox.Size = new System.Drawing.Size(180, 21);
 			moduleErrorComboBox.TabIndex = 3;
 			// 
 			// playingGroupBox
 			// 
-			playingGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
+			playingGroupBox.Controls.Add(neverEndingCheckBox);
+			playingGroupBox.Controls.Add(neverEndingNumberTextBox);
+			playingGroupBox.Controls.Add(neverEndingLabel);
+			playingGroupBox.Controls.Add(moduleEndComboBox);
+			playingGroupBox.Controls.Add(moduleEndLabel);
+			playingGroupBox.Controls.Add(moduleListEndComboBox);
+			playingGroupBox.Controls.Add(moduleListEndLabel);
 			playingGroupBox.Location = new System.Drawing.Point(8, 116);
 			playingGroupBox.Name = "playingGroupBox";
-			playingGroupBox.Palette = fontPalette;
-			playingGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			playingGroupBox.Panel.Controls.Add(neverEndingCheckBox);
-			playingGroupBox.Panel.Controls.Add(neverEndingNumberTextBox);
-			playingGroupBox.Panel.Controls.Add(neverEndingLabel);
-			playingGroupBox.Panel.Controls.Add(moduleEndComboBox);
-			playingGroupBox.Panel.Controls.Add(moduleEndLabel);
-			playingGroupBox.Panel.Controls.Add(moduleListEndComboBox);
-			playingGroupBox.Panel.Controls.Add(moduleListEndLabel);
 			controlResource.SetResourceKey(playingGroupBox, "IDS_SETTINGS_MODULES_PLAYING");
 			playingGroupBox.Size = new System.Drawing.Size(592, 76);
 			playingGroupBox.TabIndex = 1;
-			playingGroupBox.Values.Heading = "Playing";
+			playingGroupBox.Text = "Playing";
 			// 
 			// neverEndingCheckBox
 			// 
-			neverEndingCheckBox.Location = new System.Drawing.Point(4, 5);
+			neverEndingCheckBox.Location = new System.Drawing.Point(6, 23);
 			neverEndingCheckBox.Name = "neverEndingCheckBox";
-			neverEndingCheckBox.Palette = fontPalette;
-			neverEndingCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(neverEndingCheckBox, "IDS_SETTINGS_MODULES_PLAYING_NEVERENDING");
 			neverEndingCheckBox.Size = new System.Drawing.Size(166, 16);
 			neverEndingCheckBox.TabIndex = 0;
-			neverEndingCheckBox.Values.Text = "Never ending module timeout";
+			neverEndingCheckBox.Text = "Never ending module timeout";
 			neverEndingCheckBox.CheckedChanged += NeverEnding_CheckedChanged;
 			// 
 			// neverEndingNumberTextBox
 			// 
 			neverEndingNumberTextBox.Enabled = false;
-			neverEndingNumberTextBox.Location = new System.Drawing.Point(180, 3);
+			neverEndingNumberTextBox.Location = new System.Drawing.Point(182, 21);
 			neverEndingNumberTextBox.MaxLength = 3;
 			neverEndingNumberTextBox.Name = "neverEndingNumberTextBox";
-			neverEndingNumberTextBox.Palette = fontPalette;
-			neverEndingNumberTextBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			controlResource.SetResourceKey(neverEndingNumberTextBox, null);
-			neverEndingNumberTextBox.Size = new System.Drawing.Size(32, 20);
+			neverEndingNumberTextBox.Size = new System.Drawing.Size(32, 21);
 			neverEndingNumberTextBox.TabIndex = 1;
 			// 
 			// neverEndingLabel
 			// 
-			neverEndingLabel.Location = new System.Drawing.Point(216, 5);
+			neverEndingLabel.Location = new System.Drawing.Point(218, 24);
 			neverEndingLabel.Name = "neverEndingLabel";
-			neverEndingLabel.Palette = fontPalette;
-			neverEndingLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(neverEndingLabel, "IDS_SETTINGS_MODULES_PLAYING_NEVERENDING_SECONDS");
-			neverEndingLabel.Size = new System.Drawing.Size(51, 16);
+			neverEndingLabel.Size = new System.Drawing.Size(47, 13);
 			neverEndingLabel.TabIndex = 2;
-			neverEndingLabel.Values.Text = "seconds";
+			neverEndingLabel.Text = "seconds";
 			// 
 			// moduleEndComboBox
 			// 
-			moduleEndComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			moduleEndComboBox.DropDownWidth = 121;
 			moduleEndComboBox.IntegralHeight = false;
-			moduleEndComboBox.Location = new System.Drawing.Point(108, 28);
+			moduleEndComboBox.Location = new System.Drawing.Point(110, 46);
 			moduleEndComboBox.Name = "moduleEndComboBox";
-			moduleEndComboBox.Palette = fontPalette;
-			moduleEndComboBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			controlResource.SetResourceKey(moduleEndComboBox, null);
-			moduleEndComboBox.Size = new System.Drawing.Size(180, 19);
+			moduleEndComboBox.Size = new System.Drawing.Size(180, 21);
 			moduleEndComboBox.TabIndex = 4;
 			// 
 			// moduleEndLabel
 			// 
-			moduleEndLabel.Location = new System.Drawing.Point(4, 30);
+			moduleEndLabel.Location = new System.Drawing.Point(6, 49);
 			moduleEndLabel.Name = "moduleEndLabel";
-			moduleEndLabel.Palette = fontPalette;
-			moduleEndLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(moduleEndLabel, "IDS_SETTINGS_MODULES_PLAYING_MODULEEND");
-			moduleEndLabel.Size = new System.Drawing.Size(93, 16);
+			moduleEndLabel.Size = new System.Drawing.Size(87, 13);
 			moduleEndLabel.TabIndex = 3;
-			moduleEndLabel.Values.Text = "At end of module";
+			moduleEndLabel.Text = "At end of module";
 			// 
 			// moduleListEndComboBox
 			// 
-			moduleListEndComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			moduleListEndComboBox.DropDownWidth = 121;
 			moduleListEndComboBox.IntegralHeight = false;
-			moduleListEndComboBox.Location = new System.Drawing.Point(420, 28);
+			moduleListEndComboBox.Location = new System.Drawing.Point(422, 46);
 			moduleListEndComboBox.Name = "moduleListEndComboBox";
-			moduleListEndComboBox.Palette = fontPalette;
-			moduleListEndComboBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			controlResource.SetResourceKey(moduleListEndComboBox, null);
-			moduleListEndComboBox.Size = new System.Drawing.Size(100, 19);
+			moduleListEndComboBox.Size = new System.Drawing.Size(100, 21);
 			moduleListEndComboBox.TabIndex = 6;
 			// 
 			// moduleListEndLabel
 			// 
-			moduleListEndLabel.Location = new System.Drawing.Point(300, 30);
+			moduleListEndLabel.Location = new System.Drawing.Point(302, 49);
 			moduleListEndLabel.Name = "moduleListEndLabel";
-			moduleListEndLabel.Palette = fontPalette;
-			moduleListEndLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(moduleListEndLabel, "IDS_SETTINGS_MODULES_PLAYING_MODULELISTEND");
-			moduleListEndLabel.Size = new System.Drawing.Size(109, 16);
+			moduleListEndLabel.Size = new System.Drawing.Size(102, 13);
 			moduleListEndLabel.TabIndex = 5;
-			moduleListEndLabel.Values.Text = "At end of module list";
+			moduleListEndLabel.Text = "At end of module list";
 			// 
 			// showingGroupBox
 			// 
-			showingGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
+			showingGroupBox.Controls.Add(moduleInfoOrderDownButton);
+			showingGroupBox.Controls.Add(moduleInfoOrderUpButton);
+			showingGroupBox.Controls.Add(moduleInfoOrderLabel);
+			showingGroupBox.Controls.Add(moduleInfoOrderListBox);
 			showingGroupBox.Location = new System.Drawing.Point(8, 196);
 			showingGroupBox.Name = "showingGroupBox";
-			showingGroupBox.Palette = fontPalette;
-			showingGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			showingGroupBox.Panel.Controls.Add(moduleInfoOrderDownButton);
-			showingGroupBox.Panel.Controls.Add(moduleInfoOrderUpButton);
-			showingGroupBox.Panel.Controls.Add(moduleInfoOrderLabel);
-			showingGroupBox.Panel.Controls.Add(moduleInfoOrderListBox);
 			controlResource.SetResourceKey(showingGroupBox, "IDS_SETTINGS_MODULES_SHOWING");
 			showingGroupBox.Size = new System.Drawing.Size(592, 152);
 			showingGroupBox.TabIndex = 2;
-			showingGroupBox.Values.Heading = "Showing";
+			showingGroupBox.Text = "Showing";
 			// 
 			// moduleInfoOrderDownButton
 			// 
 			moduleInfoOrderDownButton.Enabled = false;
-			moduleInfoOrderDownButton.Location = new System.Drawing.Point(128, 62);
+			moduleInfoOrderDownButton.Location = new System.Drawing.Point(130, 80);
 			moduleInfoOrderDownButton.Name = "moduleInfoOrderDownButton";
-			moduleInfoOrderDownButton.Palette = fontPalette;
-			moduleInfoOrderDownButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(moduleInfoOrderDownButton, "IDS_SETTINGS_MODULES_SHOWING_MODULEINFO_DOWN");
 			moduleInfoOrderDownButton.Size = new System.Drawing.Size(60, 25);
 			moduleInfoOrderDownButton.TabIndex = 3;
-			moduleInfoOrderDownButton.Values.Text = "Down";
+			moduleInfoOrderDownButton.Text = "Down";
 			moduleInfoOrderDownButton.Click += ModuleInfoOrderDownButton_Click;
 			// 
 			// moduleInfoOrderUpButton
 			// 
 			moduleInfoOrderUpButton.Enabled = false;
-			moduleInfoOrderUpButton.Location = new System.Drawing.Point(128, 33);
+			moduleInfoOrderUpButton.Location = new System.Drawing.Point(130, 51);
 			moduleInfoOrderUpButton.Name = "moduleInfoOrderUpButton";
-			moduleInfoOrderUpButton.Palette = fontPalette;
-			moduleInfoOrderUpButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(moduleInfoOrderUpButton, "IDS_SETTINGS_MODULES_SHOWING_MODULEINFO_UP");
 			moduleInfoOrderUpButton.Size = new System.Drawing.Size(60, 25);
 			moduleInfoOrderUpButton.TabIndex = 2;
-			moduleInfoOrderUpButton.Values.Text = "Up";
+			moduleInfoOrderUpButton.Text = "Up";
 			moduleInfoOrderUpButton.Click += ModuleInfoOrderUpButton_Click;
 			// 
 			// moduleInfoOrderLabel
 			// 
-			moduleInfoOrderLabel.Location = new System.Drawing.Point(4, 5);
+			moduleInfoOrderLabel.Location = new System.Drawing.Point(6, 23);
 			moduleInfoOrderLabel.Name = "moduleInfoOrderLabel";
-			moduleInfoOrderLabel.Palette = fontPalette;
-			moduleInfoOrderLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(moduleInfoOrderLabel, "IDS_SETTINGS_MODULES_SHOWING_MODULEINFO_ORDER");
-			moduleInfoOrderLabel.Size = new System.Drawing.Size(155, 28);
+			moduleInfoOrderLabel.Size = new System.Drawing.Size(150, 26);
 			moduleInfoOrderLabel.TabIndex = 0;
-			moduleInfoOrderLabel.Values.Text = "In which order to activate tabs\r\nin Module Information window";
+			moduleInfoOrderLabel.Text = "In which order to activate tabs\r\nin Module Information window";
 			// 
 			// moduleInfoOrderListBox
 			// 
-			moduleInfoOrderListBox.Location = new System.Drawing.Point(4, 33);
+			moduleInfoOrderListBox.Location = new System.Drawing.Point(6, 51);
 			moduleInfoOrderListBox.Name = "moduleInfoOrderListBox";
-			moduleInfoOrderListBox.Palette = fontPalette;
-			moduleInfoOrderListBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			controlResource.SetResourceKey(moduleInfoOrderListBox, null);
 			moduleInfoOrderListBox.Size = new System.Drawing.Size(120, 89);
 			moduleInfoOrderListBox.TabIndex = 1;
 			moduleInfoOrderListBox.SelectedIndexChanged += ModuleInfoOrderListBox_SelectedIndexChanged;
@@ -346,52 +269,40 @@
 			Controls.Add(playingGroupBox);
 			Controls.Add(loadingGroupBox);
 			Name = "ModulesPageControl";
-			controlResource.SetResourceKey(this, null);
 			Size = new System.Drawing.Size(608, 356);
 			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
-			((System.ComponentModel.ISupportInitialize)loadingGroupBox.Panel).EndInit();
-			loadingGroupBox.Panel.ResumeLayout(false);
-			loadingGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)loadingGroupBox).EndInit();
+			loadingGroupBox.ResumeLayout(false);
+			loadingGroupBox.PerformLayout();
 			doubleBufferingPanel.ResumeLayout(false);
 			doubleBufferingPanel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)moduleErrorComboBox).EndInit();
-			((System.ComponentModel.ISupportInitialize)playingGroupBox.Panel).EndInit();
-			playingGroupBox.Panel.ResumeLayout(false);
-			playingGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)playingGroupBox).EndInit();
-			((System.ComponentModel.ISupportInitialize)moduleEndComboBox).EndInit();
-			((System.ComponentModel.ISupportInitialize)moduleListEndComboBox).EndInit();
-			((System.ComponentModel.ISupportInitialize)showingGroupBox.Panel).EndInit();
-			showingGroupBox.Panel.ResumeLayout(false);
-			showingGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)showingGroupBox).EndInit();
+			playingGroupBox.ResumeLayout(false);
+			playingGroupBox.PerformLayout();
+			showingGroupBox.ResumeLayout(false);
+			showingGroupBox.PerformLayout();
 			ResumeLayout(false);
 		}
 
 		#endregion
-
-		private Kit.Gui.Components.FontPalette fontPalette;
 		private Kit.Gui.Designer.ControlResource controlResource;
-		private Krypton.Toolkit.KryptonGroupBox loadingGroupBox;
-		private Krypton.Toolkit.KryptonCheckBox doubleBufferingCheckBox;
-		private System.Windows.Forms.Panel doubleBufferingPanel;
-		private Krypton.Toolkit.KryptonLabel earlyLoadLabel;
-		private Krypton.Toolkit.KryptonTrackBar doubleBufferingTrackBar;
-		private Krypton.Toolkit.KryptonLabel moduleErrorLabel;
-		private Krypton.Toolkit.KryptonComboBox moduleErrorComboBox;
-		private Krypton.Toolkit.KryptonGroupBox playingGroupBox;
-		private Krypton.Toolkit.KryptonCheckBox neverEndingCheckBox;
-		private Controls.NumberTextBox neverEndingNumberTextBox;
-		private Krypton.Toolkit.KryptonLabel neverEndingLabel;
-		private Krypton.Toolkit.KryptonComboBox moduleListEndComboBox;
-		private Krypton.Toolkit.KryptonLabel moduleListEndLabel;
-		private Krypton.Toolkit.KryptonGroupBox showingGroupBox;
-		private Krypton.Toolkit.KryptonListBox moduleInfoOrderListBox;
-		private Krypton.Toolkit.KryptonLabel moduleInfoOrderLabel;
-		private Krypton.Toolkit.KryptonButton moduleInfoOrderUpButton;
-		private Krypton.Toolkit.KryptonButton moduleInfoOrderDownButton;
-		private Krypton.Toolkit.KryptonLabel moduleEndLabel;
-		private Krypton.Toolkit.KryptonComboBox moduleEndComboBox;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox loadingGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox doubleBufferingCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel doubleBufferingPanel;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel earlyLoadLabel;
+		private Polycode.NostalgicPlayer.Controls.Sliders.NostalgicTrackBar doubleBufferingTrackBar;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel moduleErrorLabel;
+		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox moduleErrorComboBox;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox playingGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox neverEndingCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicNumberTextBox neverEndingNumberTextBox;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel neverEndingLabel;
+		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox moduleListEndComboBox;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel moduleListEndLabel;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox showingGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicListBox moduleInfoOrderListBox;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel moduleInfoOrderLabel;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton moduleInfoOrderUpButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton moduleInfoOrderDownButton;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel moduleEndLabel;
+		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox moduleEndComboBox;
 	}
 }

@@ -61,36 +61,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap IDB_CHECKMARK {
-            get {
-                object obj = ResourceManager.GetObject("IDB_CHECKMARK", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap IDB_OPEN {
-            get {
-                object obj = ResourceManager.GetObject("IDB_OPEN", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap IDB_SEARCH {
-            get {
-                object obj = ResourceManager.GetObject("IDB_SEARCH", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to ¤L
         ///¤V¤R¤CVersion
         ///
@@ -1041,42 +1011,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         internal static string IDS_CONTEXTMENU_SORT_SORT_ZA {
             get {
                 return ResourceManager.GetString("IDS_CONTEXTMENU_SORT_SORT_ZA", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to #{0}.
-        /// </summary>
-        internal static string IDS_DEFAULT_SUBSONG {
-            get {
-                return ResourceManager.GetString("IDS_DEFAULT_SUBSONG", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Append to playlist.
-        /// </summary>
-        internal static string IDS_DROP_APPEND {
-            get {
-                return ResourceManager.GetString("IDS_DROP_APPEND", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Clear and add to playlist.
-        /// </summary>
-        internal static string IDS_DROP_CLEARANDADD {
-            get {
-                return ResourceManager.GetString("IDS_DROP_CLEARANDADD", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Insert in playlist.
-        /// </summary>
-        internal static string IDS_DROP_INSERT {
-            get {
-                return ResourceManager.GetString("IDS_DROP_INSERT", resourceCulture);
             }
         }
         

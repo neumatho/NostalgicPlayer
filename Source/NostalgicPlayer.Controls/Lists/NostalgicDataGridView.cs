@@ -312,6 +312,28 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		///
 		/// </summary>
 		/********************************************************************/
+		public event DataGridViewCellFormattingEventHandler CellFormatting;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		protected virtual void OnCellFormatting(DataGridViewCellFormattingEventArgs e)
+		{
+			if (CellFormatting != null)
+				CellFormatting(this, e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
 		public event DataGridViewCellToolTipTextNeededEventHandler CellToolTipTextNeeded;
 
 
@@ -347,6 +369,50 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		{
 			if (ColumnHeaderMouseClick != null)
 				ColumnHeaderMouseClick(this, e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		public event DataGridViewCellEventHandler CellContentDoubleClick;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		protected virtual void OnCellContentDoubleClick(DataGridViewCellEventArgs e)
+		{
+			if (CellContentDoubleClick != null)
+				CellContentDoubleClick(this, e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		public event DataGridViewColumnEventHandler ColumnWidthChanged;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		protected virtual void OnColumnWidthChanged(DataGridViewColumnEventArgs e)
+		{
+			if (ColumnWidthChanged != null)
+				ColumnWidthChanged(this, e);
 		}
 		#endregion
 
@@ -571,6 +637,18 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		///
 		/// </summary>
 		/********************************************************************/
+		private void CellFormattingHandler(object sender, DataGridViewCellFormattingEventArgs e)
+		{
+			OnCellFormatting(e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
 		private void CellToolTipTextNeededHandler(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
 		{
 			OnCellToolTipTextNeeded(e);
@@ -586,6 +664,30 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		private void ColumnHeaderMouseClickHandler(object sender, DataGridViewCellMouseEventArgs e)
 		{
 			OnColumnHeaderMouseClick(e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		private void CellContentDoubleClickHandler(object sender, DataGridViewCellEventArgs e)
+		{
+			OnCellContentDoubleClick(e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		private void ColumnWidthChangedHandler(object sender, DataGridViewColumnEventArgs e)
+		{
+			OnColumnWidthChanged(e);
 		}
 		#endregion
 

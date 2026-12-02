@@ -28,6 +28,9 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple.Controls
 		private static readonly Color normalCellLinkColor = Color.FromArgb(130, 90, 200);
 		private static readonly Color selectedCellLinkColor = Color.FromArgb(130, 90, 200);
 
+		private static readonly Color normalCellHighlightTextColor = Color.FromArgb(0, 0, 255);
+		private static readonly Color selectedCellHighlightTextColor = Color.FromArgb(0, 0, 255);
+
 		private readonly IListItemColors listItemColors = new PurpleListItemColors();
 
 		/********************************************************************/
@@ -158,6 +161,15 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple.Controls
 
 		/********************************************************************/
 		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		public Color NormalCellHighlightTextColor => normalCellHighlightTextColor;
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// 
 		/// </summary>
 		/********************************************************************/
@@ -198,5 +210,14 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple.Controls
 		/// </summary>
 		/********************************************************************/
 		public Color SelectedCellLinkColor => selectedCellLinkColor;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		public Color SelectedCellHighlightTextColor => selectedCellHighlightTextColor;
 	}
 }

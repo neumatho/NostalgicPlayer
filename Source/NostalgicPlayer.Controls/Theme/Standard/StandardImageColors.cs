@@ -20,6 +20,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard
 		private static readonly StandardImageSampleInformationColors imageSampleInformationColors = new StandardImageSampleInformationColors();
 		private static readonly StandardImageAudiusColors imageAudiusColors = new StandardImageAudiusColors();
 		private static readonly StandardImageModLibraryColors imageModLibraryColors = new StandardImageModLibraryColors();
+		private static readonly StandardImageSettingsColors imageSettingsColors = new StandardImageSettingsColors();
 
 		/********************************************************************/
 		/// <summary>
@@ -72,5 +73,14 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard
 		/// </summary>
 		/********************************************************************/
 		public IImageModLibraryColors ModLibraryColors => imageModLibraryColors;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public IImageSettingsColors SettingsColors => imageSettingsColors;
 	}
 }

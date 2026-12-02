@@ -205,6 +205,15 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			colors = theme.DataGridViewColors;
 			fonts = theme.StandardFonts;
 
+			// Store the text colors in the default cell style, so they can be
+			// overridden by cell, row and column styles or the CellFormatting
+			// event, just like a normal DataGridView
+			DefaultCellStyle = new DataGridViewCellStyle(DefaultCellStyle)
+			{
+				ForeColor = colors.NormalCellTextColor,
+				SelectionForeColor = colors.SelectedCellTextColor
+			};
+
 			UpdateFont();
 
 			Invalidate();
@@ -306,17 +315,17 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			{
 				// Use the shared row, so the row is not unshared just by painting it
 				DataGridViewCell cell = Rows.SharedRow(e.RowIndex).Cells[e.ColumnIndex];
-				CellStateColors cellColors = GetCellColors(e.State);
+				CellStateColors cellColors = GetCellColors(e.State, e.CellStyle);
 
 				if (cell is DataGridViewImageCell)
 				{
 					DrawColumnCellBackground(g, e.CellBounds, cellColors);
-					DrawColumnCellImage(g, e.CellBounds, e.CellStyle?.Alignment ?? DataGridViewContentAlignment.MiddleCenter, e.Value);
+					DrawColumnCellImage(g, e.CellBounds, e.CellStyle?.Alignment ?? DataGridViewContentAlignment.MiddleCenter, e.FormattedValue);
 				}
 				else
 				{
 					bool isLink = cell is DataGridViewLinkCell;
-					DrawColumnCell(g, e.CellBounds, GetFont(), cellColors, e.CellStyle?.Alignment ?? DataGridViewContentAlignment.TopLeft, e.Value, isLink);
+					DrawColumnCell(g, e.CellBounds, GetFont(), cellColors, e.CellStyle?.Alignment ?? DataGridViewContentAlignment.TopLeft, e.FormattedValue, isLink);
 				}
 
 				e.Handled = true;
@@ -888,29 +897,35 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 
 		/********************************************************************/
 		/// <summary>
-		/// Return the colors to use for the current state
+		/// Return the colors to use for the current state. The text color
+		/// is taken from the cell style, which holds the theme color unless
+		/// it has been overridden
 		/// </summary>
 		/********************************************************************/
-		private CellStateColors GetCellColors(DataGridViewElementStates state)
+		private CellStateColors GetCellColors(DataGridViewElementStates state, DataGridViewCellStyle cellStyle)
 		{
 			if ((state & DataGridViewElementStates.Selected) != 0)
 			{
+				Color selectedTextColor = cellStyle?.SelectionForeColor ?? Color.Empty;
+
 				return new CellStateColors
 				{
 					BackgroundStartColor = colors.SelectedCellBackgroundStartColor,
 					BackgroundMiddleColor = colors.SelectedCellBackgroundMiddleColor,
 					BackgroundStopColor = colors.SelectedCellBackgroundStopColor,
-					TextColor = colors.SelectedCellTextColor,
+					TextColor = selectedTextColor.IsEmpty ? colors.SelectedCellTextColor : selectedTextColor,
 					LinkColor = colors.SelectedCellLinkColor
 				};
 			}
+
+			Color normalTextColor = cellStyle?.ForeColor ?? Color.Empty;
 
 			return new CellStateColors
 			{
 				BackgroundStartColor = colors.NormalCellBackgroundStartColor,
 				BackgroundMiddleColor = colors.NormalCellBackgroundMiddleColor,
 				BackgroundStopColor = colors.NormalCellBackgroundStopColor,
-				TextColor = colors.NormalCellTextColor,
+				TextColor = normalTextColor.IsEmpty ? colors.NormalCellTextColor : normalTextColor,
 				LinkColor = colors.NormalCellLinkColor
 			};
 		}
@@ -1179,7 +1194,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 
 				case DataGridViewContentAlignment.TopCenter:
 				{
-					x = rect.X + (rect.Width - image.Width) / 2;
+					x = rect.X + ((rect.Width - image.Width) / 2);
 					y = rect.Y + 1;
 					break;
 				}
@@ -1194,22 +1209,22 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 				case DataGridViewContentAlignment.MiddleLeft:
 				{
 					x = rect.X + 1;
-					y = rect.Y + (rect.Height - image.Height) / 2;
+					y = rect.Y + ((rect.Height - image.Height) / 2);
 					break;
 				}
 
 				default:
 				case DataGridViewContentAlignment.MiddleCenter:
 				{
-					x = rect.X + (rect.Width - image.Width) / 2;
-					y = rect.Y + (rect.Height - image.Height) / 2;
+					x = rect.X + ((rect.Width - image.Width) / 2);
+					y = rect.Y + ((rect.Height - image.Height) / 2);
 					break;
 				}
 
 				case DataGridViewContentAlignment.MiddleRight:
 				{
 					x = rect.Right - image.Width - 1;
-					y = rect.Y + (rect.Height - image.Height) / 2;
+					y = rect.Y + ((rect.Height - image.Height) / 2);
 					break;
 				}
 
@@ -1222,7 +1237,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 
 				case DataGridViewContentAlignment.BottomCenter:
 				{
-					x = rect.X + (rect.Width - image.Width) / 2;
+					x = rect.X + ((rect.Width - image.Width) / 2);
 					y = rect.Bottom - image.Height - 1;
 					break;
 				}
