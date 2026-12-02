@@ -18,6 +18,18 @@ namespace Polycode.NostalgicPlayer.Controls.Types
 		/// <summary>
 		/// The tab headers are placed below the pages
 		/// </summary>
-		Bottom
+		Bottom,
+
+		/// <summary>
+		/// The tab headers are placed above the pages and centered
+		/// horizontally
+		/// </summary>
+		TopCenter,
+
+		/// <summary>
+		/// The tab headers are placed below the pages and centered
+		/// horizontally
+		/// </summary>
+		BottomCenter
 	}
 }

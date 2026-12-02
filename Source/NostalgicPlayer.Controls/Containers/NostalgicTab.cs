@@ -341,6 +341,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		private IFonts fonts;
 
 		private bool useAlternativeBackgroundColor;
+		private TabPlacement tabPlacement = TabPlacement.Top;
 
 		private FontConfiguration fontConfiguration;
 
@@ -397,9 +398,9 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 
 		/********************************************************************/
 		/// <summary>
-		/// Where to place the tab headers. Only top and bottom are
-		/// supported, which is why the inherited Alignment property is
-		/// hidden
+		/// Where to place the tab headers. Only top and bottom (left
+		/// aligned or centered) are supported, which is why the inherited
+		/// Alignment property is hidden
 		/// </summary>
 		/********************************************************************/
 		[Category("Behavior")]
@@ -407,11 +408,13 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		[DefaultValue(TabPlacement.Top)]
 		public TabPlacement TabPlacement
 		{
-			get => Alignment == TabAlignment.Bottom ? TabPlacement.Bottom : TabPlacement.Top;
+			get => tabPlacement;
 
 			set
 			{
-				Alignment = value == TabPlacement.Bottom ? TabAlignment.Bottom : TabAlignment.Top;
+				tabPlacement = value;
+
+				Alignment = IsTabsAtBottom ? TabAlignment.Bottom : TabAlignment.Top;
 
 				Invalidate();
 			}
@@ -845,6 +848,24 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		#region Private methods
 		/********************************************************************/
 		/// <summary>
+		/// Return whether the tab headers are placed below the pages
+		/// </summary>
+		/********************************************************************/
+		private bool IsTabsAtBottom => (tabPlacement == TabPlacement.Bottom) || (tabPlacement == TabPlacement.BottomCenter);
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return whether the tab headers are centered horizontally
+		/// </summary>
+		/********************************************************************/
+		private bool IsTabsCentered => (tabPlacement == TabPlacement.TopCenter) || (tabPlacement == TabPlacement.BottomCenter);
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Invalidate only the tab header strip. The page area must not be
 		/// invalidated when only the headers change (hover, focus), since
 		/// the pages are transparent and will then repaint themselves and
@@ -858,8 +879,8 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 
 			Rectangle stripRect;
 
-			if (TabPlacement == TabPlacement.Bottom)
-				stripRect = new Rectangle(0, displayRect.Bottom, clientSize.Width, clientSize.Height - displayRect.Bottom);
+			if (IsTabsAtBottom)
+				stripRect =new Rectangle(0, displayRect.Bottom, clientSize.Width, clientSize.Height - displayRect.Bottom);
 			else
 				stripRect = new Rectangle(0, 0, clientSize.Width, displayRect.Y);
 
@@ -951,7 +972,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 
 			int tabTop, tabHeight;
 
-			if (TabPlacement == TabPlacement.Bottom)
+			if (IsTabsAtBottom)
 			{
 				tabTop = displayRect.Bottom;
 				tabHeight = ClientSize.Height - 2 - tabTop;
@@ -962,28 +983,37 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 				tabHeight = displayRect.Y - tabTop;
 			}
 
-			int x = 2;
-
 			using (Graphics g = CreateGraphics())
 			{
 				Font font = GetFont();
 
+				int x = 2;
+
+				if (IsTabsCentered)
+				{
+					// Find the width of all the tabs together, so they can be
+					// centered in the control
+					int totalWidth = 0;
+
+					for (int i = 0; i < visibleTabIndices.Count; i++)
+					{
+						int tabWidth = GetVisibleTabWidth(g, font, i);
+						if (tabWidth < 0)
+							return Rectangle.Empty;
+
+						totalWidth += tabWidth + 1;
+					}
+
+					totalWidth--;
+
+					x = Math.Max(2, (ClientSize.Width - totalWidth) / 2);
+				}
+
 				for (int i = 0; i <= visibleIndex; i++)
 				{
-					int realIndex = visibleTabIndices[i];
-
-					// visibleTabIndices can briefly be out of sync with the
-					// actual pages - for example when the last tab is removed
-					// in the designer, a repaint can happen before the list is
-					// rebuilt. Bail out instead of indexing past the end of
-					// TabPages (the list is rebuilt and repainted right after)
-					if (realIndex >= TabCount)
+					int tabWidth = GetVisibleTabWidth(g, font, i);
+					if (tabWidth < 0)
 						return Rectangle.Empty;
-
-					string text = GetTabText(realIndex);
-
-					int textWidth = TextRenderer.MeasureText(g, text, font).Width;
-					int tabWidth = textWidth + 5;
 
 					if (i == visibleIndex)
 					{
@@ -996,6 +1026,33 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 			}
 
 			return rect;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return the width of a visible tab by its visible index, or -1 if
+		/// the visible list is out of sync with the pages
+		/// </summary>
+		/********************************************************************/
+		private int GetVisibleTabWidth(Graphics g, Font font, int visibleIndex)
+		{
+			int realIndex = visibleTabIndices[visibleIndex];
+
+			// visibleTabIndices can briefly be out of sync with the
+			// actual pages - for example when the last tab is removed
+			// in the designer, a repaint can happen before the list is
+			// rebuilt. Bail out instead of indexing past the end of
+			// TabPages (the list is rebuilt and repainted right after)
+			if (realIndex >= TabCount)
+				return -1;
+
+			string text = GetTabText(realIndex);
+
+			int textWidth = TextRenderer.MeasureText(g, text, font).Width;
+
+			return textWidth + 5;
 		}
 		#endregion
 
@@ -1146,7 +1203,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 
 			int realIndex = visibleTabIndices[visibleIndex];
 			bool isSelected = (realIndex == SelectedIndex);
-			bool atBottom = TabPlacement == TabPlacement.Bottom;
+			bool atBottom = IsTabsAtBottom;
 
 			// Selected tab is a little bit bigger than the rest
 			if (isSelected)
