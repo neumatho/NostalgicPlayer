@@ -611,7 +611,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		/********************************************************************/
 		protected override void OnGotFocus(EventArgs e)
 		{
-			Invalidate();
+			InvalidateTabStrip();
 
 			base.OnGotFocus(e);
 		}
@@ -625,7 +625,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		/********************************************************************/
 		protected override void OnLostFocus(EventArgs e)
 		{
-			Invalidate();
+			InvalidateTabStrip();
 
 			base.OnLostFocus(e);
 		}
@@ -678,7 +678,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 			if (newHover != hoverVisibleIndex)
 			{
 				hoverVisibleIndex = newHover;
-				Invalidate();
+				InvalidateTabStrip();
 			}
 
 			base.OnMouseMove(e);
@@ -696,7 +696,7 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 			if (hoverVisibleIndex != -1)
 			{
 				hoverVisibleIndex = -1;
-				Invalidate();
+				InvalidateTabStrip();
 			}
 
 			base.OnMouseLeave(e);
@@ -843,6 +843,31 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 		#endregion
 
 		#region Private methods
+		/********************************************************************/
+		/// <summary>
+		/// Invalidate only the tab header strip. The page area must not be
+		/// invalidated when only the headers change (hover, focus), since
+		/// the pages are transparent and will then repaint themselves and
+		/// all their child controls, which makes them flicker
+		/// </summary>
+		/********************************************************************/
+		private void InvalidateTabStrip()
+		{
+			Rectangle displayRect = DisplayRectangle;
+			Size clientSize = ClientSize;
+
+			Rectangle stripRect;
+
+			if (TabPlacement == TabPlacement.Bottom)
+				stripRect = new Rectangle(0, displayRect.Bottom, clientSize.Width, clientSize.Height - displayRect.Bottom);
+			else
+				stripRect = new Rectangle(0, 0, clientSize.Width, displayRect.Y);
+
+			Invalidate(stripRect, false);
+		}
+
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Return the text to show on a tab. Falls back to a default name
