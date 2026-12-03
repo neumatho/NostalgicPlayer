@@ -1,6 +1,4 @@
-﻿using Krypton.Toolkit;
-
-namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
+﻿namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 {
 	partial class MainWindowForm
 	{

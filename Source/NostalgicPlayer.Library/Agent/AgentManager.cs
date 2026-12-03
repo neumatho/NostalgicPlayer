@@ -40,7 +40,10 @@ namespace Polycode.NostalgicPlayer.Library.Agent
 		[
 			"System.",
 			"Microsoft.",
-			"Krypton.",
+			"WinRT.",
+			"ShimSkiaSharp",
+			"SkiaSharp",
+			"Svg.",
 			"NAudio",
 			"SimpleInjector",
 			"NostalgicPlayer.",

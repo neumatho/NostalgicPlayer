@@ -81,14 +81,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         ///Special thanks to these people:
         ///(See documentation for what)
         ///
-        ///¤CPhil Wright
-        ///¤CPeter William Wagner, Simon Coghlan and Thomas Bolon
         ///¤CMark Heath
         ///¤CAdam Hathcock
-        ///¤CDave Gandy
         ///¤COliver Ickler
         ///¤CChristian Gaarden Gaardmark
-        ///¤COzkan Se [rest of string was truncated]&quot;;.
+        ///¤COzkan Sezer, Alice Rowan and Miodrag Vallat
+        ///¤CTucker Byars and Jeremy Yudkin
+        ///¤CNicolas Fran [rest of string was truncated]&quot;;.
         /// </summary>
         internal static string IDS_ABOUT_TEXT {
             get {

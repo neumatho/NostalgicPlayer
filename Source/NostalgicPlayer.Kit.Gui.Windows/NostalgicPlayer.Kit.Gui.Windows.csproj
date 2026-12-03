@@ -19,10 +19,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Krypton.Toolkit" Version="85.24.10.288" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\NostalgicPlayer.Controls\NostalgicPlayer.Controls.csproj" />
     <ProjectReference Include="..\NostalgicPlayer.Kit\NostalgicPlayer.Kit.csproj" />
   </ItemGroup>
