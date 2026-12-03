@@ -29,7 +29,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 		/// </summary>
 		private void InitializeComponent()
 		{
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			pathLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			eigthBitRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			sixthteenBitRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
@@ -290,7 +290,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 		}
 
 		#endregion
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel pathLabel;
 		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox pathTextBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton pathButton;

@@ -31,7 +31,7 @@
 			countLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			parentButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			breadcrumb = new Polycode.NostalgicPlayer.Controls.Navigation.NostalgicBreadcrumb();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			SuspendLayout();
 			// 
@@ -84,6 +84,6 @@
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel countLabel;
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton parentButton;
 		private NostalgicPlayer.Controls.Navigation.NostalgicBreadcrumb breadcrumb;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 	}
 }

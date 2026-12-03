@@ -28,7 +28,7 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			loadingGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
 			doubleBufferingCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			doubleBufferingPanel = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel();
@@ -283,7 +283,7 @@
 		}
 
 		#endregion
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox loadingGroupBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox doubleBufferingCheckBox;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel doubleBufferingPanel;

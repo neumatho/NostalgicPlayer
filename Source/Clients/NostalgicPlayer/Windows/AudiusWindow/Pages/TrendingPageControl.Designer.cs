@@ -33,7 +33,7 @@
 			timeYearRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			timeMonthRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			timeWeekRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			typeUndergroundRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			typePlaylistsRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			typeTracksRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
@@ -182,7 +182,7 @@
 
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel timePanel;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton timeWeekRadioButton;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton timeMonthRadioButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton timeYearRadioButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton timeAllRadioButton;

@@ -33,7 +33,7 @@
 			favoriteDataGridView = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicDataGridView();
 			addButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			removeButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			resetButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			showComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
@@ -144,7 +144,7 @@
 		#endregion
 		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicDataGridView favoriteDataGridView;
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton addButton;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton removeButton;
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton resetButton;
 		private NostalgicPlayer.Controls.Lists.NostalgicComboBox showComboBox;

@@ -42,7 +42,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			mixerPageControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.MixerPageControl();
 			tabAgentsPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
 			agentsPageControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentsPageControl();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			applyButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			cancelButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
@@ -235,7 +235,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage tabPathsPage;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage tabMixerPage;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage tabAgentsPage;
-		private Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton applyButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton cancelButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton okButton;

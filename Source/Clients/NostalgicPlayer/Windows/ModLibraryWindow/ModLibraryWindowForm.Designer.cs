@@ -32,7 +32,7 @@
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ModLibraryWindowForm));
 			searchTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
 			searchModeComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			playImmediatelyCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			searchButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			modeTabControl = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTab();
@@ -182,7 +182,7 @@
 
 		private NostalgicPlayer.Controls.Inputs.NostalgicTextBox searchTextBox;
 		private NostalgicPlayer.Controls.Lists.NostalgicComboBox searchModeComboBox;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Buttons.NostalgicImageButton searchButton;
 		private NostalgicPlayer.Controls.Containers.NostalgicTab modeTabControl;
 		private NostalgicPlayer.Controls.Containers.NostalgicTabPage tabOnlinePage;

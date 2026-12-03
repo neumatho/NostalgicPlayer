@@ -29,7 +29,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/// </summary>
 		private void InitializeComponent()
 		{
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			generalGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
 			addJumpCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			addToListCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
@@ -280,7 +280,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		}
 
 		#endregion
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox generalGroupBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox addJumpCheckBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox addToListCheckBox;

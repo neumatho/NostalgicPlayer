@@ -11,7 +11,7 @@ using System.Reflection;
 using System.Resources;
 using System.Windows.Forms;
 
-namespace Polycode.NostalgicPlayer.Kit.Gui.Designer
+namespace Polycode.NostalgicPlayer.Controls.Components
 {
 	/// <summary>
 	/// This component makes it possible to use resources directly in the designer

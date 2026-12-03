@@ -29,7 +29,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/// </summary>
 		private void InitializeComponent()
 		{
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			generalGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
 			stereoSeparationPercentLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			stereoSeparationTrackBar = new Polycode.NostalgicPlayer.Controls.Sliders.NostalgicTrackBar();
@@ -327,7 +327,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		}
 
 		#endregion
-		private Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox generalGroupBox;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel stereoSeparationLabel;
 		private Polycode.NostalgicPlayer.Controls.Sliders.NostalgicTrackBar stereoSeparationTrackBar;

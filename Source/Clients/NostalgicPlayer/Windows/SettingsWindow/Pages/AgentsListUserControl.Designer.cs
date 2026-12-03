@@ -30,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			settingsButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			displayButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
@@ -112,7 +112,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		}
 
 		#endregion
-		private Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicDataGridView agentsDataGridView;
 		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicDataGridView descriptionDataGridView;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton settingsButton;

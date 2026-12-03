@@ -29,7 +29,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/// </summary>
 		private void InitializeComponent()
 		{
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			startScanLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			moduleLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			listLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
@@ -198,7 +198,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		}
 
 		#endregion
-		private Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox groupBox;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel startScanLabel;
 		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox startScanTextBox;

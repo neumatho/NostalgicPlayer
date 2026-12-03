@@ -30,7 +30,7 @@
 		{
 			progressBar = new Polycode.NostalgicPlayer.Controls.Progress.NostalgicProgressBar();
 			cancelButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			SuspendLayout();
 			// 
@@ -71,7 +71,7 @@
 
 		#endregion
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton cancelButton;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Progress.NostalgicProgressBar progressBar;
 	}
 }

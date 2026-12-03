@@ -32,7 +32,7 @@
 			listControl = new ModLibraryListControl();
 			breadcrumbControl = new ModLibraryBreadcrumbControl();
 			flatViewCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			sourceContextMenu = new Polycode.NostalgicPlayer.Controls.Menus.NostalgicContextMenu(components);
 			contextMenu = new Polycode.NostalgicPlayer.Controls.Menus.NostalgicContextMenu(components);
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
@@ -100,7 +100,7 @@
 		private ModLibraryListControl listControl;
 		private ModLibraryBreadcrumbControl breadcrumbControl;
 		private NostalgicPlayer.Controls.Buttons.NostalgicCheckBox flatViewCheckBox;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Menus.NostalgicContextMenu sourceContextMenu;
 		private NostalgicPlayer.Controls.Menus.NostalgicContextMenu contextMenu;
 	}

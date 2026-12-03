@@ -36,7 +36,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SampleInfoWindow.Pag
 			sampleDataGridView = new SampleInfoSamplesListControl();
 			monoFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			octaveLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			((System.ComponentModel.ISupportInitialize)sampleDataGridView).BeginInit();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			SuspendLayout();
@@ -137,7 +137,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SampleInfoWindow.Pag
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel polyphonyLabel;
 		private SampleInfoSamplesListControl sampleDataGridView;
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel octaveLabel;
-		private Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Components.FontConfiguration monoFontConfiguration;
 	}
 }

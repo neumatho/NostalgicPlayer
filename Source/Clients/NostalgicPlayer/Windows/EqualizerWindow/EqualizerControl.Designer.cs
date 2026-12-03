@@ -29,7 +29,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.EqualizerWindow
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			equalizerGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
 			presetContextMenu = new Polycode.NostalgicPlayer.Controls.Menus.NostalgicContextMenu(components);
 			controlsPanel = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel();
@@ -596,7 +596,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.EqualizerWindow
 
 		#endregion
 
-		private Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox equalizerGroupBox;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel topPanel;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox enableEqualizerCheckBox;

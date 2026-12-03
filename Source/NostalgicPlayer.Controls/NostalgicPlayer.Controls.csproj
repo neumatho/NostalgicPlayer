@@ -144,6 +144,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Components\ControlResource.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Update="Containers\NostalgicPanel.cs">
       <SubType>Component</SubType>
     </Compile>

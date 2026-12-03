@@ -35,7 +35,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 			okButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			cancelButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			applyButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			SuspendLayout();
@@ -115,7 +115,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton okButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton cancelButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton applyButton;
-		private Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Components.FontConfiguration bigFontConfiguration;
 	}
 }

@@ -30,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 		private void InitializeComponent()
 		{
 			deviceLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			deviceComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			SuspendLayout();
@@ -74,7 +74,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 
 		#endregion
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel deviceLabel;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox deviceComboBox;
 	}
 }

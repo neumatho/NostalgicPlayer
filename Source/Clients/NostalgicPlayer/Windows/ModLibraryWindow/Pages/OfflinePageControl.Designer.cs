@@ -29,7 +29,7 @@
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			flatViewCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			favoritesOnlyCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			breadcrumbControl = new ModLibraryBreadcrumbControl();
@@ -112,7 +112,7 @@
 
 		#endregion
 
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Buttons.NostalgicCheckBox flatViewCheckBox;
 		private ModLibraryBreadcrumbControl breadcrumbControl;
 		private ModLibraryListControl listControl;

@@ -29,7 +29,7 @@
 		private void InitializeComponent()
 		{
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(OpenUrlWindowForm));
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			nameLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			cancelButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			playButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
@@ -135,7 +135,7 @@
 		}
 
 		#endregion
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel nameLabel;
 		private NostalgicPlayer.Controls.Inputs.NostalgicTextBox nameTextBox;
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton cancelButton;

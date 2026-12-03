@@ -31,7 +31,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 		{
 			components = new System.ComponentModel.Container();
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NewVersionWindowForm));
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			label = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			fontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			okButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
@@ -94,7 +94,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 		}
 
 		#endregion
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel label;
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton okButton;
 		private NostalgicPlayer.Controls.Inputs.NostalgicRichTextView historyRichTextBox;

@@ -32,7 +32,7 @@
 			typeProfilesRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			typePlaylistsRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			typeTracksRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			searchPanel = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel();
 			searchButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			searchTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
@@ -160,7 +160,7 @@
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton typeProfilesRadioButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton typePlaylistsRadioButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton typeTracksRadioButton;
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel searchPanel;
 		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox searchTextBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton searchButton;

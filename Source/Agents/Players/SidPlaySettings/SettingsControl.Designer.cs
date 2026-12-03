@@ -29,7 +29,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 		/// </summary>
 		private void InitializeComponent()
 		{
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			ciaGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
 			model8521RadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			model6526w4485RadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
@@ -408,7 +408,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 		}
 
 		#endregion
-		private Kit.Gui.Designer.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox ciaGroupBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton model6526w4485RadioButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton model8521RadioButton;
