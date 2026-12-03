@@ -56,7 +56,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 	/// <summary>
 	/// This is the main window
 	/// </summary>
-	public partial class MainWindowForm : WindowFormBase2, IExtraChannels
+	public partial class MainWindowForm : WindowFormBase, IExtraChannels
 	{
 		private class AgentEntry
 		{
@@ -1679,7 +1679,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		{
 			if (ShowQuestion(Resources.IDS_MAIN_RESET_POSITIONS))
 			{
-				foreach (WindowFormBase2 window in GetAllOpenedWindows())
+				foreach (WindowFormBase window in GetAllOpenedWindows())
 					window.LoadWindowSettings();
 
 				LoadWindowSettings();

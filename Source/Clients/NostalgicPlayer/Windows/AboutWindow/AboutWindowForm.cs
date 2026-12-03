@@ -20,7 +20,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AboutWindow
 	/// <summary>
 	/// This shows the about information
 	/// </summary>
-	public partial class AboutWindowForm : WindowFormBase2
+	public partial class AboutWindowForm : WindowFormBase
 	{
 		private const int AreaWidth = 340;
 		private const int AreaHeight = 170;

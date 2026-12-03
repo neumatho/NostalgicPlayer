@@ -14,7 +14,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow
 	/// <summary>
 	/// This shows the module information
 	/// </summary>
-	public partial class ModuleInfoWindowForm : WindowFormBase2
+	public partial class ModuleInfoWindowForm : WindowFormBase
 	{
 		private IMainWindowApi mainWindowApi;
 		private IModuleHandlerService moduleHandler;

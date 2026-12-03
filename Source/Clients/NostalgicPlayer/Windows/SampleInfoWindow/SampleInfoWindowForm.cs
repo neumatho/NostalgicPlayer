@@ -16,7 +16,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SampleInfoWindow
 	/// <summary>
 	/// This shows the sample information window
 	/// </summary>
-	public partial class SampleInfoWindowForm : WindowFormBase2
+	public partial class SampleInfoWindowForm : WindowFormBase
 	{
 		private IModuleHandlerService moduleHandler;
 

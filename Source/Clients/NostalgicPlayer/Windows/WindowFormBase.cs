@@ -3,11 +3,14 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Krypton.Toolkit;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
+using Polycode.NostalgicPlayer.Controls.Events;
+using Polycode.NostalgicPlayer.Controls.Forms;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
@@ -15,7 +18,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 	/// <summary>
 	/// Use the class as the base class for all windows
 	/// </summary>
-	public class WindowFormBase : KryptonForm, IWindowForm
+	public class WindowFormBase : NostalgicForm, IWindowForm
 	{
 		/// <summary>
 		/// Holds all the settings for the form itself
@@ -34,6 +37,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 		private IMainWindowApi mainWindowApi;
 
 		private WindowSettings windowSettings;
+		private IThemeManager themeManager;
+		private Guid selectedTheme;
 
 		/********************************************************************/
 		/// <summary>
@@ -42,11 +47,16 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeBaseForm(IMainWindowApi mainWindowApi, ISettingsFactory settingsFactory, OptionSettings optionSettings)
+		public void InitializeBaseForm(IMainWindowApi mainWindowApi, ISettingsFactory settingsFactory, OptionSettings optionSettings, IThemeManager themeManager)
 		{
 			// Remember the arguments
 			this.mainWindowApi = mainWindowApi;
 			allWindowSettings = settingsFactory.GetSettings();
+			this.themeManager = themeManager;
+
+			// Find current theme ID
+			selectedTheme = themeManager.CurrentTheme.Id;
+			themeManager.ThemeChanged += ThemeManager_ThemeChanged;
 
 			// Set how the window should act in the task bar and task switcher.
 			// Only apply to child windows - the main window (where mainWindowApi.Form
@@ -79,7 +89,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 				// Update the settings with the window position
 				windowSettings.Location = Location;
 
-				if (FormBorderStyle == FormBorderStyle.Sizable)
+				if (AllowResizing)
 					windowSettings.Size = Size;
 
 				windowSettings.Geometry = ScreensGeometry();
@@ -113,7 +123,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 				Location = windowSettings.Location;
 			}
 
-			if (FormBorderStyle == FormBorderStyle.Sizable)
+			if (AllowResizing)
 			{
 				Size windowSize = windowSettings.Size;
 
@@ -206,10 +216,37 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 
 						break;
 					}
+
+					case Keys.F9:
+					{
+						Guid[] availableThemes = themeManager.GetAvailableThemes();
+						int currentThemeIndex = availableThemes.IndexOf(selectedTheme);
+
+						if ((currentThemeIndex + 1) == availableThemes.Length)
+							currentThemeIndex = -1;
+
+						selectedTheme = availableThemes[currentThemeIndex + 1];
+
+						themeManager.SwitchTheme(selectedTheme);
+
+						return true;
+					}
 				}
 			}
 
 			return base.ProcessCmdKey(ref msg, keyData);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Is called when the theme changes
+		/// </summary>
+		/********************************************************************/
+		private void ThemeManager_ThemeChanged(object sender, ThemeChangedEventArgs e)
+		{
+			selectedTheme = e.NewTheme.Id;
 		}
 
 

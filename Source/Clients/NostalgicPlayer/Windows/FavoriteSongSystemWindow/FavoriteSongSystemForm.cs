@@ -19,7 +19,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.FavoriteSongSystemWi
 	/// <summary>
 	/// This shows the favorite song system
 	/// </summary>
-	public partial class FavoriteSongSystemForm : WindowFormBase2
+	public partial class FavoriteSongSystemForm : WindowFormBase
 	{
 		private IMainWindowApi mainWindowApi;
 		private IModuleDatabase database;

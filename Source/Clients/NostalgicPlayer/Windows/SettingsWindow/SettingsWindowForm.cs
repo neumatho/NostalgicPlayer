@@ -14,7 +14,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 	/// <summary>
 	/// This shows the settings window
 	/// </summary>
-	public partial class SettingsWindowForm : WindowFormBase2
+	public partial class SettingsWindowForm : WindowFormBase
 	{
 		private IMainWindowApi mainWindowApi;
 

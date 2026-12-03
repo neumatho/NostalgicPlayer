@@ -14,7 +14,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow
 	/// <summary>
 	/// This shows the Audius window
 	/// </summary>
-	public partial class AudiusWindowForm : WindowFormBase2, IAudiusWindowApi
+	public partial class AudiusWindowForm : WindowFormBase, IAudiusWindowApi
 	{
 		private const int Page_Trending = 0;
 		private const int Page_Search = 1;

@@ -18,7 +18,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 	/// <summary>
 	/// This shows a display window for agents
 	/// </summary>
-	public partial class AgentDisplayWindowForm : WindowFormBase2
+	public partial class AgentDisplayWindowForm : WindowFormBase
 	{
 		private IAgentManager agentManager;
 		private IModuleHandlerService moduleHandler;

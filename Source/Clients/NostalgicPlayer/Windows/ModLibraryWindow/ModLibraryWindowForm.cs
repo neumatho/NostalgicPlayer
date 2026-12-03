@@ -17,7 +17,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModLibraryWindow
 	/// <summary>
 	/// This shows the Module Library window
 	/// </summary>
-	public partial class ModLibraryWindowForm : WindowFormBase2, IModLibraryWindowApi
+	public partial class ModLibraryWindowForm : WindowFormBase, IModLibraryWindowApi
 	{
 		private const int Page_Online = 0;
 		private const int Page_Offline = 1;

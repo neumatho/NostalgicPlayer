@@ -15,7 +15,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.EqualizerWindow
 	/// <summary>
 	/// Equalizer window form
 	/// </summary>
-	public partial class EqualizerWindowForm : WindowFormBase2
+	public partial class EqualizerWindowForm : WindowFormBase
 	{
 		private IMixerConfigurationFactory mixerConfigurationFactory;
 		private IModuleHandlerService moduleHandler;
