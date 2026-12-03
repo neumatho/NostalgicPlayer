@@ -4,17 +4,24 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
 namespace Polycode.NostalgicPlayer.Controls.Lists
 {
 	/// <summary>
-	/// 
+	///
 	/// </summary>
 	public partial class NostalgicText : UserControl
 	{
+		private const TextFormatFlags MeasureFlags = TextFormatFlags.NoPrefix;
+
+		private string[] lines;
+		private bool wordWrap;
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -30,23 +37,70 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		#region Properties
 		/********************************************************************/
 		/// <summary>
-		/// Return the item collection
+		/// Get or set the text as individual lines. These are the lines as
+		/// given, not as shown when word wrapping is enabled
 		/// </summary>
 		/********************************************************************/
 		[Browsable(false)]
 		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
 		public string[] Lines
 		{
-			get => textControl.Lines;
+			get => lines;
 
 			set
 			{
-				textControl.Lines = value;
+				lines = value;
 
 				textVScrollBar.Value = 0;
 				textHScrollBar.Value = 0;
 
 				FixScrollbars();
+
+				OnTextChanged(EventArgs.Empty);
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Get or set the whole text. Lines are separated by newlines
+		/// </summary>
+		/********************************************************************/
+		[Browsable(false)]
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public override string Text
+		{
+			get => lines == null ? string.Empty : string.Join(Environment.NewLine, lines);
+
+			set => Lines = string.IsNullOrEmpty(value) ? null : value.Replace("\r\n", "\n").Split('\n');
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Indicates if lines are automatically word-wrapped to the width
+		/// of the control. When enabled, no horizontal scrollbar is shown
+		/// </summary>
+		/********************************************************************/
+		[Category("Behavior")]
+		[Description("Indicates if lines are automatically word-wrapped to the width of the control.")]
+		[DefaultValue(false)]
+		public bool WordWrap
+		{
+			get => wordWrap;
+
+			set
+			{
+				if (value != wordWrap)
+				{
+					wordWrap = value;
+
+					textHScrollBar.Value = 0;
+
+					FixScrollbars();
+				}
 			}
 		}
 
@@ -70,9 +124,25 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		/********************************************************************/
 		protected override void OnResize(EventArgs e)
 		{
-			FixScrollbars();
-
+			// Let the base layout the docked box first, so its size is
+			// up to date when calculating the scrollbars
 			base.OnResize(e);
+
+			FixScrollbars();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Is called when the font changes
+		/// </summary>
+		/********************************************************************/
+		protected override void OnFontChanged(EventArgs e)
+		{
+			base.OnFontChanged(e);
+
+			FixScrollbars();
 		}
 
 
@@ -94,7 +164,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		#region Event handlers
 		/********************************************************************/
 		/// <summary>
-		/// 
+		///
 		/// </summary>
 		/********************************************************************/
 		private void TextVScrollBar_ValueChanged(object sender, EventArgs e)
@@ -106,7 +176,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 
 		/********************************************************************/
 		/// <summary>
-		/// 
+		///
 		/// </summary>
 		/********************************************************************/
 		private void TextHScrollBar_ValueChanged(object sender, EventArgs e)
@@ -118,72 +188,95 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		#region Private methods
 		/********************************************************************/
 		/// <summary>
-		/// Calculate both scrollbar values
+		/// Find out which lines to show and calculate both scrollbar values
 		/// </summary>
 		/********************************************************************/
 		private void FixScrollbars()
 		{
-			if (Lines != null)
+			if (lines == null)
 			{
-				int numberOfLines = Lines.Length;
-				string longestString = Lines.Aggregate(string.Empty, (max, cur) => cur.Length > max.Length ? cur : max);
+				textControl.Lines = null;
 
-				int lineHeight = LineHeight;
-				int maxWidth = GetStringWidth(longestString);
+				AdjustControls(false, false);
 
-				int linesVisible = (textControl.Height - textControl.Margin.Size.Height) / lineHeight;
-				int widthVisible = textControl.Width - textControl.Margin.Size.Width;
+				textVScrollBar.Visible = false;
+				textHScrollBar.Visible = false;
+				return;
+			}
 
-				bool vScrollBarVisible = linesVisible < numberOfLines;
-				bool hScrollBarVisible = widthVisible < maxWidth;
+			Size clientSize = controlBox.DisplayRectangle.Size;
+			int lineHeight = LineHeight;
+			int marginWidth = textControl.Margin.Horizontal;
+			int marginHeight = textControl.Margin.Vertical;
 
-				AdjustControls(vScrollBarVisible, hScrollBarVisible);
+			string[] displayLines;
+			int maxWidth = 0;
+			bool vScrollBarVisible;
+			bool hScrollBarVisible = false;
 
-				// Because the width and height of the text control depend
-				// if the scrollbar should be visible or not, we need need
-				// to check if the resizing above affect this
-				linesVisible = (textControl.Height - textControl.Margin.Size.Height) / lineHeight;
-				widthVisible = textControl.Width - textControl.Margin.Size.Width;
+			if (wordWrap)
+			{
+				// First try to wrap without a vertical scrollbar. If the
+				// lines then do not fit, wrap again with room for it
+				displayLines = WrapLines(clientSize.Width - marginWidth);
+				vScrollBarVisible = ((clientSize.Height - marginHeight) / lineHeight) < displayLines.Length;
 
-				bool newVScrollBarVisible = linesVisible < numberOfLines;
-				bool newHScrollBarVisible = widthVisible < maxWidth;
-
-				if ((newVScrollBarVisible != vScrollBarVisible) || (newHScrollBarVisible != hScrollBarVisible))
-				{
-					AdjustControls(newVScrollBarVisible, newHScrollBarVisible);
-
-					linesVisible = (textControl.Height - textControl.Margin.Size.Height) / lineHeight;
-					widthVisible = textControl.Width - textControl.Margin.Size.Width;
-				}
-
-				if (newVScrollBarVisible)
-					AdjustScrollBar(textVScrollBar, numberOfLines, linesVisible);
-
-				if (newHScrollBarVisible)
-					AdjustScrollBar(textHScrollBar, maxWidth, widthVisible);
-
-				textVScrollBar.Visible = newVScrollBarVisible;
-				textHScrollBar.Visible = newHScrollBarVisible;
+				if (vScrollBarVisible)
+					displayLines = WrapLines(clientSize.Width - textVScrollBar.Width - marginWidth);
 			}
 			else
 			{
-				textVScrollBar.Visible = false;
-				textHScrollBar.Visible = false;
+				displayLines = lines;
+
+				string longestString = lines.Aggregate(string.Empty, (max, cur) => cur.Length > max.Length ? cur : max);
+				maxWidth = GetStringWidth(longestString);
+
+				// Showing one scrollbar takes space from the other direction,
+				// so it may cause the other scrollbar to be needed as well
+				vScrollBarVisible = false;
+
+				for (int i = 0; i < 2; i++)
+				{
+					int widthVisible = clientSize.Width - (vScrollBarVisible ? textVScrollBar.Width : 0) - marginWidth;
+					int heightVisible = clientSize.Height - (hScrollBarVisible ? textHScrollBar.Height : 0) - marginHeight;
+
+					vScrollBarVisible = (heightVisible / lineHeight) < displayLines.Length;
+					hScrollBarVisible = widthVisible < maxWidth;
+				}
 			}
+
+			AdjustControls(vScrollBarVisible, hScrollBarVisible);
+
+			textControl.Lines = displayLines;
+
+			if (vScrollBarVisible)
+				AdjustScrollBar(textVScrollBar, displayLines.Length, (textControl.Height - marginHeight) / lineHeight);
+
+			if (hScrollBarVisible)
+				AdjustScrollBar(textHScrollBar, maxWidth, textControl.Width - marginWidth);
+
+			textVScrollBar.Visible = vScrollBarVisible;
+			textHScrollBar.Visible = hScrollBarVisible;
 		}
 
 
 
 		/********************************************************************/
 		/// <summary>
-		/// Resize the text and scrollbars
+		/// Resize the text and scrollbars to fit inside the box
 		/// </summary>
 		/********************************************************************/
 		private void AdjustControls(bool vScrollBarVisible, bool hScrollBarVisible)
 		{
-			textControl.Width = Width - (vScrollBarVisible ? textVScrollBar.Width : 0);
-			textControl.Height = Height - (hScrollBarVisible ? textHScrollBar.Height : 0);
+			Size clientSize = controlBox.DisplayRectangle.Size;
+
+			textControl.Width = clientSize.Width - (vScrollBarVisible ? textVScrollBar.Width : 0);
+			textControl.Height = clientSize.Height - (hScrollBarVisible ? textHScrollBar.Height : 0);
+
+			textVScrollBar.Location = new Point(textControl.Width, 0);
 			textVScrollBar.Height = textControl.Height;
+
+			textHScrollBar.Location = new Point(0, textControl.Height);
 			textHScrollBar.Width = textControl.Width;
 		}
 
@@ -208,12 +301,91 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 
 		/********************************************************************/
 		/// <summary>
-		/// Return the width of the string given
+		/// Word-wrap all the lines to the width given
+		/// </summary>
+		/********************************************************************/
+		private string[] WrapLines(int maxWidth)
+		{
+			List<string> result = new List<string>();
+
+			foreach (string line in lines)
+				result.AddRange(WrapLine(line, maxWidth));
+
+			return result.ToArray();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Word-wrap a single line to the width given. Lines are broken at
+		/// spaces. A single word wider than the width is kept on its own
+		/// line
+		/// </summary>
+		/********************************************************************/
+		private IEnumerable<string> WrapLine(string line, int maxWidth)
+		{
+			if ((line.Length == 0) || (GetStringWidth(line) <= maxWidth))
+			{
+				yield return line;
+				yield break;
+			}
+
+			int start = 0;
+
+			while (start < line.Length)
+			{
+				// Find the longest part, ending at a word boundary, that fits
+				int end = start;
+				int searchFrom = start;
+
+				for (;;)
+				{
+					int space = line.IndexOf(' ', searchFrom);
+					int wordEnd = space == -1 ? line.Length : space;
+
+					if ((wordEnd > start) && (GetStringWidth(line.Substring(start, wordEnd - start)) > maxWidth))
+						break;
+
+					end = wordEnd;
+
+					if (space == -1)
+						break;
+
+					searchFrom = space + 1;
+				}
+
+				if (end <= start)
+				{
+					// Not even the first word fits, so take it anyway
+					int wordStart = start;
+					while ((wordStart < line.Length) && (line[wordStart] == ' '))
+						wordStart++;
+
+					int space = line.IndexOf(' ', wordStart);
+					end = space == -1 ? line.Length : space;
+				}
+
+				yield return line.Substring(start, end - start).TrimEnd();
+
+				// Skip the spaces where the line was broken
+				start = end;
+				while ((start < line.Length) && (line[start] == ' '))
+					start++;
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return the width of the string given, measured the same way as
+		/// it is drawn
 		/// </summary>
 		/********************************************************************/
 		private int GetStringWidth(string str)
 		{
-			return TextRenderer.MeasureText(str, Font).Width;
+			return TextRenderer.MeasureText(str, Font, Size.Empty, MeasureFlags).Width;
 		}
 		#endregion
 	}
