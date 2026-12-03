@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using NAudio.CoreAudioApi;
 using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Controls.Lists;
-using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Gui.Windows;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings

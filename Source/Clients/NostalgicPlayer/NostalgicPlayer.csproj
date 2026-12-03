@@ -153,7 +153,7 @@
     <ProjectReference Include="..\..\Agents\Visuals\SpinningSquares\SpinningSquares.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.External\NostalgicPlayer.External.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.Controls\NostalgicPlayer.Controls.csproj" />
-    <ProjectReference Include="..\..\NostalgicPlayer.Kit.Gui\NostalgicPlayer.Kit.Gui.csproj" />
+    <ProjectReference Include="..\..\NostalgicPlayer.Kit.Gui.Windows\NostalgicPlayer.Kit.Gui.Windows.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.Kit\NostalgicPlayer.Kit.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.Library\NostalgicPlayer.Library.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.Logic\NostalgicPlayer.Logic.csproj" />

@@ -4,8 +4,8 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
-    <RootNamespace>Polycode.NostalgicPlayer.Kit.Gui</RootNamespace>
-    <DocumentationFile>bin\NostalgicPlayer.Kit.Gui.xml</DocumentationFile>
+    <RootNamespace>Polycode.NostalgicPlayer.Kit.Gui.Windows</RootNamespace>
+    <DocumentationFile>bin\NostalgicPlayer.Kit.Gui.Windows.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Authors>Thomas Neumann</Authors>
     <Company>Polycode</Company>

@@ -5,7 +5,7 @@
 /******************************************************************************/
 using System.Windows.Forms;
 
-namespace Polycode.NostalgicPlayer.Kit.Gui.Interfaces
+namespace Polycode.NostalgicPlayer.Kit.Gui.Windows
 {
 	/// <summary>
 	/// Implement this interface on your user control showing your settings

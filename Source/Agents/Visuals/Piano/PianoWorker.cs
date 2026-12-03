@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Agent.Visual.Piano.Display;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
-using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Gui.Windows;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Visual.Piano

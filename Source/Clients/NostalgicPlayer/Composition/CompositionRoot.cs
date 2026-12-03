@@ -15,7 +15,6 @@ using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModLibraryWindow.Sources
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModLibraryWindow.Sources.ModLand;
 using Polycode.NostalgicPlayer.Controls.Composition;
 using Polycode.NostalgicPlayer.External.Composition;
-using Polycode.NostalgicPlayer.Kit.Gui.Composition;
 using Polycode.NostalgicPlayer.Library.Application;
 using Polycode.NostalgicPlayer.Logic.Composition;
 using Polycode.NostalgicPlayer.Platform.Composition;
@@ -38,7 +37,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Composition
 			container.RegisterLogic();
 			container.RegisterExternal();
 			container.RegisterPlatform();
-			container.RegisterGuiKit();
 			container.RegisterControls();
 
 			RegisterSettings(container);

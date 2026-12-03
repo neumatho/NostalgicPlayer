@@ -29,7 +29,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SampleConverters", "SampleC
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DiskSaver", "Agents\Output\DiskSaver\DiskSaver.csproj", "{DF5F2D7B-89F4-409A-B3E4-AD79E3337ECB}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NostalgicPlayer.Kit.Gui", "NostalgicPlayer.Kit.Gui\NostalgicPlayer.Kit.Gui.csproj", "{B9C2ACE1-E952-4C1B-9E53-D80A7857411B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "NostalgicPlayer.Kit.Gui.Windows", "NostalgicPlayer.Kit.Gui.Windows\NostalgicPlayer.Kit.Gui.Windows.csproj", "{B9C2ACE1-E952-4C1B-9E53-D80A7857411B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RiffWave", "Agents\SampleConverters\RiffWave\RiffWave.csproj", "{53AD8FEB-9357-46AE-ABF9-6580CB608767}"
 EndProject
