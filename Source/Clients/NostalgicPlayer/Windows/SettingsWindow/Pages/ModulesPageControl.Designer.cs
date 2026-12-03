@@ -113,7 +113,7 @@
 			// 
 			// moduleErrorLabel
 			// 
-			moduleErrorLabel.Location = new System.Drawing.Point(6, 81);
+			moduleErrorLabel.Location = new System.Drawing.Point(6, 82);
 			moduleErrorLabel.Name = "moduleErrorLabel";
 			controlResource.SetResourceKey(moduleErrorLabel, "IDS_SETTINGS_MODULES_LOADING_MODULEERROR");
 			moduleErrorLabel.Size = new System.Drawing.Size(158, 13);
@@ -184,7 +184,7 @@
 			// 
 			// moduleEndLabel
 			// 
-			moduleEndLabel.Location = new System.Drawing.Point(6, 49);
+			moduleEndLabel.Location = new System.Drawing.Point(6, 50);
 			moduleEndLabel.Name = "moduleEndLabel";
 			controlResource.SetResourceKey(moduleEndLabel, "IDS_SETTINGS_MODULES_PLAYING_MODULEEND");
 			moduleEndLabel.Size = new System.Drawing.Size(87, 13);
@@ -202,7 +202,7 @@
 			// 
 			// moduleListEndLabel
 			// 
-			moduleListEndLabel.Location = new System.Drawing.Point(302, 49);
+			moduleListEndLabel.Location = new System.Drawing.Point(302, 50);
 			moduleListEndLabel.Name = "moduleListEndLabel";
 			controlResource.SetResourceKey(moduleListEndLabel, "IDS_SETTINGS_MODULES_PLAYING_MODULELISTEND");
 			moduleListEndLabel.Size = new System.Drawing.Size(102, 13);

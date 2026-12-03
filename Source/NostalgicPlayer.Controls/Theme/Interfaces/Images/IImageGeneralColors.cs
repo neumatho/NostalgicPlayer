@@ -24,5 +24,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Images
 		Color SearchColor { get; }
 		/// <summary></summary>
 		Color PathColor { get; }
+		/// <summary></summary>
+		Color SettingsColor { get; }
 	}
 }

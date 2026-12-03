@@ -155,7 +155,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// interpolationModeLabel
 			// 
-			interpolationModeLabel.Location = new System.Drawing.Point(2, 90);
+			interpolationModeLabel.Location = new System.Drawing.Point(2, 91);
 			interpolationModeLabel.Name = "interpolationModeLabel";
 			controlResource.SetResourceKey(interpolationModeLabel, "IDS_SETTINGS_MIXER_GENERAL_INTERPOLATION");
 			interpolationModeLabel.Size = new System.Drawing.Size(94, 13);
@@ -174,7 +174,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// swapSpeakersCheckBox
 			// 
-			swapSpeakersCheckBox.Location = new System.Drawing.Point(6, 109);
+			swapSpeakersCheckBox.Location = new System.Drawing.Point(6, 110);
 			swapSpeakersCheckBox.Name = "swapSpeakersCheckBox";
 			controlResource.SetResourceKey(swapSpeakersCheckBox, "IDS_SETTINGS_MIXER_GENERAL_SWAPSPEAKERS");
 			swapSpeakersCheckBox.Size = new System.Drawing.Size(161, 16);
@@ -184,7 +184,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// surroundModeLabel
 			// 
-			surroundModeLabel.Location = new System.Drawing.Point(228, 90);
+			surroundModeLabel.Location = new System.Drawing.Point(228, 91);
 			surroundModeLabel.Name = "surroundModeLabel";
 			controlResource.SetResourceKey(surroundModeLabel, "IDS_SETTINGS_MIXER_GENERAL_SURROUND");
 			surroundModeLabel.Size = new System.Drawing.Size(79, 13);
@@ -202,7 +202,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// disableCenterSpeakerCheckBox
 			// 
-			disableCenterSpeakerCheckBox.Location = new System.Drawing.Point(232, 109);
+			disableCenterSpeakerCheckBox.Location = new System.Drawing.Point(232, 110);
 			disableCenterSpeakerCheckBox.Name = "disableCenterSpeakerCheckBox";
 			controlResource.SetResourceKey(disableCenterSpeakerCheckBox, "IDS_SETTINGS_MIXER_GENERAL_DISABLECENTERSPEAKER");
 			disableCenterSpeakerCheckBox.Size = new System.Drawing.Size(135, 16);
@@ -246,7 +246,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// outputAgentLabel
 			// 
-			outputAgentLabel.Location = new System.Drawing.Point(6, 21);
+			outputAgentLabel.Location = new System.Drawing.Point(6, 22);
 			outputAgentLabel.Name = "outputAgentLabel";
 			controlResource.SetResourceKey(outputAgentLabel, "IDS_SETTINGS_MIXER_OUPUT_AGENT");
 			outputAgentLabel.Size = new System.Drawing.Size(69, 13);

@@ -29,32 +29,20 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 		/// </summary>
 		private void InitializeComponent()
 		{
-			components = new System.ComponentModel.Container();
-			deviceLabel = new Krypton.Toolkit.KryptonLabel();
-			fontPalette = new Kit.Gui.Components.FontPalette(components);
-			controlResource = new Kit.Gui.Designer.ControlResource();
-			deviceComboBox = new Krypton.Toolkit.KryptonComboBox();
+			deviceLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			deviceComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
-			((System.ComponentModel.ISupportInitialize)deviceComboBox).BeginInit();
 			SuspendLayout();
 			// 
 			// deviceLabel
 			// 
 			deviceLabel.Location = new System.Drawing.Point(0, 9);
 			deviceLabel.Name = "deviceLabel";
-			deviceLabel.Palette = fontPalette;
-			deviceLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(deviceLabel, "IDS_SETTINGS_DEVICE");
-			deviceLabel.Size = new System.Drawing.Size(78, 16);
+			deviceLabel.Size = new System.Drawing.Size(74, 13);
 			deviceLabel.TabIndex = 0;
-			deviceLabel.Values.Text = "Output device";
-			// 
-			// fontPalette
-			// 
-			fontPalette.BaseFont = new System.Drawing.Font("Segoe UI", 9F);
-			fontPalette.BasePaletteType = Krypton.Toolkit.BasePaletteType.Custom;
-			fontPalette.ThemeName = "";
-			fontPalette.UseKryptonFileDialogs = true;
+			deviceLabel.Text = "Output device";
 			// 
 			// controlResource
 			// 
@@ -63,15 +51,11 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 			// deviceComboBox
 			// 
 			deviceComboBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-			deviceComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 			deviceComboBox.DropDownWidth = 305;
 			deviceComboBox.IntegralHeight = false;
-			deviceComboBox.Location = new System.Drawing.Point(87, 8);
+			deviceComboBox.Location = new System.Drawing.Point(87, 6);
 			deviceComboBox.Name = "deviceComboBox";
-			deviceComboBox.Palette = fontPalette;
-			deviceComboBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			controlResource.SetResourceKey(deviceComboBox, null);
-			deviceComboBox.Size = new System.Drawing.Size(305, 18);
+			deviceComboBox.Size = new System.Drawing.Size(305, 21);
 			deviceComboBox.TabIndex = 1;
 			// 
 			// SettingsControl
@@ -80,20 +64,17 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 			BackColor = System.Drawing.Color.Transparent;
 			Controls.Add(deviceComboBox);
 			Controls.Add(deviceLabel);
-			MinimumSize = new System.Drawing.Size(400, 34);
+			MinimumSize = new System.Drawing.Size(400, 35);
 			Name = "SettingsControl";
-			controlResource.SetResourceKey(this, null);
-			Size = new System.Drawing.Size(400, 34);
+			Size = new System.Drawing.Size(400, 35);
 			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
-			((System.ComponentModel.ISupportInitialize)deviceComboBox).EndInit();
 			ResumeLayout(false);
 			PerformLayout();
 		}
 
 		#endregion
-		private Krypton.Toolkit.KryptonLabel deviceLabel;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel deviceLabel;
 		private Kit.Gui.Designer.ControlResource controlResource;
-		private Krypton.Toolkit.KryptonComboBox deviceComboBox;
-		private Kit.Gui.Components.FontPalette fontPalette;
+		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox deviceComboBox;
 	}
 }

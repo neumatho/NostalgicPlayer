@@ -46,5 +46,10 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		/// Gets the path button image
 		/// </summary>
 		Bitmap Path { get; }
+
+		/// <summary>
+		/// Gets the settings button image
+		/// </summary>
+		Bitmap Settings { get; }
 	}
 }

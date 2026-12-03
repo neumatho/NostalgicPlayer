@@ -53,7 +53,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// startScanLabel
 			// 
-			startScanLabel.Location = new System.Drawing.Point(6, 44);
+			startScanLabel.Location = new System.Drawing.Point(6, 46);
 			startScanLabel.Name = "startScanLabel";
 			controlResource.SetResourceKey(startScanLabel, "IDS_SETTINGS_PATHS_STARTSCAN");
 			startScanLabel.Size = new System.Drawing.Size(55, 13);
@@ -62,7 +62,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// moduleLabel
 			// 
-			moduleLabel.Location = new System.Drawing.Point(6, 76);
+			moduleLabel.Location = new System.Drawing.Point(6, 78);
 			moduleLabel.Name = "moduleLabel";
 			controlResource.SetResourceKey(moduleLabel, "IDS_SETTINGS_PATHS_MODULE");
 			moduleLabel.Size = new System.Drawing.Size(42, 13);
@@ -71,7 +71,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// listLabel
 			// 
-			listLabel.Location = new System.Drawing.Point(6, 108);
+			listLabel.Location = new System.Drawing.Point(6, 110);
 			listLabel.Name = "listLabel";
 			controlResource.SetResourceKey(listLabel, "IDS_SETTINGS_PATHS_LIST");
 			listLabel.Size = new System.Drawing.Size(23, 13);
@@ -80,7 +80,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			// modLibraryLabel
 			// 
-			modLibraryLabel.Location = new System.Drawing.Point(6, 140);
+			modLibraryLabel.Location = new System.Drawing.Point(6, 141);
 			modLibraryLabel.Name = "modLibraryLabel";
 			controlResource.SetResourceKey(modLibraryLabel, "IDS_SETTINGS_PATHS_MODULELIBRARY");
 			modLibraryLabel.Size = new System.Drawing.Size(72, 13);
@@ -123,7 +123,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			startScanTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 			startScanTextBox.Location = new System.Drawing.Point(102, 42);
 			startScanTextBox.Name = "startScanTextBox";
-			startScanTextBox.Size = new System.Drawing.Size(454, 21);
+			startScanTextBox.Size = new System.Drawing.Size(452, 21);
 			startScanTextBox.TabIndex = 1;
 			// 
 			// moduleButton
@@ -142,7 +142,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			moduleTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 			moduleTextBox.Location = new System.Drawing.Point(102, 74);
 			moduleTextBox.Name = "moduleTextBox";
-			moduleTextBox.Size = new System.Drawing.Size(454, 21);
+			moduleTextBox.Size = new System.Drawing.Size(452, 21);
 			moduleTextBox.TabIndex = 4;
 			// 
 			// listButton
@@ -161,7 +161,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			listTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 			listTextBox.Location = new System.Drawing.Point(102, 106);
 			listTextBox.Name = "listTextBox";
-			listTextBox.Size = new System.Drawing.Size(454, 21);
+			listTextBox.Size = new System.Drawing.Size(452, 21);
 			listTextBox.TabIndex = 7;
 			// 
 			// modLibraryButton
@@ -180,7 +180,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			modLibraryTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 			modLibraryTextBox.Location = new System.Drawing.Point(102, 137);
 			modLibraryTextBox.Name = "modLibraryTextBox";
-			modLibraryTextBox.Size = new System.Drawing.Size(454, 21);
+			modLibraryTextBox.Size = new System.Drawing.Size(452, 21);
 			modLibraryTextBox.TabIndex = 10;
 			// 
 			// PathsPageControl

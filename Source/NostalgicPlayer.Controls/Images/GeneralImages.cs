@@ -24,6 +24,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 
 		private Bitmap search;
 		private Bitmap path;
+		private Bitmap settings;
 
 		/********************************************************************/
 		/// <summary>
@@ -73,6 +74,8 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			search = null;
 			path?.Dispose();
 			path = null;
+			settings?.Dispose();
+			settings = null;
 		}
 
 
@@ -198,6 +201,24 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 					path = GetSvgBitmap(Category, nameof(IGeneralImages.Path), CurrentColors.GeneralColors.PathColor, 20, 20);
 
 				return path;
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Gets the settings button image
+		/// </summary>
+		/********************************************************************/
+		public Bitmap Settings
+		{
+			get
+			{
+				if (settings == null)
+					settings = GetSvgBitmap(Category, nameof(IGeneralImages.Settings), CurrentColors.GeneralColors.SettingsColor, 20, 20);
+
+				return settings;
 			}
 		}
 	}

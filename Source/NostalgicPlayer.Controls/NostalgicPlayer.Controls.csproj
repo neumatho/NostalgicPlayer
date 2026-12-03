@@ -30,6 +30,7 @@
     <None Remove="Images\Resources\General\Path.svg" />
     <None Remove="Images\Resources\General\Question.svg" />
     <None Remove="Images\Resources\General\Search.svg" />
+    <None Remove="Images\Resources\General\Settings.svg" />
     <None Remove="Images\Resources\General\Warning.svg" />
     <None Remove="Images\Resources\Main\Add.svg" />
     <None Remove="Images\Resources\Main\AZ.svg" />
@@ -86,6 +87,7 @@
     <EmbeddedResource Include="Images\Resources\General\Path.svg" />
     <EmbeddedResource Include="Images\Resources\General\Question.svg" />
     <EmbeddedResource Include="Images\Resources\General\Search.svg" />
+    <EmbeddedResource Include="Images\Resources\General\Settings.svg" />
     <EmbeddedResource Include="Images\Resources\General\Warning.svg" />
     <EmbeddedResource Include="Images\Resources\Main\Add.svg" />
     <EmbeddedResource Include="Images\Resources\Main\AZ.svg" />

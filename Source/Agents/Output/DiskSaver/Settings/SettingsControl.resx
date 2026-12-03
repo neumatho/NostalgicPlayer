@@ -120,28 +120,4 @@
   <metadata name="controlResource.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>17, 17</value>
   </metadata>
-  <metadata name="fontPalette.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
-    <value>157, 17</value>
-  </metadata>
-  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="pathButton.Values.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-    <value>
-        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DAAACwwBP0AiyAAAANpJREFUOE/N0rEuREEYxfGfWFEq1FuIgpY3UK1iSyEKD6AgCp5AQWkTLb16eQod
-        UaHQi45QCJnkW7n5Yie3UPgnJ/Pdk5OTuTPDH3CGezyE7rCdQzVu0cdqaAsfWMjBcQyyETsZ4jTpCN0c
-        PskG1sPPusIjOs3wbwXjmMIX5ptmLpjFYkWloBfzTLNgOm7kM0Jt9DoqmMB53EhpbsMkbspQCnbwjLmc
-        qnCMpzJc4x0rOVFhM7a/VD7Kv+zmRIVlvGFjZJRDO8BeCx3iJdYf9uPVXbbQBdbi0P8J32f6QLY8R4mo
-        AAAAAElFTkSuQmCC
-</value>
-  </data>
-  <data name="formatSettingsButton.Values.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-    <value>
-        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        DAAACwwBP0AiyAAAAORJREFUOE+1kk+rgVEQh597fSUuG0oKC3UXNra2SkhK6WbBJ1O6+ZO1hQ+Biy3N
-        25wag/favE/96jQzvznnzDmQIDVgp6r45CsKQA/4BCbAVTUCUsAA+PKmQB64qGEJnEyDP2Cj6yOQ9mah
-        bQz/qenNwgewcIW/Khubae0d38DUXEEksUDdxOUKQ6Bk8tGk/c6elavZ2uQ7DdZxDYpA301ejh1ouCuM
-        garJRzwbohzb7zx/NkSh5QrjJE/+QEY/jBTISQ7GsDfPeQay3hyQJh39yvJ9Q4MfjXWBnDe9oqyTFsk6
-        GW5PdmsisKnR0wAAAABJRU5ErkJggg==
-</value>
-  </data>
 </root>

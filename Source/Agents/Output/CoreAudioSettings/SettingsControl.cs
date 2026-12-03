@@ -5,9 +5,9 @@
 /******************************************************************************/
 using System.Threading;
 using System.Windows.Forms;
-using Krypton.Toolkit;
 using NAudio.CoreAudioApi;
 using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Lists;
 using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
@@ -30,14 +30,14 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 			InitializeComponent();
 
 			// Add "Default" device
-			deviceComboBox.Items.Add(new KryptonListItem(Resources.IDS_SETTINGS_DEVICE_DEFAULT));
+			deviceComboBox.Items.Add(new NostalgicListItem(Resources.IDS_SETTINGS_DEVICE_DEFAULT));
 
 			// Find all available devices
 			using (MMDeviceEnumerator deviceEnumerator = new MMDeviceEnumerator())
 			{
 				foreach (MMDevice device in deviceEnumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
 				{
-					KryptonListItem listItem = new KryptonListItem(device.FriendlyName);
+					NostalgicListItem listItem = new NostalgicListItem(device.FriendlyName);
 					listItem.Tag = device.ID;
 
 					deviceComboBox.Items.Add(listItem);
@@ -94,7 +94,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 
 			for (int i = 0, cnt = deviceComboBox.Items.Count; i < cnt; i++)
 			{
-				KryptonListItem listItem = (KryptonListItem)deviceComboBox.Items[i];
+				NostalgicListItem listItem = (NostalgicListItem)deviceComboBox.Items[i];
 				if (searchFor.Equals(listItem.Tag))
 				{
 					deviceComboBox.SelectedIndex = i;
@@ -117,7 +117,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 		public void WriteSettings()
 		{
 			if (deviceComboBox.SelectedIndex != -1)
-				settings.OutputDevice = (string)((KryptonListItem)deviceComboBox.SelectedItem).Tag;
+				settings.OutputDevice = (string)((NostalgicListItem)deviceComboBox.SelectedItem).Tag;
 
 			// Save the settings to disk
 			settings.Settings.SaveSettings();

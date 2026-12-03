@@ -16,7 +16,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 	/// <summary>
 	/// This shows the settings window for agents
 	/// </summary>
-	public partial class AgentSettingsWindowForm : WindowFormBase
+	public partial class AgentSettingsWindowForm : WindowFormBase2
 	{
 		private AgentInfo agentInfo;
 
@@ -64,7 +64,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 					UserControl userControl = settingsControl.GetUserControl();
 					userControl.Dock = DockStyle.Fill;
 
-					settingsGroup.Panel.Controls.Add(userControl);
+					settingsGroup.Controls.Add(userControl);
 
 					// Calculate the minimum size of the window
 					Size minSize = userControl.MinimumSize;

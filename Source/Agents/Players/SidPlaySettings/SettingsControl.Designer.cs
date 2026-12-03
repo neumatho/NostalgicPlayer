@@ -29,532 +29,416 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 		/// </summary>
 		private void InitializeComponent()
 		{
-			this.components = new System.ComponentModel.Container();
-			this.controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
-			this.ciaGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			this.fontPalette = new Polycode.NostalgicPlayer.Kit.Gui.Components.FontPalette(this.components);
-			this.model8521RadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.model6526w4485RadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.model6526RadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.clockGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			this.palmRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.dreanRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.ntscOldRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.ntscRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.palRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.clockPanel = new System.Windows.Forms.Panel();
-			this.clockAlwaysRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.clockNotKnownRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.sidGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			this.sid8580RadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.sid6581RadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.sidPanel = new System.Windows.Forms.Panel();
-			this.sidAlwaysRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.sidNotKnownRadioButton = new Krypton.Toolkit.KryptonRadioButton();
-			this.hvscGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			this.hvscLabel = new Krypton.Toolkit.KryptonLabel();
-			this.hvscvPathTextBox = new Krypton.Toolkit.KryptonTextBox();
-			this.hvscPathButton = new Krypton.Toolkit.KryptonButton();
-			this.songLengthCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			this.stilCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			this.bugListCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			this.optionsGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			this.digiboostCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			this.enableFilterCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			this.mixerLabel = new Krypton.Toolkit.KryptonLabel();
-			this.mixerComboBox = new Krypton.Toolkit.KryptonComboBox();
-			((System.ComponentModel.ISupportInitialize)(this.controlResource)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.ciaGroupBox)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.ciaGroupBox.Panel)).BeginInit();
-			this.ciaGroupBox.Panel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.clockGroupBox)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.clockGroupBox.Panel)).BeginInit();
-			this.clockGroupBox.Panel.SuspendLayout();
-			this.clockPanel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.sidGroupBox)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.sidGroupBox.Panel)).BeginInit();
-			this.sidGroupBox.Panel.SuspendLayout();
-			this.sidPanel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.hvscGroupBox)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.hvscGroupBox.Panel)).BeginInit();
-			this.hvscGroupBox.Panel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.optionsGroupBox)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.optionsGroupBox.Panel)).BeginInit();
-			this.optionsGroupBox.Panel.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.mixerComboBox)).BeginInit();
-			this.SuspendLayout();
+			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
+			ciaGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			model8521RadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			model6526w4485RadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			model6526RadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			clockGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			palmRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			dreanRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			ntscOldRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			ntscRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			palRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			clockPanel = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel();
+			clockAlwaysRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			clockNotKnownRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			sidGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			sid8580RadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			sid6581RadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			sidPanel = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel();
+			sidAlwaysRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			sidNotKnownRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
+			hvscGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			hvscLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			hvscvPathTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
+			hvscPathButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
+			songLengthCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			stilCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			bugListCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			optionsGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			digiboostCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			enableFilterCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			mixerLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			mixerComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
+			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
+			ciaGroupBox.SuspendLayout();
+			clockGroupBox.SuspendLayout();
+			clockPanel.SuspendLayout();
+			sidGroupBox.SuspendLayout();
+			sidPanel.SuspendLayout();
+			hvscGroupBox.SuspendLayout();
+			optionsGroupBox.SuspendLayout();
+			SuspendLayout();
 			// 
 			// controlResource
 			// 
-			this.controlResource.ResourceClassName = "Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings.Resources";
+			controlResource.ResourceClassName = "Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings.Resources";
 			// 
 			// ciaGroupBox
 			// 
-			this.ciaGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
-			this.ciaGroupBox.Location = new System.Drawing.Point(8, 4);
-			this.ciaGroupBox.Name = "ciaGroupBox";
-			this.ciaGroupBox.Palette = this.fontPalette;
-			this.ciaGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			this.ciaGroupBox.Panel.Controls.Add(this.model8521RadioButton);
-			this.ciaGroupBox.Panel.Controls.Add(this.model6526w4485RadioButton);
-			this.ciaGroupBox.Panel.Controls.Add(this.model6526RadioButton);
-			this.controlResource.SetResourceKey(this.ciaGroupBox, "IDS_SETTINGS_CIA");
-			this.ciaGroupBox.Size = new System.Drawing.Size(294, 92);
-			this.ciaGroupBox.TabIndex = 0;
-			this.ciaGroupBox.Values.Heading = "CIA model";
+			ciaGroupBox.Controls.Add(model8521RadioButton);
+			ciaGroupBox.Controls.Add(model6526w4485RadioButton);
+			ciaGroupBox.Controls.Add(model6526RadioButton);
+			ciaGroupBox.Location = new System.Drawing.Point(8, 4);
+			ciaGroupBox.Name = "ciaGroupBox";
+			controlResource.SetResourceKey(ciaGroupBox, "IDS_SETTINGS_CIA");
+			ciaGroupBox.Size = new System.Drawing.Size(294, 92);
+			ciaGroupBox.TabIndex = 0;
+			ciaGroupBox.Text = "CIA model";
 			// 
 			// model8521RadioButton
 			// 
-			this.model8521RadioButton.Location = new System.Drawing.Point(4, 26);
-			this.model8521RadioButton.Name = "model8521RadioButton";
-			this.model8521RadioButton.Palette = this.fontPalette;
-			this.model8521RadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.model8521RadioButton, "IDS_SETTINGS_CIA_8521");
-			this.model8521RadioButton.Size = new System.Drawing.Size(75, 16);
-			this.model8521RadioButton.TabIndex = 1;
-			this.model8521RadioButton.Values.Text = "MOS-8521";
+			model8521RadioButton.Location = new System.Drawing.Point(6, 45);
+			model8521RadioButton.Name = "model8521RadioButton";
+			controlResource.SetResourceKey(model8521RadioButton, "IDS_SETTINGS_CIA_8521");
+			model8521RadioButton.Size = new System.Drawing.Size(75, 16);
+			model8521RadioButton.TabIndex = 1;
+			model8521RadioButton.Text = "MOS-8521";
 			// 
 			// model6526w4485RadioButton
 			// 
-			this.model6526w4485RadioButton.Location = new System.Drawing.Point(4, 47);
-			this.model6526w4485RadioButton.Name = "model6526w4485RadioButton";
-			this.model6526w4485RadioButton.Palette = this.fontPalette;
-			this.model6526w4485RadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.model6526w4485RadioButton, "IDS_SETTINGS_CIA_6526_W4485");
-			this.model6526w4485RadioButton.Size = new System.Drawing.Size(171, 16);
-			this.model6526w4485RadioButton.TabIndex = 2;
-			this.model6526w4485RadioButton.Values.Text = "MOS-6526 from week 44/1985";
+			model6526w4485RadioButton.Location = new System.Drawing.Point(6, 66);
+			model6526w4485RadioButton.Name = "model6526w4485RadioButton";
+			controlResource.SetResourceKey(model6526w4485RadioButton, "IDS_SETTINGS_CIA_6526_W4485");
+			model6526w4485RadioButton.Size = new System.Drawing.Size(171, 16);
+			model6526w4485RadioButton.TabIndex = 2;
+			model6526w4485RadioButton.Text = "MOS-6526 from week 44/1985";
 			// 
 			// model6526RadioButton
 			// 
-			this.model6526RadioButton.Location = new System.Drawing.Point(4, 5);
-			this.model6526RadioButton.Name = "model6526RadioButton";
-			this.model6526RadioButton.Palette = this.fontPalette;
-			this.model6526RadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.model6526RadioButton, "IDS_SETTINGS_CIA_6526");
-			this.model6526RadioButton.Size = new System.Drawing.Size(75, 16);
-			this.model6526RadioButton.TabIndex = 0;
-			this.model6526RadioButton.Values.Text = "MOS-6526";
+			model6526RadioButton.Location = new System.Drawing.Point(6, 24);
+			model6526RadioButton.Name = "model6526RadioButton";
+			controlResource.SetResourceKey(model6526RadioButton, "IDS_SETTINGS_CIA_6526");
+			model6526RadioButton.Size = new System.Drawing.Size(75, 16);
+			model6526RadioButton.TabIndex = 0;
+			model6526RadioButton.Text = "MOS-6526";
 			// 
 			// clockGroupBox
 			// 
-			this.clockGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-			this.clockGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
-			this.clockGroupBox.Location = new System.Drawing.Point(310, 4);
-			this.clockGroupBox.Name = "clockGroupBox";
-			this.clockGroupBox.Palette = this.fontPalette;
-			this.clockGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			this.clockGroupBox.Panel.Controls.Add(this.palmRadioButton);
-			this.clockGroupBox.Panel.Controls.Add(this.dreanRadioButton);
-			this.clockGroupBox.Panel.Controls.Add(this.ntscOldRadioButton);
-			this.clockGroupBox.Panel.Controls.Add(this.ntscRadioButton);
-			this.clockGroupBox.Panel.Controls.Add(this.palRadioButton);
-			this.clockGroupBox.Panel.Controls.Add(this.clockPanel);
-			this.controlResource.SetResourceKey(this.clockGroupBox, "IDS_SETTINGS_CLOCK");
-			this.clockGroupBox.Size = new System.Drawing.Size(294, 92);
-			this.clockGroupBox.TabIndex = 1;
-			this.clockGroupBox.Values.Heading = "Clock speed";
+			clockGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+			clockGroupBox.Controls.Add(palmRadioButton);
+			clockGroupBox.Controls.Add(dreanRadioButton);
+			clockGroupBox.Controls.Add(ntscOldRadioButton);
+			clockGroupBox.Controls.Add(ntscRadioButton);
+			clockGroupBox.Controls.Add(palRadioButton);
+			clockGroupBox.Controls.Add(clockPanel);
+			clockGroupBox.Location = new System.Drawing.Point(310, 4);
+			clockGroupBox.Name = "clockGroupBox";
+			controlResource.SetResourceKey(clockGroupBox, "IDS_SETTINGS_CLOCK");
+			clockGroupBox.Size = new System.Drawing.Size(294, 92);
+			clockGroupBox.TabIndex = 1;
+			clockGroupBox.Text = "Clock speed";
 			// 
 			// palmRadioButton
 			// 
-			this.palmRadioButton.Location = new System.Drawing.Point(236, 5);
-			this.palmRadioButton.Name = "palmRadioButton";
-			this.palmRadioButton.Palette = this.fontPalette;
-			this.palmRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.palmRadioButton, "IDS_SETTINGS_CLOCK_PALM");
-			this.palmRadioButton.Size = new System.Drawing.Size(56, 16);
-			this.palmRadioButton.TabIndex = 4;
-			this.palmRadioButton.Values.Text = "PAL-M";
+			palmRadioButton.Location = new System.Drawing.Point(238, 24);
+			palmRadioButton.Name = "palmRadioButton";
+			controlResource.SetResourceKey(palmRadioButton, "IDS_SETTINGS_CLOCK_PALM");
+			palmRadioButton.Size = new System.Drawing.Size(56, 16);
+			palmRadioButton.TabIndex = 4;
+			palmRadioButton.Text = "PAL-M";
 			// 
 			// dreanRadioButton
 			// 
-			this.dreanRadioButton.Location = new System.Drawing.Point(179, 5);
-			this.dreanRadioButton.Name = "dreanRadioButton";
-			this.dreanRadioButton.Palette = this.fontPalette;
-			this.dreanRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.dreanRadioButton, "IDS_SETTINGS_CLOCK_DREAN");
-			this.dreanRadioButton.Size = new System.Drawing.Size(52, 16);
-			this.dreanRadioButton.TabIndex = 3;
-			this.dreanRadioButton.Values.Text = "Drean";
+			dreanRadioButton.Location = new System.Drawing.Point(181, 24);
+			dreanRadioButton.Name = "dreanRadioButton";
+			controlResource.SetResourceKey(dreanRadioButton, "IDS_SETTINGS_CLOCK_DREAN");
+			dreanRadioButton.Size = new System.Drawing.Size(52, 16);
+			dreanRadioButton.TabIndex = 3;
+			dreanRadioButton.Text = "Drean";
 			// 
 			// ntscOldRadioButton
 			// 
-			this.ntscOldRadioButton.Location = new System.Drawing.Point(104, 5);
-			this.ntscOldRadioButton.Name = "ntscOldRadioButton";
-			this.ntscOldRadioButton.Palette = this.fontPalette;
-			this.ntscOldRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.ntscOldRadioButton, "IDS_SETTINGS_CLOCK_NTSC_OLD");
-			this.ntscOldRadioButton.Size = new System.Drawing.Size(72, 16);
-			this.ntscOldRadioButton.TabIndex = 2;
-			this.ntscOldRadioButton.Values.Text = "Old NTSC";
+			ntscOldRadioButton.Location = new System.Drawing.Point(106, 24);
+			ntscOldRadioButton.Name = "ntscOldRadioButton";
+			controlResource.SetResourceKey(ntscOldRadioButton, "IDS_SETTINGS_CLOCK_NTSC_OLD");
+			ntscOldRadioButton.Size = new System.Drawing.Size(72, 16);
+			ntscOldRadioButton.TabIndex = 2;
+			ntscOldRadioButton.Text = "Old NTSC";
 			// 
 			// ntscRadioButton
 			// 
-			this.ntscRadioButton.Location = new System.Drawing.Point(50, 5);
-			this.ntscRadioButton.Name = "ntscRadioButton";
-			this.ntscRadioButton.Palette = this.fontPalette;
-			this.ntscRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.ntscRadioButton, "IDS_SETTINGS_CLOCK_NTSC");
-			this.ntscRadioButton.Size = new System.Drawing.Size(52, 16);
-			this.ntscRadioButton.TabIndex = 1;
-			this.ntscRadioButton.Values.Text = "NTSC";
+			ntscRadioButton.Location = new System.Drawing.Point(52, 24);
+			ntscRadioButton.Name = "ntscRadioButton";
+			controlResource.SetResourceKey(ntscRadioButton, "IDS_SETTINGS_CLOCK_NTSC");
+			ntscRadioButton.Size = new System.Drawing.Size(52, 16);
+			ntscRadioButton.TabIndex = 1;
+			ntscRadioButton.Text = "NTSC";
 			// 
 			// palRadioButton
 			// 
-			this.palRadioButton.Location = new System.Drawing.Point(4, 5);
-			this.palRadioButton.Name = "palRadioButton";
-			this.palRadioButton.Palette = this.fontPalette;
-			this.palRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.palRadioButton, "IDS_SETTINGS_CLOCK_PAL");
-			this.palRadioButton.Size = new System.Drawing.Size(43, 16);
-			this.palRadioButton.TabIndex = 0;
-			this.palRadioButton.Values.Text = "PAL";
+			palRadioButton.Location = new System.Drawing.Point(6, 24);
+			palRadioButton.Name = "palRadioButton";
+			controlResource.SetResourceKey(palRadioButton, "IDS_SETTINGS_CLOCK_PAL");
+			palRadioButton.Size = new System.Drawing.Size(43, 16);
+			palRadioButton.TabIndex = 0;
+			palRadioButton.Text = "PAL";
 			// 
 			// clockPanel
 			// 
-			this.clockPanel.Controls.Add(this.clockAlwaysRadioButton);
-			this.clockPanel.Controls.Add(this.clockNotKnownRadioButton);
-			this.clockPanel.Location = new System.Drawing.Point(12, 26);
-			this.clockPanel.Name = "clockPanel";
-			this.controlResource.SetResourceKey(this.clockPanel, null);
-			this.clockPanel.Size = new System.Drawing.Size(178, 37);
-			this.clockPanel.TabIndex = 5;
+			clockPanel.Controls.Add(clockAlwaysRadioButton);
+			clockPanel.Controls.Add(clockNotKnownRadioButton);
+			clockPanel.Location = new System.Drawing.Point(14, 45);
+			clockPanel.Name = "clockPanel";
+			clockPanel.Size = new System.Drawing.Size(178, 37);
+			clockPanel.TabIndex = 5;
 			// 
 			// clockAlwaysRadioButton
 			// 
-			this.clockAlwaysRadioButton.Location = new System.Drawing.Point(0, 21);
-			this.clockAlwaysRadioButton.Name = "clockAlwaysRadioButton";
-			this.clockAlwaysRadioButton.Palette = this.fontPalette;
-			this.clockAlwaysRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.clockAlwaysRadioButton, "IDS_SETTINGS_CLOCK_ALWAYS");
-			this.clockAlwaysRadioButton.Size = new System.Drawing.Size(145, 16);
-			this.clockAlwaysRadioButton.TabIndex = 1;
-			this.clockAlwaysRadioButton.Values.Text = "Always play at this speed";
+			clockAlwaysRadioButton.Location = new System.Drawing.Point(0, 21);
+			clockAlwaysRadioButton.Name = "clockAlwaysRadioButton";
+			controlResource.SetResourceKey(clockAlwaysRadioButton, "IDS_SETTINGS_CLOCK_ALWAYS");
+			clockAlwaysRadioButton.Size = new System.Drawing.Size(145, 16);
+			clockAlwaysRadioButton.TabIndex = 1;
+			clockAlwaysRadioButton.Text = "Always play at this speed";
 			// 
 			// clockNotKnownRadioButton
 			// 
-			this.clockNotKnownRadioButton.Location = new System.Drawing.Point(0, 0);
-			this.clockNotKnownRadioButton.Name = "clockNotKnownRadioButton";
-			this.clockNotKnownRadioButton.Palette = this.fontPalette;
-			this.clockNotKnownRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.clockNotKnownRadioButton, "IDS_SETTINGS_CLOCK_NOT_KNOWN");
-			this.clockNotKnownRadioButton.Size = new System.Drawing.Size(171, 16);
-			this.clockNotKnownRadioButton.TabIndex = 0;
-			this.clockNotKnownRadioButton.Values.Text = "Only when speed is not known";
+			clockNotKnownRadioButton.Location = new System.Drawing.Point(0, 0);
+			clockNotKnownRadioButton.Name = "clockNotKnownRadioButton";
+			controlResource.SetResourceKey(clockNotKnownRadioButton, "IDS_SETTINGS_CLOCK_NOT_KNOWN");
+			clockNotKnownRadioButton.Size = new System.Drawing.Size(171, 16);
+			clockNotKnownRadioButton.TabIndex = 0;
+			clockNotKnownRadioButton.Text = "Only when speed is not known";
 			// 
 			// sidGroupBox
 			// 
-			this.sidGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-			this.sidGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
-			this.sidGroupBox.Location = new System.Drawing.Point(8, 100);
-			this.sidGroupBox.Name = "sidGroupBox";
-			this.sidGroupBox.Palette = this.fontPalette;
-			this.sidGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			this.sidGroupBox.Panel.Controls.Add(this.sid8580RadioButton);
-			this.sidGroupBox.Panel.Controls.Add(this.sid6581RadioButton);
-			this.sidGroupBox.Panel.Controls.Add(this.sidPanel);
-			this.controlResource.SetResourceKey(this.sidGroupBox, "IDS_SETTINGS_SID");
-			this.sidGroupBox.Size = new System.Drawing.Size(294, 92);
-			this.sidGroupBox.TabIndex = 2;
-			this.sidGroupBox.Values.Heading = "SID model";
+			sidGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+			sidGroupBox.Controls.Add(sid8580RadioButton);
+			sidGroupBox.Controls.Add(sid6581RadioButton);
+			sidGroupBox.Controls.Add(sidPanel);
+			sidGroupBox.Location = new System.Drawing.Point(8, 100);
+			sidGroupBox.Name = "sidGroupBox";
+			controlResource.SetResourceKey(sidGroupBox, "IDS_SETTINGS_SID");
+			sidGroupBox.Size = new System.Drawing.Size(294, 92);
+			sidGroupBox.TabIndex = 2;
+			sidGroupBox.Text = "SID model";
 			// 
 			// sid8580RadioButton
 			// 
-			this.sid8580RadioButton.Location = new System.Drawing.Point(80, 5);
-			this.sid8580RadioButton.Name = "sid8580RadioButton";
-			this.sid8580RadioButton.Palette = this.fontPalette;
-			this.sid8580RadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.sid8580RadioButton, "IDS_SETTINGS_SID_8580");
-			this.sid8580RadioButton.Size = new System.Drawing.Size(75, 16);
-			this.sid8580RadioButton.TabIndex = 1;
-			this.sid8580RadioButton.Values.Text = "MOS-8580";
+			sid8580RadioButton.Location = new System.Drawing.Point(82, 24);
+			sid8580RadioButton.Name = "sid8580RadioButton";
+			controlResource.SetResourceKey(sid8580RadioButton, "IDS_SETTINGS_SID_8580");
+			sid8580RadioButton.Size = new System.Drawing.Size(75, 16);
+			sid8580RadioButton.TabIndex = 1;
+			sid8580RadioButton.Text = "MOS-8580";
 			// 
 			// sid6581RadioButton
 			// 
-			this.sid6581RadioButton.Location = new System.Drawing.Point(4, 5);
-			this.sid6581RadioButton.Name = "sid6581RadioButton";
-			this.sid6581RadioButton.Palette = this.fontPalette;
-			this.sid6581RadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.sid6581RadioButton, "IDS_SETTINGS_SID_6581");
-			this.sid6581RadioButton.Size = new System.Drawing.Size(75, 16);
-			this.sid6581RadioButton.TabIndex = 0;
-			this.sid6581RadioButton.Values.Text = "MOS-6581";
+			sid6581RadioButton.Location = new System.Drawing.Point(6, 24);
+			sid6581RadioButton.Name = "sid6581RadioButton";
+			controlResource.SetResourceKey(sid6581RadioButton, "IDS_SETTINGS_SID_6581");
+			sid6581RadioButton.Size = new System.Drawing.Size(75, 16);
+			sid6581RadioButton.TabIndex = 0;
+			sid6581RadioButton.Text = "MOS-6581";
 			// 
 			// sidPanel
 			// 
-			this.sidPanel.Controls.Add(this.sidAlwaysRadioButton);
-			this.sidPanel.Controls.Add(this.sidNotKnownRadioButton);
-			this.sidPanel.Location = new System.Drawing.Point(12, 26);
-			this.sidPanel.Name = "sidPanel";
-			this.controlResource.SetResourceKey(this.sidPanel, null);
-			this.sidPanel.Size = new System.Drawing.Size(178, 37);
-			this.sidPanel.TabIndex = 2;
+			sidPanel.Controls.Add(sidAlwaysRadioButton);
+			sidPanel.Controls.Add(sidNotKnownRadioButton);
+			sidPanel.Location = new System.Drawing.Point(14, 45);
+			sidPanel.Name = "sidPanel";
+			sidPanel.Size = new System.Drawing.Size(178, 37);
+			sidPanel.TabIndex = 2;
 			// 
 			// sidAlwaysRadioButton
 			// 
-			this.sidAlwaysRadioButton.Location = new System.Drawing.Point(0, 21);
-			this.sidAlwaysRadioButton.Name = "sidAlwaysRadioButton";
-			this.sidAlwaysRadioButton.Palette = this.fontPalette;
-			this.sidAlwaysRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.sidAlwaysRadioButton, "IDS_SETTINGS_SID_ALWAYS");
-			this.sidAlwaysRadioButton.Size = new System.Drawing.Size(131, 16);
-			this.sidAlwaysRadioButton.TabIndex = 1;
-			this.sidAlwaysRadioButton.Values.Text = "Always use this model";
+			sidAlwaysRadioButton.Location = new System.Drawing.Point(0, 21);
+			sidAlwaysRadioButton.Name = "sidAlwaysRadioButton";
+			controlResource.SetResourceKey(sidAlwaysRadioButton, "IDS_SETTINGS_SID_ALWAYS");
+			sidAlwaysRadioButton.Size = new System.Drawing.Size(131, 16);
+			sidAlwaysRadioButton.TabIndex = 1;
+			sidAlwaysRadioButton.Text = "Always use this model";
 			// 
 			// sidNotKnownRadioButton
 			// 
-			this.sidNotKnownRadioButton.Location = new System.Drawing.Point(0, 0);
-			this.sidNotKnownRadioButton.Name = "sidNotKnownRadioButton";
-			this.sidNotKnownRadioButton.Palette = this.fontPalette;
-			this.sidNotKnownRadioButton.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.sidNotKnownRadioButton, "IDS_SETTINGS_SID_NOT_KNOWN");
-			this.sidNotKnownRadioButton.Size = new System.Drawing.Size(171, 16);
-			this.sidNotKnownRadioButton.TabIndex = 0;
-			this.sidNotKnownRadioButton.Values.Text = "Only when model is not known";
+			sidNotKnownRadioButton.Location = new System.Drawing.Point(0, 0);
+			sidNotKnownRadioButton.Name = "sidNotKnownRadioButton";
+			controlResource.SetResourceKey(sidNotKnownRadioButton, "IDS_SETTINGS_SID_NOT_KNOWN");
+			sidNotKnownRadioButton.Size = new System.Drawing.Size(171, 16);
+			sidNotKnownRadioButton.TabIndex = 0;
+			sidNotKnownRadioButton.Text = "Only when model is not known";
 			// 
 			// hvscGroupBox
 			// 
-			this.hvscGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.hvscGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
-			this.hvscGroupBox.Location = new System.Drawing.Point(8, 196);
-			this.hvscGroupBox.Name = "hvscGroupBox";
-			this.hvscGroupBox.Palette = this.fontPalette;
-			this.hvscGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			this.hvscGroupBox.Panel.Controls.Add(this.hvscLabel);
-			this.hvscGroupBox.Panel.Controls.Add(this.hvscvPathTextBox);
-			this.hvscGroupBox.Panel.Controls.Add(this.hvscPathButton);
-			this.hvscGroupBox.Panel.Controls.Add(this.songLengthCheckBox);
-			this.hvscGroupBox.Panel.Controls.Add(this.stilCheckBox);
-			this.hvscGroupBox.Panel.Controls.Add(this.bugListCheckBox);
-			this.controlResource.SetResourceKey(this.hvscGroupBox, "IDS_SETTINGS_HVSC");
-			this.hvscGroupBox.Size = new System.Drawing.Size(596, 73);
-			this.hvscGroupBox.TabIndex = 4;
-			this.hvscGroupBox.Values.Heading = "HVSC";
+			hvscGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			hvscGroupBox.Controls.Add(hvscLabel);
+			hvscGroupBox.Controls.Add(hvscvPathTextBox);
+			hvscGroupBox.Controls.Add(hvscPathButton);
+			hvscGroupBox.Controls.Add(songLengthCheckBox);
+			hvscGroupBox.Controls.Add(stilCheckBox);
+			hvscGroupBox.Controls.Add(bugListCheckBox);
+			hvscGroupBox.Location = new System.Drawing.Point(8, 196);
+			hvscGroupBox.Name = "hvscGroupBox";
+			controlResource.SetResourceKey(hvscGroupBox, "IDS_SETTINGS_HVSC");
+			hvscGroupBox.Size = new System.Drawing.Size(596, 73);
+			hvscGroupBox.TabIndex = 4;
+			hvscGroupBox.Text = "HVSC";
 			// 
 			// hvscLabel
 			// 
-			this.hvscLabel.Location = new System.Drawing.Point(4, 5);
-			this.hvscLabel.Name = "hvscLabel";
-			this.hvscLabel.Palette = this.fontPalette;
-			this.hvscLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.hvscLabel, "IDS_SETTINGS_HVSC_PATH");
-			this.hvscLabel.Size = new System.Drawing.Size(127, 16);
-			this.hvscLabel.TabIndex = 0;
-			this.hvscLabel.Values.Text = "Path to HVSC collection";
+			hvscLabel.Location = new System.Drawing.Point(6, 26);
+			hvscLabel.Name = "hvscLabel";
+			controlResource.SetResourceKey(hvscLabel, "IDS_SETTINGS_HVSC_PATH");
+			hvscLabel.Size = new System.Drawing.Size(121, 13);
+			hvscLabel.TabIndex = 0;
+			hvscLabel.Text = "Path to HVSC collection";
 			// 
 			// hvscvPathTextBox
 			// 
-			this.hvscvPathTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.hvscvPathTextBox.Location = new System.Drawing.Point(140, 3);
-			this.hvscvPathTextBox.Name = "hvscvPathTextBox";
-			this.hvscvPathTextBox.Palette = this.fontPalette;
-			this.hvscvPathTextBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.hvscvPathTextBox, null);
-			this.hvscvPathTextBox.Size = new System.Drawing.Size(422, 20);
-			this.hvscvPathTextBox.TabIndex = 1;
+			hvscvPathTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			hvscvPathTextBox.Location = new System.Drawing.Point(142, 22);
+			hvscvPathTextBox.Name = "hvscvPathTextBox";
+			hvscvPathTextBox.Size = new System.Drawing.Size(422, 21);
+			hvscvPathTextBox.TabIndex = 1;
 			// 
 			// hvscPathButton
 			// 
-			this.hvscPathButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-			this.hvscPathButton.Location = new System.Drawing.Point(566, 2);
-			this.hvscPathButton.Name = "hvscPathButton";
-			this.controlResource.SetResourceKey(this.hvscPathButton, null);
-			this.hvscPathButton.Size = new System.Drawing.Size(22, 22);
-			this.hvscPathButton.TabIndex = 2;
-			this.hvscPathButton.Values.Image = global::Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings.Resources.IDB_OPEN;
-			this.hvscPathButton.Values.Text = "kryptonButton1";
-			this.hvscPathButton.Click += new System.EventHandler(this.HvscPathButton_Click);
+			hvscPathButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+			hvscPathButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
+			hvscPathButton.ImageName = "Path";
+			hvscPathButton.Location = new System.Drawing.Point(568, 21);
+			hvscPathButton.Name = "hvscPathButton";
+			hvscPathButton.Size = new System.Drawing.Size(22, 22);
+			hvscPathButton.TabIndex = 2;
+			hvscPathButton.Click += HvscPathButton_Click;
 			// 
 			// songLengthCheckBox
 			// 
-			this.songLengthCheckBox.Location = new System.Drawing.Point(348, 28);
-			this.songLengthCheckBox.Name = "songLengthCheckBox";
-			this.songLengthCheckBox.Palette = this.fontPalette;
-			this.songLengthCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.songLengthCheckBox, "IDS_SETTINGS_HVSC_SONGLENGTH");
-			this.songLengthCheckBox.Size = new System.Drawing.Size(165, 16);
-			this.songLengthCheckBox.TabIndex = 5;
-			this.songLengthCheckBox.Values.Text = "Enable song length database";
+			songLengthCheckBox.Location = new System.Drawing.Point(350, 47);
+			songLengthCheckBox.Name = "songLengthCheckBox";
+			controlResource.SetResourceKey(songLengthCheckBox, "IDS_SETTINGS_HVSC_SONGLENGTH");
+			songLengthCheckBox.Size = new System.Drawing.Size(165, 16);
+			songLengthCheckBox.TabIndex = 5;
+			songLengthCheckBox.Text = "Enable song length database";
 			// 
 			// stilCheckBox
 			// 
-			this.stilCheckBox.Location = new System.Drawing.Point(140, 28);
-			this.stilCheckBox.Name = "stilCheckBox";
-			this.stilCheckBox.Palette = this.fontPalette;
-			this.stilCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.stilCheckBox, "IDS_SETTINGS_HVSC_STIL");
-			this.stilCheckBox.Size = new System.Drawing.Size(83, 16);
-			this.stilCheckBox.TabIndex = 3;
-			this.stilCheckBox.Values.Text = "Enable STIL";
+			stilCheckBox.Location = new System.Drawing.Point(142, 47);
+			stilCheckBox.Name = "stilCheckBox";
+			controlResource.SetResourceKey(stilCheckBox, "IDS_SETTINGS_HVSC_STIL");
+			stilCheckBox.Size = new System.Drawing.Size(83, 16);
+			stilCheckBox.TabIndex = 3;
+			stilCheckBox.Text = "Enable STIL";
 			// 
 			// bugListCheckBox
 			// 
-			this.bugListCheckBox.Location = new System.Drawing.Point(237, 28);
-			this.bugListCheckBox.Name = "bugListCheckBox";
-			this.bugListCheckBox.Palette = this.fontPalette;
-			this.bugListCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.bugListCheckBox, "IDS_SETTINGS_HVSC_BUGLIST");
-			this.bugListCheckBox.Size = new System.Drawing.Size(95, 16);
-			this.bugListCheckBox.TabIndex = 4;
-			this.bugListCheckBox.Values.Text = "Enable bug list";
+			bugListCheckBox.Location = new System.Drawing.Point(239, 47);
+			bugListCheckBox.Name = "bugListCheckBox";
+			controlResource.SetResourceKey(bugListCheckBox, "IDS_SETTINGS_HVSC_BUGLIST");
+			bugListCheckBox.Size = new System.Drawing.Size(95, 16);
+			bugListCheckBox.TabIndex = 4;
+			bugListCheckBox.Text = "Enable bug list";
 			// 
 			// optionsGroupBox
 			// 
-			this.optionsGroupBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-			this.optionsGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
-			this.optionsGroupBox.Location = new System.Drawing.Point(310, 100);
-			this.optionsGroupBox.Name = "optionsGroupBox";
-			this.optionsGroupBox.Palette = this.fontPalette;
-			this.optionsGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			this.optionsGroupBox.Panel.Controls.Add(this.digiboostCheckBox);
-			this.optionsGroupBox.Panel.Controls.Add(this.enableFilterCheckBox);
-			this.optionsGroupBox.Panel.Controls.Add(this.mixerLabel);
-			this.optionsGroupBox.Panel.Controls.Add(this.mixerComboBox);
-			this.controlResource.SetResourceKey(this.optionsGroupBox, "IDS_SETTINGS_OPTIONS");
-			this.optionsGroupBox.Size = new System.Drawing.Size(294, 92);
-			this.optionsGroupBox.TabIndex = 3;
-			this.optionsGroupBox.Values.Heading = "Options";
+			optionsGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+			optionsGroupBox.Controls.Add(digiboostCheckBox);
+			optionsGroupBox.Controls.Add(enableFilterCheckBox);
+			optionsGroupBox.Controls.Add(mixerLabel);
+			optionsGroupBox.Controls.Add(mixerComboBox);
+			optionsGroupBox.Location = new System.Drawing.Point(310, 100);
+			optionsGroupBox.Name = "optionsGroupBox";
+			controlResource.SetResourceKey(optionsGroupBox, "IDS_SETTINGS_OPTIONS");
+			optionsGroupBox.Size = new System.Drawing.Size(294, 92);
+			optionsGroupBox.TabIndex = 3;
+			optionsGroupBox.Text = "Options";
 			// 
 			// digiboostCheckBox
 			// 
-			this.digiboostCheckBox.Location = new System.Drawing.Point(4, 26);
-			this.digiboostCheckBox.Name = "digiboostCheckBox";
-			this.digiboostCheckBox.Palette = this.fontPalette;
-			this.digiboostCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.digiboostCheckBox, "IDS_SETTINGS_OPTIONS_DIGIBOOST");
-			this.digiboostCheckBox.Size = new System.Drawing.Size(178, 16);
-			this.digiboostCheckBox.TabIndex = 1;
-			this.digiboostCheckBox.Values.Text = "Boost digisounds on MOS-8580";
+			digiboostCheckBox.Location = new System.Drawing.Point(6, 45);
+			digiboostCheckBox.Name = "digiboostCheckBox";
+			controlResource.SetResourceKey(digiboostCheckBox, "IDS_SETTINGS_OPTIONS_DIGIBOOST");
+			digiboostCheckBox.Size = new System.Drawing.Size(178, 16);
+			digiboostCheckBox.TabIndex = 1;
+			digiboostCheckBox.Text = "Boost digisounds on MOS-8580";
 			// 
 			// enableFilterCheckBox
 			// 
-			this.enableFilterCheckBox.Location = new System.Drawing.Point(4, 5);
-			this.enableFilterCheckBox.Name = "enableFilterCheckBox";
-			this.enableFilterCheckBox.Palette = this.fontPalette;
-			this.enableFilterCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.enableFilterCheckBox, "IDS_SETTINGS_OPTIONS_FILTER_ENABLE");
-			this.enableFilterCheckBox.Size = new System.Drawing.Size(81, 16);
-			this.enableFilterCheckBox.TabIndex = 0;
-			this.enableFilterCheckBox.Values.Text = "Enable filter";
+			enableFilterCheckBox.Location = new System.Drawing.Point(6, 24);
+			enableFilterCheckBox.Name = "enableFilterCheckBox";
+			controlResource.SetResourceKey(enableFilterCheckBox, "IDS_SETTINGS_OPTIONS_FILTER_ENABLE");
+			enableFilterCheckBox.Size = new System.Drawing.Size(81, 16);
+			enableFilterCheckBox.TabIndex = 0;
+			enableFilterCheckBox.Text = "Enable filter";
 			// 
 			// mixerLabel
 			// 
-			this.mixerLabel.Location = new System.Drawing.Point(1, 48);
-			this.mixerLabel.Name = "mixerLabel";
-			this.mixerLabel.Palette = this.fontPalette;
-			this.mixerLabel.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.mixerLabel, "IDS_SETTINGS_OPTIONS_MIXER");
-			this.mixerLabel.Size = new System.Drawing.Size(37, 16);
-			this.mixerLabel.TabIndex = 2;
-			this.mixerLabel.Values.Text = "Mixer";
+			mixerLabel.Location = new System.Drawing.Point(3, 70);
+			mixerLabel.Name = "mixerLabel";
+			controlResource.SetResourceKey(mixerLabel, "IDS_SETTINGS_OPTIONS_MIXER");
+			mixerLabel.Size = new System.Drawing.Size(32, 13);
+			mixerLabel.TabIndex = 2;
+			mixerLabel.Text = "Mixer";
 			// 
 			// mixerComboBox
 			// 
-			this.mixerComboBox.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-			this.mixerComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-			this.mixerComboBox.DropDownWidth = 121;
-			this.mixerComboBox.IntegralHeight = false;
-			this.mixerComboBox.Location = new System.Drawing.Point(40, 47);
-			this.mixerComboBox.Name = "mixerComboBox";
-			this.mixerComboBox.Palette = this.fontPalette;
-			this.mixerComboBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.controlResource.SetResourceKey(this.mixerComboBox, null);
-			this.mixerComboBox.Size = new System.Drawing.Size(160, 18);
-			this.mixerComboBox.TabIndex = 3;
+			mixerComboBox.DropDownWidth = 121;
+			mixerComboBox.IntegralHeight = false;
+			mixerComboBox.Location = new System.Drawing.Point(42, 66);
+			mixerComboBox.Name = "mixerComboBox";
+			mixerComboBox.Size = new System.Drawing.Size(160, 21);
+			mixerComboBox.TabIndex = 3;
 			// 
 			// SettingsControl
 			// 
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
-			this.BackColor = System.Drawing.Color.Transparent;
-			this.Controls.Add(this.optionsGroupBox);
-			this.Controls.Add(this.hvscGroupBox);
-			this.Controls.Add(this.sidGroupBox);
-			this.Controls.Add(this.clockGroupBox);
-			this.Controls.Add(this.ciaGroupBox);
-			this.MinimumSize = new System.Drawing.Size(612, 277);
-			this.Name = "SettingsControl";
-			this.controlResource.SetResourceKey(this, null);
-			this.Size = new System.Drawing.Size(612, 277);
-			((System.ComponentModel.ISupportInitialize)(this.controlResource)).EndInit();
-			((System.ComponentModel.ISupportInitialize)(this.ciaGroupBox.Panel)).EndInit();
-			this.ciaGroupBox.Panel.ResumeLayout(false);
-			this.ciaGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.ciaGroupBox)).EndInit();
-			((System.ComponentModel.ISupportInitialize)(this.clockGroupBox.Panel)).EndInit();
-			this.clockGroupBox.Panel.ResumeLayout(false);
-			this.clockGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.clockGroupBox)).EndInit();
-			this.clockPanel.ResumeLayout(false);
-			this.clockPanel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.sidGroupBox.Panel)).EndInit();
-			this.sidGroupBox.Panel.ResumeLayout(false);
-			this.sidGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.sidGroupBox)).EndInit();
-			this.sidPanel.ResumeLayout(false);
-			this.sidPanel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.hvscGroupBox.Panel)).EndInit();
-			this.hvscGroupBox.Panel.ResumeLayout(false);
-			this.hvscGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.hvscGroupBox)).EndInit();
-			((System.ComponentModel.ISupportInitialize)(this.optionsGroupBox.Panel)).EndInit();
-			this.optionsGroupBox.Panel.ResumeLayout(false);
-			this.optionsGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)(this.optionsGroupBox)).EndInit();
-			((System.ComponentModel.ISupportInitialize)(this.mixerComboBox)).EndInit();
-			this.ResumeLayout(false);
+			AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+			BackColor = System.Drawing.Color.Transparent;
+			Controls.Add(optionsGroupBox);
+			Controls.Add(hvscGroupBox);
+			Controls.Add(sidGroupBox);
+			Controls.Add(clockGroupBox);
+			Controls.Add(ciaGroupBox);
+			MinimumSize = new System.Drawing.Size(612, 277);
+			Name = "SettingsControl";
+			Size = new System.Drawing.Size(612, 277);
+			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
+			ciaGroupBox.ResumeLayout(false);
+			clockGroupBox.ResumeLayout(false);
+			clockPanel.ResumeLayout(false);
+			sidGroupBox.ResumeLayout(false);
+			sidPanel.ResumeLayout(false);
+			hvscGroupBox.ResumeLayout(false);
+			hvscGroupBox.PerformLayout();
+			optionsGroupBox.ResumeLayout(false);
+			optionsGroupBox.PerformLayout();
+			ResumeLayout(false);
 
 		}
 
 		#endregion
 		private Kit.Gui.Designer.ControlResource controlResource;
-		private Krypton.Toolkit.KryptonGroupBox ciaGroupBox;
-		private Krypton.Toolkit.KryptonRadioButton model6526w4485RadioButton;
-		private Krypton.Toolkit.KryptonRadioButton model8521RadioButton;
-		private Krypton.Toolkit.KryptonRadioButton model6526RadioButton;
-		private Krypton.Toolkit.KryptonGroupBox clockGroupBox;
-		private Krypton.Toolkit.KryptonRadioButton palRadioButton;
-		private Krypton.Toolkit.KryptonRadioButton ntscRadioButton;
-		private System.Windows.Forms.Panel clockPanel;
-		private Krypton.Toolkit.KryptonRadioButton clockNotKnownRadioButton;
-		private Krypton.Toolkit.KryptonRadioButton clockAlwaysRadioButton;
-		private Krypton.Toolkit.KryptonGroupBox sidGroupBox;
-		private Krypton.Toolkit.KryptonRadioButton sid6581RadioButton;
-		private Krypton.Toolkit.KryptonRadioButton sid8580RadioButton;
-		private System.Windows.Forms.Panel sidPanel;
-		private Krypton.Toolkit.KryptonRadioButton sidAlwaysRadioButton;
-		private Krypton.Toolkit.KryptonRadioButton sidNotKnownRadioButton;
-		private Krypton.Toolkit.KryptonGroupBox hvscGroupBox;
-		private Krypton.Toolkit.KryptonLabel hvscLabel;
-		private Krypton.Toolkit.KryptonGroupBox optionsGroupBox;
-		private Krypton.Toolkit.KryptonTextBox hvscvPathTextBox;
-		private Krypton.Toolkit.KryptonButton hvscPathButton;
-		private Krypton.Toolkit.KryptonCheckBox stilCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox songLengthCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox enableFilterCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox bugListCheckBox;
-		private Krypton.Toolkit.KryptonRadioButton ntscOldRadioButton;
-		private Krypton.Toolkit.KryptonRadioButton dreanRadioButton;
-		private Krypton.Toolkit.KryptonRadioButton palmRadioButton;
-		private Krypton.Toolkit.KryptonCheckBox digiboostCheckBox;
-		private Krypton.Toolkit.KryptonComboBox mixerComboBox;
-		private Krypton.Toolkit.KryptonLabel mixerLabel;
-		private Kit.Gui.Components.FontPalette fontPalette;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox ciaGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton model6526w4485RadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton model8521RadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton model6526RadioButton;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox clockGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton palRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton ntscRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel clockPanel;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton clockNotKnownRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton clockAlwaysRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox sidGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton sid6581RadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton sid8580RadioButton;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicPanel sidPanel;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton sidAlwaysRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton sidNotKnownRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox hvscGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel hvscLabel;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox optionsGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox hvscvPathTextBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton hvscPathButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox stilCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox songLengthCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox enableFilterCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox bugListCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton ntscOldRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton dreanRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton palmRadioButton;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox digiboostCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox mixerComboBox;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel mixerLabel;
 	}
 }

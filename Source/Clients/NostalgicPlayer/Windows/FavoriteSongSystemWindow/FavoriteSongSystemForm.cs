@@ -11,8 +11,6 @@ using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
 using Polycode.NostalgicPlayer.Controls.Components;
-using Polycode.NostalgicPlayer.Controls.Dialogs;
-using Polycode.NostalgicPlayer.Controls.Forms;
 using Polycode.NostalgicPlayer.Kit.Helpers;
 using Polycode.NostalgicPlayer.Logic.Databases;
 
@@ -25,7 +23,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.FavoriteSongSystemWi
 	{
 		private IMainWindowApi mainWindowApi;
 		private IModuleDatabase database;
-		private IFormCreatorService formCreatorService;
 
 		private FavoriteSongSystemWindowSettings settings;
 
@@ -48,12 +45,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.FavoriteSongSystemWi
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeForm(IMainWindowApi mainWindowApi, IModuleDatabase database, IFormCreatorService formCreatorService)
+		public void InitializeForm(IMainWindowApi mainWindowApi, IModuleDatabase database)
 		{
 			// Remember the arguments
 			this.mainWindowApi = mainWindowApi;
 			this.database = database;
-			this.formCreatorService = formCreatorService;
 
 			// Load window settings
 			settings = new FavoriteSongSystemWindowSettings(allWindowSettings);
