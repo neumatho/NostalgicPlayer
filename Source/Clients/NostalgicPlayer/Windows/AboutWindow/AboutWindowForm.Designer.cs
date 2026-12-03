@@ -34,6 +34,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AboutWindow
 			pictureBox = new System.Windows.Forms.PictureBox();
 			pulseTimer = new System.Windows.Forms.Timer(components);
 			nostalgicBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicBox();
+			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			((System.ComponentModel.ISupportInitialize)pictureBox).BeginInit();
 			nostalgicBox.SuspendLayout();
 			SuspendLayout();
@@ -62,6 +63,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AboutWindow
 			nostalgicBox.Size = new System.Drawing.Size(342, 172);
 			nostalgicBox.TabIndex = 0;
 			// 
+			// bigFontConfiguration
+			// 
+			bigFontConfiguration.FontSize = 1;
+			// 
 			// AboutWindowForm
 			// 
 			AllowResizing = false;
@@ -81,5 +86,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AboutWindow
 		private System.Windows.Forms.PictureBox pictureBox;
 		private System.Windows.Forms.Timer pulseTimer;
 		private NostalgicPlayer.Controls.Containers.NostalgicBox nostalgicBox;
+		private Controls.Components.FontConfiguration bigFontConfiguration;
 	}
 }

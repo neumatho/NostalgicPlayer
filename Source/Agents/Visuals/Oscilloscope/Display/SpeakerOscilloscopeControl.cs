@@ -6,16 +6,17 @@
 using System.Drawing;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Agent.Visual.Oscilloscope.Containers;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
+using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Visual.Oscilloscope.Display
 {
 	/// <summary>
 	/// This control draws the sample data for a single speaker
 	/// </summary>
-	internal partial class SpeakerOscilloscopeControl : UserControl
+	internal partial class SpeakerOscilloscopeControl : UserControl, IDependencyInjectionControl
 	{
-		private readonly string speaker;
+		private string speaker;
 
 		private int[] sampleData;
 		private int sampleOffset;
@@ -28,15 +29,27 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.Oscilloscope.Display
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public SpeakerOscilloscopeControl(string speakerName)
+		public SpeakerOscilloscopeControl()
 		{
 			InitializeComponent();
 
-			Font = FontPalette.GetRegularFont();
-
 			SetStyle(ControlStyles.UserPaint, true);
+		}
 
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(string speakerName, IThemeManager themeManager)
+		{
 			speaker = speakerName;
+
+			Font = themeManager.CurrentTheme.StandardFonts.RegularFont;
 		}
 
 

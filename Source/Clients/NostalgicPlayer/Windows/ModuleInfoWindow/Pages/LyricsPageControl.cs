@@ -4,7 +4,8 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Windows.Forms;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
+using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Library.Containers;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pages
@@ -12,8 +13,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 	/// <summary>
 	/// 
 	/// </summary>
-	public partial class LyricsPageControl : UserControl
+	public partial class LyricsPageControl : UserControl, IDependencyInjectionControl
 	{
+		private IThemeManager themeManager;
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -22,6 +25,20 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 		public LyricsPageControl()
 		{
 			InitializeComponent();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(IThemeManager themeManager)
+		{
+			this.themeManager = themeManager;
 		}
 
 
@@ -46,7 +63,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 					visible = true;
 
 					// Switch font
-					lyricsText.Font = staticInfo.LyricsFont ?? FontPalette.GetMonospaceFont();
+					lyricsText.Font = staticInfo.LyricsFont ?? themeManager.CurrentTheme.StandardFonts.MonospaceFont;
 
 					// Set text
 					lyricsText.Lines = staticInfo.Lyrics;

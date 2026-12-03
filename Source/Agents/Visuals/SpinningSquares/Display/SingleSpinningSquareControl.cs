@@ -6,19 +6,20 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
 
 namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display
 {
 	/// <summary>
 	/// This control draws a single spinning square
 	/// </summary>
-	internal partial class SingleSpinningSquareControl : UserControl
+	internal partial class SingleSpinningSquareControl : UserControl, IDependencyInjectionControl
 	{
 		private const double BoxAreaSize = 92;
 
-		private readonly string channel;
+		private string channel;
 
 		private readonly Point[] boxCoords = new Point[4];		// A coordinate for each corner in the box
 		private readonly Point[] drawCoords = new Point[4];		// Rotated and scaled coordinates
@@ -29,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display
 		private uint oldFrequency;
 
 		private Color color;
-		private readonly int colorSpeed;
+		private int colorSpeed;
 
 		private bool animate;
 
@@ -38,13 +39,25 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public SingleSpinningSquareControl(int channelNum)
+		public SingleSpinningSquareControl()
 		{
 			InitializeComponent();
 
-			Font = FontPalette.GetRegularFont();
-
 			SetStyle(ControlStyles.UserPaint, true);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(int channelNum, IThemeManager themeManager)
+		{
+			Font = themeManager.CurrentTheme.StandardFonts.RegularFont;
 
 			channel = channelNum.ToString();
 

@@ -7,6 +7,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 
@@ -15,9 +16,11 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 	/// <summary>
 	/// The user control showing the level meter
 	/// </summary>
-	internal partial class LevelMeterControl : UserControl
+	internal partial class LevelMeterControl : UserControl, IDependencyInjectionControl
 	{
 		private const int SpaceBetweenMeters = 4;
+
+		private IControlCreatorService controlCreatorService;
 
 		private Bitmap backgroundBitmap;
 
@@ -39,6 +42,20 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 		public LevelMeterControl()
 		{
 			InitializeComponent();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(IControlCreatorService controlCreatorService)
+		{
+			this.controlCreatorService = controlCreatorService;
 		}
 
 
@@ -169,7 +186,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 			{
 				if (speakers.HasFlag(speaker))
 				{
-					SpeakerLevelMeterControl ctrl = new SpeakerLevelMeterControl(name);
+					SpeakerLevelMeterControl ctrl = controlCreatorService.GetInstance<SpeakerLevelMeterControl>(name);
 					levelsPanel.Controls.Add(ctrl);
 				}
 			}

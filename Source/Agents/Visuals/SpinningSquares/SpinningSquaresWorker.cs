@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
@@ -17,7 +18,19 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares
 	/// </summary>
 	internal class SpinningSquaresWorker : IChannelChangeVisualAgent, IAgentGuiDisplay
 	{
+		private readonly IControlCreatorService controlCreatorService;
+
 		private SpinningSquaresControl userControl;
+
+		/********************************************************************/
+		/// <summary>
+		/// Constructor
+		/// </summary>
+		/********************************************************************/
+		public SpinningSquaresWorker(IControlCreatorService controlCreatorService)
+		{
+			this.controlCreatorService = controlCreatorService;
+		}
 
 		#region IAgentDisplay implementation
 		/********************************************************************/
@@ -36,7 +49,8 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares
 		/********************************************************************/
 		public UserControl GetUserControl()
 		{
-			userControl = new SpinningSquaresControl();
+			userControl = controlCreatorService.GetInstance<SpinningSquaresControl>();
+
 			return userControl;
 		}
 

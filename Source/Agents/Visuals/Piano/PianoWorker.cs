@@ -37,6 +37,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.Piano
 		public UserControl GetUserControl()
 		{
 			userControl = new PianoControl();
+
 			return userControl;
 		}
 

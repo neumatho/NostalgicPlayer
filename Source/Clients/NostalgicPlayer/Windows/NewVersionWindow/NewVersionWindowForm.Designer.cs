@@ -33,9 +33,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(NewVersionWindowForm));
 			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			label = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			fontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
+			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			okButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			historyRichTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicRichTextView();
+			extraBigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			SuspendLayout();
 			// 
@@ -48,14 +49,14 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 			label.Location = new System.Drawing.Point(8, 8);
 			label.Name = "label";
 			controlResource.SetResourceKey(label, "IDS_NEWVERSION_MESSAGE");
-			label.Size = new System.Drawing.Size(451, 31);
+			label.Size = new System.Drawing.Size(442, 30);
 			label.TabIndex = 0;
 			label.Text = "Congratulations! A new version of NostalgicPlayer has been installed. See below\r\nwhat has changed since your previous version.";
-			label.UseFont = fontConfiguration;
+			label.UseFont = bigFontConfiguration;
 			// 
-			// fontConfiguration
+			// bigFontConfiguration
 			// 
-			fontConfiguration.FontSize = 1;
+			bigFontConfiguration.FontSize = 1;
 			// 
 			// okButton
 			// 
@@ -66,7 +67,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 			okButton.Size = new System.Drawing.Size(90, 25);
 			okButton.TabIndex = 2;
 			okButton.Text = "Ok";
-			okButton.UseFont = fontConfiguration;
+			okButton.UseFont = bigFontConfiguration;
 			// 
 			// historyRichTextBox
 			// 
@@ -74,6 +75,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 			historyRichTextBox.Name = "historyRichTextBox";
 			historyRichTextBox.Size = new System.Drawing.Size(451, 200);
 			historyRichTextBox.TabIndex = 3;
+			// 
+			// extraBigFontConfiguration
+			// 
+			extraBigFontConfiguration.FontSize = 4;
 			// 
 			// NewVersionWindowForm
 			// 
@@ -90,6 +95,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 			StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
 			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
 			ResumeLayout(false);
+			PerformLayout();
 
 		}
 
@@ -98,6 +104,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel label;
 		private NostalgicPlayer.Controls.Buttons.NostalgicButton okButton;
 		private NostalgicPlayer.Controls.Inputs.NostalgicRichTextView historyRichTextBox;
-		private NostalgicPlayer.Controls.Components.FontConfiguration fontConfiguration;
+		private NostalgicPlayer.Controls.Components.FontConfiguration bigFontConfiguration;
+		private Controls.Components.FontConfiguration extraBigFontConfiguration;
 	}
 }

@@ -4,7 +4,8 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Windows.Forms;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
+using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Library.Containers;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pages
@@ -12,8 +13,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 	/// <summary>
 	/// 
 	/// </summary>
-	public partial class CommentPageControl : UserControl
+	public partial class CommentPageControl : UserControl, IDependencyInjectionControl
 	{
+		private IThemeManager themeManager;
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -22,6 +25,20 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 		public CommentPageControl()
 		{
 			InitializeComponent();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(IThemeManager themeManager)
+		{
+			this.themeManager = themeManager;
 		}
 
 
@@ -46,7 +63,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 					visible = true;
 
 					// Switch font
-					commentText.Font = staticInfo.CommentFont ?? FontPalette.GetMonospaceFont();
+					commentText.Font = staticInfo.CommentFont ?? themeManager.CurrentTheme.StandardFonts.MonospaceFont;
 
 					// Set text
 					commentText.Lines = staticInfo.Comment;

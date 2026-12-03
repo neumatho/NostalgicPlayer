@@ -31,7 +31,7 @@
 			components = new System.ComponentModel.Container();
 			moduleListView = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicDataGridView();
 			statusLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			fontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
+			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			searchTimer = new System.Windows.Forms.Timer(components);
 			((System.ComponentModel.ISupportInitialize)moduleListView).BeginInit();
 			SuspendLayout();
@@ -58,11 +58,11 @@
 			statusLabel.Name = "statusLabel";
 			statusLabel.Size = new System.Drawing.Size(0, 15);
 			statusLabel.TabIndex = 1;
-			statusLabel.UseFont = fontConfiguration;
+			statusLabel.UseFont = bigFontConfiguration;
 			// 
-			// fontConfiguration
+			// bigFontConfiguration
 			// 
-			fontConfiguration.FontSize = 1;
+			bigFontConfiguration.FontSize = 1;
 			// 
 			// searchTimer
 			// 
@@ -85,7 +85,7 @@
 
 		private NostalgicPlayer.Controls.Lists.NostalgicDataGridView moduleListView;
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel statusLabel;
-		private NostalgicPlayer.Controls.Components.FontConfiguration fontConfiguration;
+		private NostalgicPlayer.Controls.Components.FontConfiguration bigFontConfiguration;
 		private System.Windows.Forms.Timer searchTimer;
 	}
 }

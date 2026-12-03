@@ -6,7 +6,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 {
@@ -27,10 +27,10 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 		private const float MinDb = -60.0f;
 
 		private Bitmap backgroundBitmap;
-		private readonly string speaker;
+		private string speaker;
 
-		private readonly float levelDecay;
-		private readonly float peakDecay;
+		private float levelDecay;
+		private float peakDecay;
 
 		private float measuredLevel;
 
@@ -45,17 +45,29 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public SpeakerLevelMeterControl(string speakerName)
+		public SpeakerLevelMeterControl()
 		{
 			InitializeComponent();
-
-			Font = FontPalette.GetRegularFont();
 
 			SetStyle(ControlStyles.UserPaint, true);
 
 			TabStop = false;
+		}
 
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(string speakerName, IThemeManager themeManager)
+		{
 			speaker = speakerName;
+
+			Font = themeManager.CurrentTheme.StandardFonts.RegularFont;
 
 			levelDecay = 1.0f - (float)Math.Exp(-1.0f / (RefreshRate * 0.2f));
 			peakDecay = 1.0f - (float)Math.Exp(-1.0f / (RefreshRate * 0.5f));

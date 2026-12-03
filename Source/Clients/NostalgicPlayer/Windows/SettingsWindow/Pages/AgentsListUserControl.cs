@@ -17,7 +17,6 @@ using Polycode.NostalgicPlayer.Controls.Images;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 using Polycode.NostalgicPlayer.Library.Agent;
 
@@ -588,7 +587,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 				string description = ((AgentListInfo)selectedRows[0].Tag)?.Description;
 				int listWidth = descriptionDataGridView.Columns[0].Width;
 
-				foreach (string line in description.SplitIntoLines(descriptionDataGridView.Handle, listWidth, FontPalette.GetRegularFont()))
+				foreach (string line in description.SplitIntoLines(descriptionDataGridView.Handle, listWidth, themeManager.CurrentTheme.StandardFonts.RegularFont))
 					descriptionDataGridView.Rows.Add(line);
 
 				// Resize the rows, so the lines are compacted

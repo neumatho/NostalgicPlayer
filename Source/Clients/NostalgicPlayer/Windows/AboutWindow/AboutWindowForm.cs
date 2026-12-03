@@ -11,7 +11,6 @@ using System.Linq;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls.Images;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
 using Polycode.NostalgicPlayer.Library.Agent;
 using Polycode.NostalgicPlayer.Library.Containers;
 using Polycode.NostalgicPlayer.Platform.Native;
@@ -87,7 +86,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AboutWindow
 			// Remember the arguments
 			this.agentManager = agentManager;
 
-			Font = FontPalette.GetRegularFont(9.0f);
+			Font = bigFontConfiguration.Font;
 
 			// Set the title of the window
 			Text = Resources.IDS_ABOUT_TITLE;

@@ -30,6 +30,8 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.ChannelLevelMeter.Display
 	{
 		private const int SpaceBetweenMeters = 4;
 
+		private IControlCreatorService controlCreatorService;
+
 		private ChannelLevelMeterSettings settings;
 
 		private Bitmap backgroundBitmap;
@@ -55,8 +57,10 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.ChannelLevelMeter.Display
 		/// Called from ControlCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeControl(ISettingsFactory settingsFactory)
+		public void InitializeControl(ISettingsFactory settingsFactory, IControlCreatorService controlCreatorService)
 		{
+			this.controlCreatorService = controlCreatorService;
+
 			// Load settings
 			settings = new ChannelLevelMeterSettings(settingsFactory);
 
@@ -258,7 +262,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.ChannelLevelMeter.Display
 			for (int i = 0; i < channelCount; i++)
 			{
 				string channelName = $"CH{i + 1:00}";
-				SpeakerLevelMeterControl ctrl = new SpeakerLevelMeterControl(channelName);
+				SpeakerLevelMeterControl ctrl = controlCreatorService.GetInstance<SpeakerLevelMeterControl>(channelName);
 				levelsPanel.Controls.Add(ctrl);
 			}
 

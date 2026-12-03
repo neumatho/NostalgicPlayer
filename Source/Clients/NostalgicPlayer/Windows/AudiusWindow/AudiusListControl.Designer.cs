@@ -31,7 +31,7 @@
 			components = new System.ComponentModel.Container();
 			flowLayoutPanel = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicFlowLayoutPanel();
 			statusLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			fontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
+			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			SuspendLayout();
 			// 
 			// flowLayoutPanel
@@ -52,12 +52,12 @@
 			statusLabel.Name = "statusLabel";
 			statusLabel.Size = new System.Drawing.Size(0, 15);
 			statusLabel.TabIndex = 1;
-			statusLabel.UseFont = fontConfiguration;
+			statusLabel.UseFont = bigFontConfiguration;
 			statusLabel.Visible = false;
 			// 
-			// fontConfiguration
+			// bigFontConfiguration
 			// 
-			fontConfiguration.FontSize = 1;
+			bigFontConfiguration.FontSize = 1;
 			// 
 			// AudiusListControl
 			// 
@@ -74,6 +74,6 @@
 
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicFlowLayoutPanel flowLayoutPanel;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel statusLabel;
-		private NostalgicPlayer.Controls.Components.FontConfiguration fontConfiguration;
+		private NostalgicPlayer.Controls.Components.FontConfiguration bigFontConfiguration;
 	}
 }

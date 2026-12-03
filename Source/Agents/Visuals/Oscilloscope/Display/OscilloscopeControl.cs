@@ -21,6 +21,8 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.Oscilloscope.Display
 	{
 		private const int PanelMargin = 8;
 
+		private IControlCreatorService controlCreatorService;
+
 		private OscilloscopeSettings settings;
 
 		private SpeakerFlag speakers;
@@ -45,8 +47,10 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.Oscilloscope.Display
 		/// Called from ControlFactory
 		/// </summary>
 		/********************************************************************/
-		public void InitializeControl(ISettingsFactory settingsFactory)
+		public void InitializeControl(ISettingsFactory settingsFactory, IControlCreatorService controlCreatorService)
 		{
+			this.controlCreatorService = controlCreatorService;
+
 			// Set tooltip
 			toolTip.SetToolTip(this, Resources.IDS_OSCIL_TOOLTIP);
 
@@ -313,12 +317,8 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.Oscilloscope.Display
 				BorderStyle = BorderStyle.Fixed3D
 			};
 
-			SpeakerOscilloscopeControl oscilloscopeControl = new SpeakerOscilloscopeControl(speakerName)
-			{
-				Dock = DockStyle.Fill,
-				BackColor = Color.Black,
-				ForeColor = Color.Green
-			};
+			SpeakerOscilloscopeControl oscilloscopeControl = controlCreatorService.GetInstance<SpeakerOscilloscopeControl>(speakerName);
+			oscilloscopeControl.Dock = DockStyle.Fill;
 
 			panel.Controls.Add(oscilloscopeControl);
 
