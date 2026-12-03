@@ -1679,7 +1679,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		{
 			if (ShowQuestion(Resources.IDS_MAIN_RESET_POSITIONS))
 			{
-				foreach (WindowFormBase window in GetAllOpenedWindows())
+				foreach (WindowFormBase2 window in GetAllOpenedWindows())
 					window.LoadWindowSettings();
 
 				LoadWindowSettings();

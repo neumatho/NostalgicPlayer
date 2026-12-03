@@ -18,7 +18,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 	/// <summary>
 	/// This shows a display window for agents
 	/// </summary>
-	public partial class AgentDisplayWindowForm : WindowFormBase
+	public partial class AgentDisplayWindowForm : WindowFormBase2
 	{
 		private IAgentManager agentManager;
 		private IModuleHandlerService moduleHandler;
@@ -66,10 +66,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 				Controls.Add(userControl);
 
 				// Calculate the minimum size of the window
-				Size minSize = userControl.MinimumSize;
+				Size minSize = SizeFromClientSize(userControl.MinimumSize);
 
-				int minWidth = minSize.Width + RealWindowBorders.Size.Width;
-				int minHeight = minSize.Height + RealWindowBorders.Size.Height;
+				int minWidth = minSize.Width;
+				int minHeight = minSize.Height;
 
 				int width = Math.Max(Width, minWidth);
 				int height = Math.Max(Height, minHeight);
@@ -78,7 +78,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 
 				if ((guiDisplay.Flags & DisplayFlag.StaticWindow) != 0)
 				{
-					FormBorderStyle = FormBorderStyle.FixedSingle;
+					AllowResizing = false;
 					MaximizeBox = false;
 
 					Size = new Size(minWidth, minHeight);

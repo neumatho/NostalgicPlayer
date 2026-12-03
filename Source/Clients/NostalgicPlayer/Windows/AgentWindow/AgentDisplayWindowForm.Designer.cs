@@ -29,28 +29,21 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 		/// </summary>
 		private void InitializeComponent()
 		{
-			this.components = new System.ComponentModel.Container();
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AgentDisplayWindowForm));
-			this.fontPalette = new Polycode.NostalgicPlayer.Kit.Gui.Components.FontPalette(this.components);
-			this.SuspendLayout();
+			SuspendLayout();
 			// 
 			// AgentDisplayWindowForm
 			// 
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
-			this.ClientSize = new System.Drawing.Size(256, 61);
-			this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-			this.MinimizeBox = false;
-			this.MinimumSize = new System.Drawing.Size(50, 50);
-			this.Name = "AgentDisplayWindowForm";
-			this.Palette = this.fontPalette;
-			this.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.AgentDisplayWindowForm_FormClosed);
-			this.ResumeLayout(false);
+			ClientSize = new System.Drawing.Size(256, 61);
+			Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
+			MinimizeBox = false;
+			MinimumSize = new System.Drawing.Size(50, 50);
+			Name = "AgentDisplayWindowForm";
+			FormClosed += AgentDisplayWindowForm_FormClosed;
+			ResumeLayout(false);
 
 		}
 
 		#endregion
-
-		private Kit.Gui.Components.FontPalette fontPalette;
 	}
 }
