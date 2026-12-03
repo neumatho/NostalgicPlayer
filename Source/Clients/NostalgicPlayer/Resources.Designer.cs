@@ -1263,15 +1263,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
-        /// </summary>
-        internal static string IDS_FAVORITE_LIST {
-            get {
-                return ResourceManager.GetString("IDS_FAVORITE_LIST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Are you sure to want to remove all favorites?.
         /// </summary>
         internal static string IDS_FAVORITE_RESET {
@@ -1486,15 +1477,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         internal static string IDS_MENU_WINDOW_AUDIUS {
             get {
                 return ResourceManager.GetString("IDS_MENU_WINDOW_AUDIUS", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Equalizer….
-        /// </summary>
-        internal static string IDS_MENU_WINDOW_EQUALIZER {
-            get {
-                return ResourceManager.GetString("IDS_MENU_WINDOW_EQUALIZER", resourceCulture);
             }
         }
         
@@ -1812,17 +1794,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         internal static string IDS_MODLIBRARY_MSGBOX_DELETE_FILE_CONFIRM {
             get {
                 return ResourceManager.GetString("IDS_MODLIBRARY_MSGBOX_DELETE_FILE_CONFIRM", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to delete {0} file(s)?
-        ///
-        ///This will permanently delete all selected items from your computer..
-        /// </summary>
-        internal static string IDS_MODLIBRARY_MSGBOX_DELETE_FILES {
-            get {
-                return ResourceManager.GetString("IDS_MODLIBRARY_MSGBOX_DELETE_FILES", resourceCulture);
             }
         }
         

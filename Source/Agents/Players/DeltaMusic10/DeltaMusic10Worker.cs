@@ -195,7 +195,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10
 
 						if (moduleStream.EndOfStream)
 						{
-							errorMessage = Resources.IDS_DM1_ERR_LOADING_BLOCK;
+							errorMessage = Resources.IDS_DM1_ERR_LOADING_INSTRUMENT;
 							return AgentResult.Error;
 						}
 
