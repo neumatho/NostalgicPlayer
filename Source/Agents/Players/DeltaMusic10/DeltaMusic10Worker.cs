@@ -687,7 +687,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10
 				if (channel.SoundTableCounter >= 48)
 					channel.SoundTableCounter = 0;
 
-				byte data = channel.SoundTable[channel.SoundTableCounter];
+				uint data = channel.SoundTable[channel.SoundTableCounter];
 				if (data == 0xff)
 					channel.SoundTableCounter = channel.SoundTable[channel.SoundTableCounter + 1];
 				else if (data >= 0x80)
