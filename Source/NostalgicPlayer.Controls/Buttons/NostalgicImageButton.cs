@@ -199,6 +199,10 @@ namespace Polycode.NostalgicPlayer.Controls.Buttons
 		{
 			colors = theme.ButtonColors;
 
+			// The image bank creates new image containers when the theme
+			// changes, so bind to the new one to get the themed images
+			UpdateImageBinding();
+
 			Invalidate();
 		}
 		#endregion

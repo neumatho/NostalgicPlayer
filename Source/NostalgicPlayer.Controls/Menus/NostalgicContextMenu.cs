@@ -203,6 +203,11 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 
 			ApplyRendererToItems(Items);
 
+			// The image bank creates new image containers when the theme
+			// changes, so make the items bind to the new ones
+			if (imageBank != null)
+				ApplyImageBankToItems(Items);
+
 			menuRenderer.UpdateFont(fontConfiguration);
 			Invalidate();
 		}
