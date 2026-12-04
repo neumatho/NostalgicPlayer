@@ -7,15 +7,19 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
+using Polycode.NostalgicPlayer.Controls.Designer;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls;
+using Polycode.NostalgicPlayer.Controls.Theme.Standard;
 
 namespace Polycode.NostalgicPlayer.Controls.Lists
 {
 	/// <summary>
 	/// This control will render some text lines tight together
 	/// </summary>
-	internal partial class NostalgicTextInternal : UserControl
+	internal partial class NostalgicTextInternal : UserControl, IThemeControl
 	{
-		private readonly Color textColor = Color.FromArgb(30, 57, 91);
+		private IListBoxColors colors;
 
 		private NostalgicText owner;
 		private NostalgicVScrollBar vScrollBar;
@@ -33,6 +37,9 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			InitializeComponent();
 
 			SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+
+			if (DesignerHelper.IsInDesignMode())
+				SetTheme(new StandardTheme());
 		}
 
 		#region Properties
@@ -69,6 +76,22 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		}
 		#endregion
 
+		#region Theme
+		/********************************************************************/
+		/// <summary>
+		/// Will setup the theme for the control
+		/// </summary>
+		/********************************************************************/
+		public void SetTheme(ITheme theme)
+		{
+			colors = theme.ListBoxColors;
+
+			BackColor = colors.BackgroundColor;
+
+			Invalidate();
+		}
+		#endregion
+
 		#region Overrides
 		/********************************************************************/
 		/// <summary>
@@ -77,10 +100,27 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		/********************************************************************/
 		protected override void OnPaint(PaintEventArgs e)
 		{
-			DrawBackground(e.Graphics);
-			DrawLines(e.Graphics);
+			if (colors != null)
+			{
+				DrawBackground(e.Graphics);
+				DrawLines(e.Graphics);
+			}
 
 			base.OnPaint(e);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Is called when the control is enabled or disabled
+		/// </summary>
+		/********************************************************************/
+		protected override void OnEnabledChanged(EventArgs e)
+		{
+			Invalidate();
+
+			base.OnEnabledChanged(e);
 		}
 
 
@@ -155,7 +195,10 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		/********************************************************************/
 		private void DrawBackground(Graphics g)
 		{
-			g.FillRectangle(Brushes.White, 0, 0, Width, Height);
+			using (SolidBrush brush = new SolidBrush(colors.BackgroundColor))
+			{
+				g.FillRectangle(brush, 0, 0, Width, Height);
+			}
 		}
 
 
@@ -187,8 +230,11 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 						break;
 				}
 
-				g.FillRectangle(Brushes.White, 0, 0, Margin.Left, Height);
-				g.FillRectangle(Brushes.White, Width - Margin.Right, 0, Margin.Right, Height);
+				using (SolidBrush brush = new SolidBrush(colors.BackgroundColor))
+				{
+					g.FillRectangle(brush, 0, 0, Margin.Left, Height);
+					g.FillRectangle(brush, Width - Margin.Right, 0, Margin.Right, Height);
+				}
 			}
 		}
 
@@ -202,6 +248,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		private void DrawSingleItem(Graphics g, Font font, int x, int y, int lineIndex)
 		{
 			string line = lines[lineIndex];
+			Color textColor = Enabled ? colors.NormalItemTextColor : colors.DisabledItemTextColor;
 
 			TextRenderer.DrawText(g, line, font, new Point(x - hScrollBar.Value, y), textColor, TextFormatFlags.NoPrefix);
 		}

@@ -48,7 +48,6 @@
 			// 
 			// textControl
 			// 
-			textControl.BackColor = System.Drawing.Color.White;
 			textControl.Location = new System.Drawing.Point(0, 0);
 			textControl.Name = "textControl";
 			textControl.Size = new System.Drawing.Size(320, 197);

@@ -65,6 +65,20 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		#region Properties
 		/********************************************************************/
 		/// <summary>
+		/// Indicate if the list box is rebuilding its items internally,
+		/// e.g. because the font changed. The selection is restored
+		/// afterwards, so selection events sent meanwhile should be
+		/// ignored
+		/// </summary>
+		/********************************************************************/
+		[Browsable(false)]
+		[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+		public bool IsRefreshingItems { get; private set; }
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Set the FontConfiguration component to use for this control
 		/// </summary>
 		/********************************************************************/
@@ -415,8 +429,20 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			if (font == null)
 				return;
 
-			Font = font;
-			ItemHeight = Math.Min(TextRenderer.MeasureText("Xg", font).Height + 2, 255);
+			// Changing the font makes the base list box rebuild all its
+			// items, which sends selection changed events, even though
+			// the selection is the same afterwards
+			IsRefreshingItems = true;
+
+			try
+			{
+				Font = font;
+				ItemHeight = Math.Min(TextRenderer.MeasureText("Xg", font).Height + 2, 255);
+			}
+			finally
+			{
+				IsRefreshingItems = false;
+			}
 
 			ItemFontChanged?.Invoke(this, EventArgs.Empty);
 		}

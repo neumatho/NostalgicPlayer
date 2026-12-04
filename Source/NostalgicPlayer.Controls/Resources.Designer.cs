@@ -151,6 +151,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
+        /// </summary>
+        internal static string IDS_THEME_DARK_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_DARK_DESCRIPTION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        internal static string IDS_THEME_DARK_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_DARK_NAME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This wonderful theme was created just to have some other colors while development the new themed controls..
         /// </summary>
         internal static string IDS_THEME_PURPLE_DESCRIPTION {

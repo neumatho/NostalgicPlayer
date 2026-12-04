@@ -38,7 +38,6 @@
 			// 
 			// nostalgicListBoxInternal
 			// 
-			nostalgicListBoxInternal.BackColor = System.Drawing.Color.FromArgb(255, 255, 255);
 			nostalgicListBoxInternal.BorderStyle = System.Windows.Forms.BorderStyle.None;
 			nostalgicListBoxInternal.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
 			nostalgicListBoxInternal.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);

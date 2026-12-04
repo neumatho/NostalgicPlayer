@@ -74,7 +74,7 @@
 			// AudiusTrackListItemControl
 			// 
 			AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
-			BackColor = System.Drawing.Color.FromArgb(252, 252, 252);
+			BackColor = System.Drawing.Color.Transparent;
 			Controls.Add(playButton);
 			Controls.Add(addButton);
 			Controls.Add(titleLabel);

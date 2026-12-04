@@ -50,8 +50,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 
 		private Guid originalThemeId;
 
-		private bool doNotTrigSelectedTheme;
-
 		private OpenFileDialog loadFileDialog;
 		private SaveFileDialog saveFileDialog;
 
@@ -83,6 +81,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			this.pathSettings = pathSettings;
 			this.themeFileService = themeFileService;
 			this.mainWindowApi = mainWindowApi;
+
+			themeManager.AfterThemeChange += ThemeManager_AfterThemeChange;
 		}
 
 		#region ISettingsPage implementation
@@ -167,16 +167,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		{
 			themeSettings.ActiveTheme = originalThemeId;
 
-			doNotTrigSelectedTheme = true;
-
-			try
-			{
-				themeManager.SwitchTheme(originalThemeId);
-			}
-			finally
-			{
-				doNotTrigSelectedTheme = false;
-			}
+			themeManager.SwitchTheme(originalThemeId);
 		}
 
 
@@ -199,6 +190,9 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		private void OnDisposed(object sender, EventArgs e)
 		{
+			if (themeManager != null)
+				themeManager.AfterThemeChange -= ThemeManager_AfterThemeChange;
+
 			// Destroy the load file dialog
 			if (loadFileDialog != null)
 			{
@@ -218,15 +212,27 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 
 		/********************************************************************/
 		/// <summary>
+		/// Is called when the theme has been changed from somewhere else,
+		/// e.g. by pressing F9, so the list follows the current theme
+		/// </summary>
+		/********************************************************************/
+		private void ThemeManager_AfterThemeChange(object sender, EventArgs e)
+		{
+			SelectCurrentTheme();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Is called when a new theme is selected
 		/// </summary>
 		/********************************************************************/
 		private void Themes_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			if (doNotTrigSelectedTheme)
+			if (themesListBox.SelectedItem is not ThemeInfo themeInfo)
 				return;
 
-			ThemeInfo themeInfo = (ThemeInfo)themesListBox.SelectedItem;
 			themeSettings.ActiveTheme = themeInfo.Id;
 
 			descriptionText.Text = themeInfo.Description;
@@ -397,19 +403,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 					return;
 				}
 
-				doNotTrigSelectedTheme = true;
+				themeManager.SwitchTheme(theme.Id, true);
 
-				try
-				{
-					themeManager.SwitchTheme(theme.Id, true);
-
-					ReloadThemes();
-					SelectCurrentTheme();
-				}
-				finally
-				{
-					doNotTrigSelectedTheme = false;
-				}
+				ReloadThemes();
+				SelectCurrentTheme();
 
 				string exportPath = pathSettings.ExportThemePath;
 				string exportFile = Path.Combine(exportPath, theme.Name + ".nptm");

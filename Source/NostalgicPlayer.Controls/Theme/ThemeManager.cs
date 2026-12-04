@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls.Events;
+using Polycode.NostalgicPlayer.Controls.Theme.Dark;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.Purple;
 using Polycode.NostalgicPlayer.Controls.Theme.Standard;
@@ -24,7 +25,8 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		private readonly ITheme[] embeddedThemes =
 		[
 			new StandardTheme(),
-			new PurpleTheme()
+			new PurpleTheme(),
+			new DarkTheme()
 		];
 
 		private readonly List<ITheme> externalThemes;

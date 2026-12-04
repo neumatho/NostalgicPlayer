@@ -442,6 +442,9 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		/********************************************************************/
 		private void SelectedIndexChangedHandler(object sender, EventArgs e)
 		{
+			if (nostalgicListBoxInternal.IsRefreshingItems)
+				return;
+
 			OnSelectedIndexChanged(e);
 		}
 
@@ -454,6 +457,9 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		/********************************************************************/
 		private void SelectedValueChangedHandler(object sender, EventArgs e)
 		{
+			if (nostalgicListBoxInternal.IsRefreshingItems)
+				return;
+
 			OnSelectedValueChanged(e);
 		}
 
