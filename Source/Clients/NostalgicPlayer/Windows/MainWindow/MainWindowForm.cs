@@ -3592,7 +3592,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			moduleListContextMenu.Opening += ModuleListContextMenu_Opening;
 
 			// Add
-			NostalgicToolStripMenuItem contextMenuAddMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_ADD, nameof(IMainImages.Add));
+			NostalgicToolStripMenuItem contextMenuAddMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_ADD, nameof(IMainImages.AddMenu));
 			moduleListContextMenu.Items.Add(contextMenuAddMenu);
 
 			NostalgicToolStripMenuItem contextMenuItemAddFile = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_ADD_FILES, nameof(IMainImages.File));
@@ -3604,12 +3604,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			contextMenuAddMenu.DropDownItems.Add(contextMenuItemAddDirectory);
 
 			// Remove
-			contextMenuItemRemove = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_REMOVE, nameof(IMainImages.Remove));
+			contextMenuItemRemove = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_REMOVE, nameof(IMainImages.RemoveMenu));
 			contextMenuItemRemove.Click += RemoveModuleButton_Click;
 			moduleListContextMenu.Items.Add(contextMenuItemRemove);
 
 			// Sort
-			contextMenuSortMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_MODULELIST_SORT, nameof(IMainImages.Sort));
+			contextMenuSortMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_MODULELIST_SORT, nameof(IMainImages.SortMenu));
 			moduleListContextMenu.Items.Add(contextMenuSortMenu);
 
 			NostalgicToolStripMenuItem contextMenuItemSortAz = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_SORT_SORT_AZ, nameof(IMainImages.AZ));
@@ -3625,7 +3625,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			contextMenuSortMenu.DropDownItems.Add(contextMenuItemSortShuffle);
 
 			// Other actions
-			contextMenuOtherMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_MODULELIST_OTHER_ACTIONS, nameof(IMainImages.List));
+			contextMenuOtherMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_MODULELIST_OTHER_ACTIONS, nameof(IMainImages.ListMenu));
 			moduleListContextMenu.Items.Add(contextMenuOtherMenu);
 
 			NostalgicToolStripMenuItem contextMenuItemSelectAll = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_LIST_SELECT_ALL);
@@ -3647,7 +3647,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			contextMenuOtherMenu.DropDownItems.Add(contextMenuItemClearSubSong);
 
 			// Disk 
-			NostalgicToolStripMenuItem contextMenuDiskMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_MODULELIST_LOAD_SAVE, nameof(IMainImages.Disk));
+			NostalgicToolStripMenuItem contextMenuDiskMenu = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_MODULELIST_LOAD_SAVE, nameof(IMainImages.DiskMenu));
 			moduleListContextMenu.Items.Add(contextMenuDiskMenu);
 
 			NostalgicToolStripMenuItem contextMenuItemLoad = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_DISK_LOAD, nameof(IMainImages.Load));

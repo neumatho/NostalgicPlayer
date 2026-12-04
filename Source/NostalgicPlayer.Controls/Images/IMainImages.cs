@@ -176,5 +176,30 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		/// Gets the save image
 		/// </summary>
 		Bitmap Save(Color color);
+
+		/// <summary>
+		/// Gets the add image used in menus
+		/// </summary>
+		Bitmap AddMenu(Color color);
+
+		/// <summary>
+		/// Gets the remove image used in menus
+		/// </summary>
+		Bitmap RemoveMenu(Color color);
+
+		/// <summary>
+		/// Gets the sort image used in menus
+		/// </summary>
+		Bitmap SortMenu(Color color);
+
+		/// <summary>
+		/// Gets the list image used in menus
+		/// </summary>
+		Bitmap ListMenu(Color color);
+
+		/// <summary>
+		/// Gets the disk image used in menus
+		/// </summary>
+		Bitmap DiskMenu(Color color);
 	}
 }

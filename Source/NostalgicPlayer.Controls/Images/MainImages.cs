@@ -55,6 +55,12 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		private ImageColorBitmapCache load;
 		private ImageColorBitmapCache save;
 
+		private ImageColorBitmapCache addMenu;
+		private ImageColorBitmapCache removeMenu;
+		private ImageColorBitmapCache sortMenu;
+		private ImageColorBitmapCache listMenu;
+		private ImageColorBitmapCache diskMenu;
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -159,6 +165,17 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			load = null;
 			save?.Dispose();
 			save = null;
+
+			addMenu?.Dispose();
+			addMenu = null;
+			removeMenu?.Dispose();
+			removeMenu = null;
+			sortMenu?.Dispose();
+			sortMenu = null;
+			listMenu?.Dispose();
+			listMenu = null;
+			diskMenu?.Dispose();
+			diskMenu = null;
 		}
 
 
@@ -723,6 +740,81 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 				save = new ImageColorBitmapCache(Category, nameof(IMainImages.Save), 20, 20);
 
 			return save.GetBitmap(color);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Gets the add image used in menus
+		/// </summary>
+		/********************************************************************/
+		public Bitmap AddMenu(Color color)
+		{
+			if (addMenu == null)
+				addMenu = new ImageColorBitmapCache(Category, nameof(IMainImages.Add), 20, 20);
+
+			return addMenu.GetBitmap(color);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Gets the remove image used in menus
+		/// </summary>
+		/********************************************************************/
+		public Bitmap RemoveMenu(Color color)
+		{
+			if (removeMenu == null)
+				removeMenu = new ImageColorBitmapCache(Category, nameof(IMainImages.Remove), 20, 20);
+
+			return removeMenu.GetBitmap(color);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Gets the sort image used in menus
+		/// </summary>
+		/********************************************************************/
+		public Bitmap SortMenu(Color color)
+		{
+			if (sortMenu == null)
+				sortMenu = new ImageColorBitmapCache(Category, nameof(IMainImages.Sort), 20, 20);
+
+			return sortMenu.GetBitmap(color);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Gets the list image used in menus
+		/// </summary>
+		/********************************************************************/
+		public Bitmap ListMenu(Color color)
+		{
+			if (listMenu == null)
+				listMenu = new ImageColorBitmapCache(Category, nameof(IMainImages.List), 20, 20);
+
+			return listMenu.GetBitmap(color);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Gets the disk image used in menus
+		/// </summary>
+		/********************************************************************/
+		public Bitmap DiskMenu(Color color)
+		{
+			if (diskMenu == null)
+				diskMenu = new ImageColorBitmapCache(Category, nameof(IMainImages.Disk), 20, 20);
+
+			return diskMenu.GetBitmap(color);
 		}
 	}
 }
