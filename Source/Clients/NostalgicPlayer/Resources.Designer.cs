@@ -1119,6 +1119,16 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to load the theme. Failed with error:
+        ///{0}.
+        /// </summary>
+        internal static string IDS_ERR_LOAD_THEME {
+            get {
+                return ResourceManager.GetString("IDS_ERR_LOAD_THEME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to There doesn&apos;t exist any output agent, so NostalgicPlayer can&apos;t play anything.
         /// </summary>
         internal static string IDS_ERR_NOOUTPUTAGENT {
@@ -1185,6 +1195,16 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         internal static string IDS_ERR_SAVE_LIST {
             get {
                 return ResourceManager.GetString("IDS_ERR_SAVE_LIST", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to save the theme. Failed with error:
+        ///{0}.
+        /// </summary>
+        internal static string IDS_ERR_SAVE_THEME {
+            get {
+                return ResourceManager.GetString("IDS_ERR_SAVE_THEME", resourceCulture);
             }
         }
         
@@ -3374,20 +3394,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to List.
+        ///   Looks up a localized string similar to Lists.
         /// </summary>
-        internal static string IDS_SETTINGS_PATHS_LIST {
+        internal static string IDS_SETTINGS_PATHS_LISTS {
             get {
-                return ResourceManager.GetString("IDS_SETTINGS_PATHS_LIST", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Module.
-        /// </summary>
-        internal static string IDS_SETTINGS_PATHS_MODULE {
-            get {
-                return ResourceManager.GetString("IDS_SETTINGS_PATHS_MODULE", resourceCulture);
+                return ResourceManager.GetString("IDS_SETTINGS_PATHS_LISTS", resourceCulture);
             }
         }
         
@@ -3401,11 +3412,29 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Modules.
+        /// </summary>
+        internal static string IDS_SETTINGS_PATHS_MODULES {
+            get {
+                return ResourceManager.GetString("IDS_SETTINGS_PATHS_MODULES", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Start scan.
         /// </summary>
         internal static string IDS_SETTINGS_PATHS_STARTSCAN {
             get {
                 return ResourceManager.GetString("IDS_SETTINGS_PATHS_STARTSCAN", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Themes.
+        /// </summary>
+        internal static string IDS_SETTINGS_PATHS_THEMES {
+            get {
+                return ResourceManager.GetString("IDS_SETTINGS_PATHS_THEMES", resourceCulture);
             }
         }
         
@@ -3451,6 +3480,33 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         internal static string IDS_SETTINGS_TAB_PATHS {
             get {
                 return ResourceManager.GetString("IDS_SETTINGS_TAB_PATHS", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Themes.
+        /// </summary>
+        internal static string IDS_SETTINGS_TAB_THEMES {
+            get {
+                return ResourceManager.GetString("IDS_SETTINGS_TAB_THEMES", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export.
+        /// </summary>
+        internal static string IDS_SETTINGS_THEME_EXPORT {
+            get {
+                return ResourceManager.GetString("IDS_SETTINGS_THEME_EXPORT", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import.
+        /// </summary>
+        internal static string IDS_SETTINGS_THEME_IMPORT {
+            get {
+                return ResourceManager.GetString("IDS_SETTINGS_THEME_IMPORT", resourceCulture);
             }
         }
         

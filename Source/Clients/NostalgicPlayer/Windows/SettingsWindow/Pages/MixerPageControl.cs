@@ -127,6 +127,16 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void InitSettings(ISettings windowSettings)
 		{
+			// Fill the combobox with available agents
+			outputAgentComboBox.Items.Clear();
+
+			foreach (AgentInfo agentInfo in agentManager.GetAllAgents(AgentType.Output))
+			{
+				NostalgicListItem listItem = new NostalgicListItem(agentInfo.TypeName);
+				listItem.Tag = agentInfo;
+
+				outputAgentComboBox.Items.Add(listItem);
+			}
 		}
 
 
@@ -138,6 +148,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void MakeBackup()
 		{
+			originalStereoSeparation = soundSettings.StereoSeparation;
+			originalVisualsLatency = soundSettings.VisualsLatency;
+			originalInterpolationMode = soundSettings.InterpolationMode;
+			originalSwapSpeakers = soundSettings.SwapSpeakers;
+			originalAmigaFilter = soundSettings.AmigaFilter;
 		}
 
 
@@ -149,17 +164,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void ReadSettings()
 		{
-			// Fill the combobox with available agents
-			outputAgentComboBox.Items.Clear();
-
-			foreach (AgentInfo agentInfo in agentManager.GetAllAgents(AgentType.Output))
-			{
-				NostalgicListItem listItem = new NostalgicListItem(agentInfo.TypeName);
-				listItem.Tag = agentInfo;
-
-				outputAgentComboBox.Items.Add(listItem);
-			}
-
 			// Find the selected output agent
 			Guid outputAgent = soundSettings.OutputAgent;
 
@@ -173,11 +177,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			}
 
 			// Setup the rest of the settings
-			originalStereoSeparation = stereoSeparationTrackBar.Value = soundSettings.StereoSeparation;
-			originalVisualsLatency = visualsLatencyTrackBar.Value = soundSettings.VisualsLatency;
-			originalInterpolationMode = soundSettings.InterpolationMode;
-			originalSwapSpeakers = swapSpeakersCheckBox.Checked = soundSettings.SwapSpeakers;
-			originalAmigaFilter = amigaFilterCheckBox.Checked = soundSettings.AmigaFilter;
+			stereoSeparationTrackBar.Value = soundSettings.StereoSeparation;
+			visualsLatencyTrackBar.Value = soundSettings.VisualsLatency;
+			swapSpeakersCheckBox.Checked = soundSettings.SwapSpeakers;
+			amigaFilterCheckBox.Checked = soundSettings.AmigaFilter;
 
 			interpolationModeComboBox.SelectedIndex = (int)soundSettings.InterpolationMode;
 			surroundModeComboBox.SelectedIndex = (int)soundSettings.SurroundMode;
@@ -219,11 +222,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/********************************************************************/
 		public void WriteSettings()
 		{
-			originalStereoSeparation = soundSettings.StereoSeparation = stereoSeparationTrackBar.Value;
-			originalVisualsLatency = soundSettings.VisualsLatency = visualsLatencyTrackBar.Value;
-			originalInterpolationMode = soundSettings.InterpolationMode = (InterpolationMode)interpolationModeComboBox.SelectedIndex;
-			originalSwapSpeakers = soundSettings.SwapSpeakers = swapSpeakersCheckBox.Checked;
-			originalAmigaFilter = soundSettings.AmigaFilter = amigaFilterCheckBox.Checked;
+			soundSettings.StereoSeparation = stereoSeparationTrackBar.Value;
+			soundSettings.VisualsLatency = visualsLatencyTrackBar.Value;
+			soundSettings.InterpolationMode = (InterpolationMode)interpolationModeComboBox.SelectedIndex;
+			soundSettings.SwapSpeakers = swapSpeakersCheckBox.Checked;
+			soundSettings.AmigaFilter = amigaFilterCheckBox.Checked;
 
 			soundSettings.SurroundMode = (SurroundMode)surroundModeComboBox.SelectedIndex;
 			soundSettings.DisableCenterSpeaker = disableCenterSpeakerCheckBox.Checked;

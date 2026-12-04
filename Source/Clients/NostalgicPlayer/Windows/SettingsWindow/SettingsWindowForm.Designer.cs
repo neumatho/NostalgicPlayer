@@ -40,6 +40,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			pathsPageControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.PathsPageControl();
 			tabMixerPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
 			mixerPageControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.MixerPageControl();
+			tabThemesPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
 			tabAgentsPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
 			agentsPageControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentsPageControl();
 			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
@@ -47,12 +48,14 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			bigFontConfiguration = new Polycode.NostalgicPlayer.Controls.Components.FontConfiguration(components);
 			cancelButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			okButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
+			themesPageControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.ThemesPageControl();
 			((System.ComponentModel.ISupportInitialize)tabControl).BeginInit();
 			tabControl.SuspendLayout();
 			tabOptionsPage.SuspendLayout();
 			tabModulesPage.SuspendLayout();
 			tabPathsPage.SuspendLayout();
 			tabMixerPage.SuspendLayout();
+			tabThemesPage.SuspendLayout();
 			tabAgentsPage.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			SuspendLayout();
@@ -64,6 +67,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			tabControl.Controls.Add(tabModulesPage);
 			tabControl.Controls.Add(tabPathsPage);
 			tabControl.Controls.Add(tabMixerPage);
+			tabControl.Controls.Add(tabThemesPage);
 			tabControl.Controls.Add(tabAgentsPage);
 			tabControl.Location = new System.Drawing.Point(8, 8);
 			tabControl.Name = "tabControl";
@@ -144,6 +148,14 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			mixerPageControl.Size = new System.Drawing.Size(608, 356);
 			mixerPageControl.TabIndex = 0;
 			// 
+			// tabThemesPage
+			// 
+			tabThemesPage.Controls.Add(themesPageControl);
+			tabThemesPage.Location = new System.Drawing.Point(1, 24);
+			tabThemesPage.Name = "tabThemesPage";
+			tabThemesPage.Size = new System.Drawing.Size(608, 356);
+			tabThemesPage.TabIndex = 5;
+			// 
 			// tabAgentsPage
 			// 
 			tabAgentsPage.Controls.Add(agentsPageControl);
@@ -206,6 +218,15 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			okButton.UseFont = bigFontConfiguration;
 			okButton.Click += OkButton_Click;
 			// 
+			// themesPageControl
+			// 
+			themesPageControl.BackColor = System.Drawing.Color.Transparent;
+			themesPageControl.Dock = System.Windows.Forms.DockStyle.Fill;
+			themesPageControl.Location = new System.Drawing.Point(0, 0);
+			themesPageControl.Name = "themesPageControl";
+			themesPageControl.Size = new System.Drawing.Size(608, 356);
+			themesPageControl.TabIndex = 0;
+			// 
 			// SettingsWindowForm
 			// 
 			AllowResizing = false;
@@ -225,6 +246,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			tabModulesPage.ResumeLayout(false);
 			tabPathsPage.ResumeLayout(false);
 			tabMixerPage.ResumeLayout(false);
+			tabThemesPage.ResumeLayout(false);
 			tabAgentsPage.ResumeLayout(false);
 			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
 			ResumeLayout(false);
@@ -247,5 +269,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage tabModulesPage;
 		private Pages.ModulesPageControl modulesPageControl;
 		private NostalgicPlayer.Controls.Components.FontConfiguration bigFontConfiguration;
+		private Controls.Containers.NostalgicTabPage tabThemesPage;
+		private Pages.ThemesPageControl themesPageControl;
 	}
 }

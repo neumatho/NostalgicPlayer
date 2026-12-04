@@ -67,6 +67,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Composition
 			container.RegisterSingleton<OptionSettings>();
 			container.RegisterSingleton<PathSettings>();
 			container.RegisterSingleton<SoundSettings>();
+			container.RegisterSingleton<ThemeSettings>();
 		}
 
 

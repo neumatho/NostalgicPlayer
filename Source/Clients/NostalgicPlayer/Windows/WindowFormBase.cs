@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
@@ -37,6 +38,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 		private IMainWindowApi mainWindowApi;
 
 		private WindowSettings windowSettings;
+		private ThemeSettings themeSettings;
 		private IThemeManager themeManager;
 		private Guid selectedTheme;
 
@@ -47,11 +49,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeBaseForm(IMainWindowApi mainWindowApi, ISettingsFactory settingsFactory, OptionSettings optionSettings, IThemeManager themeManager)
+		public void InitializeBaseForm(IMainWindowApi mainWindowApi, ISettingsFactory settingsFactory, OptionSettings optionSettings, ThemeSettings themeSettings, IThemeManager themeManager)
 		{
 			// Remember the arguments
 			this.mainWindowApi = mainWindowApi;
 			allWindowSettings = settingsFactory.GetSettings();
+			this.themeSettings = themeSettings;
 			this.themeManager = themeManager;
 
 			// Find current theme ID
@@ -219,7 +222,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 
 					case Keys.F9:
 					{
-						Guid[] availableThemes = themeManager.GetAvailableThemes();
+						Guid[] availableThemes = themeManager.GetAvailableThemes().Select(x => x.Id).ToArray();
 						int currentThemeIndex = availableThemes.IndexOf(selectedTheme);
 
 						if ((currentThemeIndex + 1) == availableThemes.Length)
@@ -228,6 +231,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows
 						selectedTheme = availableThemes[currentThemeIndex + 1];
 
 						themeManager.SwitchTheme(selectedTheme);
+						themeSettings.ActiveTheme = selectedTheme;
 
 						return true;
 					}

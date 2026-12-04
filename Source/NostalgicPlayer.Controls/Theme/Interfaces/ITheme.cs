@@ -19,6 +19,21 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces
 		Guid Id { get; }
 
 		/// <summary>
+		/// Indicate if this theme is internal or external
+		/// </summary>
+		bool IsInternal { get; }
+
+		/// <summary>
+		/// Returns the name for the theme
+		/// </summary>
+		string Name { get; }
+
+		/// <summary>
+		/// Returns a description for the theme
+		/// </summary>
+		string Description { get; }
+
+		/// <summary>
 		/// Return a collection of standard fonts
 		/// </summary>
 		IFonts StandardFonts { get; }

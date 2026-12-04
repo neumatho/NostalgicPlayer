@@ -31,20 +31,23 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		{
 			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
 			startScanLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			moduleLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			listLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			modulesLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			listsLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			modLibraryLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			groupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			themesLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
+			box = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicBox();
+			themesButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
+			themesTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
 			startScanButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			startScanTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
-			moduleButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
-			moduleTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
-			listButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
-			listTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
+			modulesButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
+			modulesTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
+			listsButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
+			listsTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
 			modLibraryButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			modLibraryTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
-			groupBox.SuspendLayout();
+			box.SuspendLayout();
 			SuspendLayout();
 			// 
 			// controlResource
@@ -60,23 +63,23 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			startScanLabel.TabIndex = 0;
 			startScanLabel.Text = "Start scan";
 			// 
-			// moduleLabel
+			// modulesLabel
 			// 
-			moduleLabel.Location = new System.Drawing.Point(6, 78);
-			moduleLabel.Name = "moduleLabel";
-			controlResource.SetResourceKey(moduleLabel, "IDS_SETTINGS_PATHS_MODULE");
-			moduleLabel.Size = new System.Drawing.Size(42, 13);
-			moduleLabel.TabIndex = 3;
-			moduleLabel.Text = "Module";
+			modulesLabel.Location = new System.Drawing.Point(6, 78);
+			modulesLabel.Name = "modulesLabel";
+			controlResource.SetResourceKey(modulesLabel, "IDS_SETTINGS_PATHS_MODULES");
+			modulesLabel.Size = new System.Drawing.Size(47, 13);
+			modulesLabel.TabIndex = 3;
+			modulesLabel.Text = "Modules";
 			// 
-			// listLabel
+			// listsLabel
 			// 
-			listLabel.Location = new System.Drawing.Point(6, 110);
-			listLabel.Name = "listLabel";
-			controlResource.SetResourceKey(listLabel, "IDS_SETTINGS_PATHS_LIST");
-			listLabel.Size = new System.Drawing.Size(23, 13);
-			listLabel.TabIndex = 6;
-			listLabel.Text = "List";
+			listsLabel.Location = new System.Drawing.Point(6, 110);
+			listsLabel.Name = "listsLabel";
+			controlResource.SetResourceKey(listsLabel, "IDS_SETTINGS_PATHS_LISTS");
+			listsLabel.Size = new System.Drawing.Size(28, 13);
+			listsLabel.TabIndex = 6;
+			listsLabel.Text = "Lists";
 			// 
 			// modLibraryLabel
 			// 
@@ -87,25 +90,56 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			modLibraryLabel.TabIndex = 9;
 			modLibraryLabel.Text = "Module library";
 			// 
-			// groupBox
+			// themesLabel
 			// 
-			groupBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-			groupBox.Controls.Add(startScanButton);
-			groupBox.Controls.Add(startScanTextBox);
-			groupBox.Controls.Add(startScanLabel);
-			groupBox.Controls.Add(moduleButton);
-			groupBox.Controls.Add(moduleTextBox);
-			groupBox.Controls.Add(moduleLabel);
-			groupBox.Controls.Add(listButton);
-			groupBox.Controls.Add(listTextBox);
-			groupBox.Controls.Add(listLabel);
-			groupBox.Controls.Add(modLibraryButton);
-			groupBox.Controls.Add(modLibraryTextBox);
-			groupBox.Controls.Add(modLibraryLabel);
-			groupBox.Location = new System.Drawing.Point(8, 8);
-			groupBox.Name = "groupBox";
-			groupBox.Size = new System.Drawing.Size(592, 340);
-			groupBox.TabIndex = 0;
+			themesLabel.Location = new System.Drawing.Point(6, 172);
+			themesLabel.Name = "themesLabel";
+			controlResource.SetResourceKey(themesLabel, "IDS_SETTINGS_PATHS_THEMES");
+			themesLabel.Size = new System.Drawing.Size(45, 13);
+			themesLabel.TabIndex = 12;
+			themesLabel.Text = "Themes";
+			// 
+			// box
+			// 
+			box.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			box.Controls.Add(themesButton);
+			box.Controls.Add(themesTextBox);
+			box.Controls.Add(themesLabel);
+			box.Controls.Add(startScanButton);
+			box.Controls.Add(startScanTextBox);
+			box.Controls.Add(startScanLabel);
+			box.Controls.Add(modulesButton);
+			box.Controls.Add(modulesTextBox);
+			box.Controls.Add(modulesLabel);
+			box.Controls.Add(listsButton);
+			box.Controls.Add(listsTextBox);
+			box.Controls.Add(listsLabel);
+			box.Controls.Add(modLibraryButton);
+			box.Controls.Add(modLibraryTextBox);
+			box.Controls.Add(modLibraryLabel);
+			box.Location = new System.Drawing.Point(8, 8);
+			box.Name = "box";
+			box.Size = new System.Drawing.Size(592, 340);
+			box.TabIndex = 0;
+			// 
+			// themesButton
+			// 
+			themesButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+			themesButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
+			themesButton.ImageName = "Path";
+			themesButton.Location = new System.Drawing.Point(558, 167);
+			themesButton.Name = "themesButton";
+			themesButton.Size = new System.Drawing.Size(22, 22);
+			themesButton.TabIndex = 14;
+			themesButton.Click += Themes_Click;
+			// 
+			// themesTextBox
+			// 
+			themesTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			themesTextBox.Location = new System.Drawing.Point(102, 168);
+			themesTextBox.Name = "themesTextBox";
+			themesTextBox.Size = new System.Drawing.Size(452, 21);
+			themesTextBox.TabIndex = 13;
 			// 
 			// startScanButton
 			// 
@@ -126,50 +160,50 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			startScanTextBox.Size = new System.Drawing.Size(452, 21);
 			startScanTextBox.TabIndex = 1;
 			// 
-			// moduleButton
+			// modulesButton
 			// 
-			moduleButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-			moduleButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
-			moduleButton.ImageName = "Path";
-			moduleButton.Location = new System.Drawing.Point(558, 73);
-			moduleButton.Name = "moduleButton";
-			moduleButton.Size = new System.Drawing.Size(22, 22);
-			moduleButton.TabIndex = 5;
-			moduleButton.Click += ModuleButton_Click;
+			modulesButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+			modulesButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
+			modulesButton.ImageName = "Path";
+			modulesButton.Location = new System.Drawing.Point(558, 73);
+			modulesButton.Name = "modulesButton";
+			modulesButton.Size = new System.Drawing.Size(22, 22);
+			modulesButton.TabIndex = 5;
+			modulesButton.Click += ModulesButton_Click;
 			// 
-			// moduleTextBox
+			// modulesTextBox
 			// 
-			moduleTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-			moduleTextBox.Location = new System.Drawing.Point(102, 74);
-			moduleTextBox.Name = "moduleTextBox";
-			moduleTextBox.Size = new System.Drawing.Size(452, 21);
-			moduleTextBox.TabIndex = 4;
+			modulesTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			modulesTextBox.Location = new System.Drawing.Point(102, 74);
+			modulesTextBox.Name = "modulesTextBox";
+			modulesTextBox.Size = new System.Drawing.Size(452, 21);
+			modulesTextBox.TabIndex = 4;
 			// 
-			// listButton
+			// listsButton
 			// 
-			listButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-			listButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
-			listButton.ImageName = "Path";
-			listButton.Location = new System.Drawing.Point(558, 105);
-			listButton.Name = "listButton";
-			listButton.Size = new System.Drawing.Size(22, 22);
-			listButton.TabIndex = 8;
-			listButton.Click += ListButton_Click;
+			listsButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+			listsButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
+			listsButton.ImageName = "Path";
+			listsButton.Location = new System.Drawing.Point(558, 105);
+			listsButton.Name = "listsButton";
+			listsButton.Size = new System.Drawing.Size(22, 22);
+			listsButton.TabIndex = 8;
+			listsButton.Click += ListsButton_Click;
 			// 
-			// listTextBox
+			// listsTextBox
 			// 
-			listTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-			listTextBox.Location = new System.Drawing.Point(102, 106);
-			listTextBox.Name = "listTextBox";
-			listTextBox.Size = new System.Drawing.Size(452, 21);
-			listTextBox.TabIndex = 7;
+			listsTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			listsTextBox.Location = new System.Drawing.Point(102, 106);
+			listsTextBox.Name = "listsTextBox";
+			listsTextBox.Size = new System.Drawing.Size(452, 21);
+			listsTextBox.TabIndex = 7;
 			// 
 			// modLibraryButton
 			// 
 			modLibraryButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
 			modLibraryButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
 			modLibraryButton.ImageName = "Path";
-			modLibraryButton.Location = new System.Drawing.Point(558, 137);
+			modLibraryButton.Location = new System.Drawing.Point(558, 136);
 			modLibraryButton.Name = "modLibraryButton";
 			modLibraryButton.Size = new System.Drawing.Size(22, 22);
 			modLibraryButton.TabIndex = 11;
@@ -187,30 +221,33 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
 			BackColor = System.Drawing.Color.Transparent;
-			Controls.Add(groupBox);
+			Controls.Add(box);
 			Name = "PathsPageControl";
 			Size = new System.Drawing.Size(608, 356);
 			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
-			groupBox.ResumeLayout(false);
-			groupBox.PerformLayout();
+			box.ResumeLayout(false);
+			box.PerformLayout();
 			ResumeLayout(false);
 
 		}
 
 		#endregion
 		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
-		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox groupBox;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicBox box;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel startScanLabel;
 		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox startScanTextBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton startScanButton;
-		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel moduleLabel;
-		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox moduleTextBox;
-		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton moduleButton;
-		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel listLabel;
-		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox listTextBox;
-		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton listButton;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel modulesLabel;
+		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox modulesTextBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton modulesButton;
+		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel listsLabel;
+		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox listsTextBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton listsButton;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel modLibraryLabel;
 		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox modLibraryTextBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton modLibraryButton;
+		private Controls.Buttons.NostalgicImageButton themesButton;
+		private Controls.Inputs.NostalgicTextBox themesTextBox;
+		private Controls.Texts.NostalgicLabel themesLabel;
 	}
 }

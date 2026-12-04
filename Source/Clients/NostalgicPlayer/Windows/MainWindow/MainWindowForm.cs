@@ -35,6 +35,7 @@ using Polycode.NostalgicPlayer.Controls.Forms;
 using Polycode.NostalgicPlayer.Controls.Images;
 using Polycode.NostalgicPlayer.Controls.Lists;
 using Polycode.NostalgicPlayer.Controls.Menus;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
@@ -184,7 +185,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeForm(IApplicationContext applicationContext, IProgressCallbackFactory progressCallbackFactory, MainWindowApiAdapter mainWindowApiAdapter, IPlatformPath platformPath, IModuleDatabase moduleDatabase, IAgentManager agentManager, IPlaylistFactory playlistFactory, ISettingsService settingsService, ModuleSettings moduleSettings, OptionSettings optionSettings, PathSettings pathSettings, SoundSettings soundSettings, IFormCreatorService formCreatorService, IFileScannerService fileScannerService, IModuleHandlerService moduleHandlerService, IArchiveDetector archiveDetector, ISystemMediaTransportControlsService systemMediaTransportControlsService, ListItemMapper listItemMapper)
+		public void InitializeForm(IApplicationContext applicationContext, IProgressCallbackFactory progressCallbackFactory, MainWindowApiAdapter mainWindowApiAdapter, IPlatformPath platformPath, IModuleDatabase moduleDatabase, IAgentManager agentManager, IPlaylistFactory playlistFactory, ISettingsService settingsService, ModuleSettings moduleSettings, OptionSettings optionSettings, PathSettings pathSettings, SoundSettings soundSettings, ThemeSettings themeSettings, IThemeManager themeManager, IThemeFileService themeFileService, IFormCreatorService formCreatorService, IFileScannerService fileScannerService, IModuleHandlerService moduleHandlerService, IArchiveDetector archiveDetector, ISystemMediaTransportControlsService systemMediaTransportControlsService, ListItemMapper listItemMapper)
 		{
 			this.applicationContext = applicationContext;
 			this.platformPath = platformPath;
@@ -203,6 +204,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			this.archiveDetector = archiveDetector;
 			this.systemMediaTransportControlsService = systemMediaTransportControlsService;
 			this.listItemMapper = listItemMapper;
+
+			SetTheme(themeManager, themeSettings, themeFileService);
 
 			// Initialize the adapter with the created form
 			mainWindowApiAdapter.Initialize(this);
@@ -3129,6 +3132,36 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		#endregion
 
 		#region Private methods
+		/********************************************************************/
+		/// <summary>
+		/// Initialize the themes and set to the last used
+		/// </summary>
+		/********************************************************************/
+		private void SetTheme(IThemeManager themeManager, ThemeSettings themeSettings, IThemeFileService themeFileService)
+		{
+			// Load all imported themes
+			foreach (string fileName in Directory.EnumerateFiles(pathSettings.ExportThemePath, "*.nptm"))
+			{
+				try
+				{
+					using (StreamReader sr = new StreamReader(fileName))
+					{
+						string jsonFormat = sr.ReadToEnd();
+						ITheme theme = themeFileService.Import(jsonFormat);
+						themeManager.AddTheme(theme, out _);
+					}
+				}
+				catch (Exception)
+				{
+					// Ignore all exceptions
+				}
+			}
+
+			themeManager.SwitchTheme(themeSettings.ActiveTheme);
+		}
+
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Initialize the sub-songs variables

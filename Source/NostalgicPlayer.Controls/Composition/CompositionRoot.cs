@@ -24,6 +24,7 @@ namespace Polycode.NostalgicPlayer.Controls.Composition
 		public static void RegisterControls(this Container container)
 		{
 			container.RegisterSingleton<IThemeManager, ThemeManager>();
+			container.RegisterSingleton<IThemeFileService, ThemeFileService>();
 			container.RegisterSingleton<INostalgicImageBank, NostalgicImageBank>();
 
 			container.RegisterSingleton<IFormCreatorService, FormCreatorService>();

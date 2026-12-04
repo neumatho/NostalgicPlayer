@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System.IO;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
@@ -14,15 +15,17 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
 	public class PathSettings
 	{
 		private readonly ISettings settings;
+		private readonly IPlatformPath platformPath;
 
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public PathSettings(ISettingsService settingsService)
+		public PathSettings(ISettingsService settingsService, IPlatformPath platformPath)
 		{
 			settings = settingsService.Settings;
+			this.platformPath = platformPath;
 		}
 
 
@@ -79,6 +82,40 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
 			get => settings.GetStringEntry("Path", "ModLibrary");
 
 			set => settings.SetStringEntry("Path", "ModLibrary", value);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Where to store themes
+		/// </summary>
+		/********************************************************************/
+		public string Themes
+		{
+			get => settings.GetStringEntry("Path", "Themes");
+
+			set => settings.SetStringEntry("Path", "Themes", value);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// The real path to store external themes
+		/// </summary>
+		/********************************************************************/
+		public string ExportThemePath
+		{
+			get
+			{
+				string path = Themes;
+
+				if (string.IsNullOrEmpty(path))
+					path = Path.Combine(platformPath.SettingsPath, "Themes");
+
+				return path;
+			}
 		}
 	}
 }

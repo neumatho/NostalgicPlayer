@@ -132,6 +132,15 @@
   <data name="IDS_DROP_INSERT" xml:space="preserve">
     <value>Insert in playlist</value>
   </data>
+  <data name="IDS_THEME_PURPLE_NAME" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="IDS_THEME_PURPLE_DESCRIPTION" xml:space="preserve">
+    <value>This wonderful theme was created just to have some other colors while development the new themed controls.</value>
+  </data>
+  <data name="IDS_THEME_STANDARD_NAME" xml:space="preserve">
+    <value>Standard</value>
+  </data>
   <data name="IDS_TIMEFORMAT" xml:space="preserve">
     <value>hh\:mm\:ss</value>
   </data>
@@ -140,5 +149,23 @@
   </data>
   <data name="IDS_TIMEFORMAT_SMALL" xml:space="preserve">
     <value>m\:ss</value>
+  </data>
+  <data name="IDS_THEME_STANDARD_DESCRIPTION" xml:space="preserve">
+    <value>This is the default theme.</value>
+  </data>
+  <data name="IDS_ERR_INVALID_FILE" xml:space="preserve">
+    <value>The theme file is not valid</value>
+  </data>
+  <data name="IDS_ERR_MISSING_ID" xml:space="preserve">
+    <value>The theme file does not contain an ID</value>
+  </data>
+  <data name="IDS_ERR_MISSING_NAME" xml:space="preserve">
+    <value>The theme file does not contain a name</value>
+  </data>
+  <data name="IDS_ERR_CANNOT_OVERWRITE_INTERNAL_THEME" xml:space="preserve">
+    <value>You cannot import a new theme with same id as one of the internal themes</value>
+  </data>
+  <data name="IDS_ERR_CANNOT_USE_SAME_NAME" xml:space="preserve">
+    <value>You cannot import a new theme with same name as one of the other  themes</value>
   </data>
 </root>

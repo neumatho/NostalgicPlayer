@@ -1105,14 +1105,14 @@ switcher</value>
     <value>Use database to store module
 information</value>
   </data>
-  <data name="IDS_SETTINGS_PATHS_LIST" xml:space="preserve">
-    <value>List</value>
+  <data name="IDS_SETTINGS_PATHS_LISTS" xml:space="preserve">
+    <value>Lists</value>
   </data>
   <data name="IDS_SETTINGS_PATHS_MODULELIBRARY" xml:space="preserve">
     <value>Module library</value>
   </data>
-  <data name="IDS_SETTINGS_PATHS_MODULE" xml:space="preserve">
-    <value>Module</value>
+  <data name="IDS_SETTINGS_PATHS_MODULES" xml:space="preserve">
+    <value>Modules</value>
   </data>
   <data name="IDS_SETTINGS_PATHS_STARTSCAN" xml:space="preserve">
     <value>Start scan</value>
@@ -1500,5 +1500,25 @@ What do you want to do?</value>
   </data>
   <data name="IDS_MODLIBRARY_MSGBOX_BUTTON_UPDATE_NOW" xml:space="preserve">
     <value>Update Now</value>
+  </data>
+  <data name="IDS_SETTINGS_TAB_THEMES" xml:space="preserve">
+    <value>Themes</value>
+  </data>
+  <data name="IDS_SETTINGS_THEME_IMPORT" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="IDS_SETTINGS_THEME_EXPORT" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="IDS_SETTINGS_PATHS_THEMES" xml:space="preserve">
+    <value>Themes</value>
+  </data>
+  <data name="IDS_ERR_SAVE_THEME" xml:space="preserve">
+    <value>Failed to save the theme. Failed with error:
+{0}</value>
+  </data>
+  <data name="IDS_ERR_LOAD_THEME" xml:space="preserve">
+    <value>Failed to load the theme. Failed with error:
+{0}</value>
   </data>
 </root>

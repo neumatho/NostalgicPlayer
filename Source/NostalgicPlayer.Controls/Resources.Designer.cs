@@ -106,6 +106,87 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You cannot import a new theme with same id as one of the internal themes.
+        /// </summary>
+        internal static string IDS_ERR_CANNOT_OVERWRITE_INTERNAL_THEME {
+            get {
+                return ResourceManager.GetString("IDS_ERR_CANNOT_OVERWRITE_INTERNAL_THEME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot import a new theme with same name as one of the other  themes.
+        /// </summary>
+        internal static string IDS_ERR_CANNOT_USE_SAME_NAME {
+            get {
+                return ResourceManager.GetString("IDS_ERR_CANNOT_USE_SAME_NAME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The theme file is not valid.
+        /// </summary>
+        internal static string IDS_ERR_INVALID_FILE {
+            get {
+                return ResourceManager.GetString("IDS_ERR_INVALID_FILE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The theme file does not contain an ID.
+        /// </summary>
+        internal static string IDS_ERR_MISSING_ID {
+            get {
+                return ResourceManager.GetString("IDS_ERR_MISSING_ID", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The theme file does not contain a name.
+        /// </summary>
+        internal static string IDS_ERR_MISSING_NAME {
+            get {
+                return ResourceManager.GetString("IDS_ERR_MISSING_NAME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This wonderful theme was created just to have some other colors while development the new themed controls..
+        /// </summary>
+        internal static string IDS_THEME_PURPLE_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_PURPLE_DESCRIPTION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purple.
+        /// </summary>
+        internal static string IDS_THEME_PURPLE_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_PURPLE_NAME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is the default theme..
+        /// </summary>
+        internal static string IDS_THEME_STANDARD_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_STANDARD_DESCRIPTION", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Standard.
+        /// </summary>
+        internal static string IDS_THEME_STANDARD_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_STANDARD_NAME", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to hh\:mm\:ss.
         /// </summary>
         internal static string IDS_TIMEFORMAT {

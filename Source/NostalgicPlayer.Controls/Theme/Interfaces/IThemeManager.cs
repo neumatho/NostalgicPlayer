@@ -30,9 +30,14 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces
 		event EventHandler AfterThemeChange;
 
 		/// <summary>
+		/// Add a new external theme
+		/// </summary>
+		bool AddTheme(ITheme newTheme, out string errorMessage);
+
+		/// <summary>
 		/// Return all available themes that can be used
 		/// </summary>
-		Guid[] GetAvailableThemes();
+		ITheme[] GetAvailableThemes();
 
 		/// <summary>
 		/// Return the current theme
@@ -42,7 +47,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Interfaces
 		/// <summary>
 		/// Switch to the new theme given
 		/// </summary>
-		void SwitchTheme(Guid themeId);
+		void SwitchTheme(Guid themeId, bool force = false);
 
 		/// <summary>
 		/// Set theme on the given control and all child controls

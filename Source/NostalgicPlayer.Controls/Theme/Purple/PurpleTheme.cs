@@ -75,6 +75,33 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Purple
 
 		/********************************************************************/
 		/// <summary>
+		/// Indicate if this theme is internal or external
+		/// </summary>
+		/********************************************************************/
+		public bool IsInternal => true;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns the name for the theme
+		/// </summary>
+		/********************************************************************/
+		public string Name => Resources.IDS_THEME_PURPLE_NAME;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns a description for the theme
+		/// </summary>
+		/********************************************************************/
+		public string Description => Resources.IDS_THEME_PURPLE_DESCRIPTION;
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Return a collection of standard fonts
 		/// </summary>
 		/********************************************************************/

@@ -27,6 +27,8 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 			new PurpleTheme()
 		];
 
+		private readonly List<ITheme> externalThemes;
+
 		private ITheme currentTheme;
 
 		/********************************************************************/
@@ -37,6 +39,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		public ThemeManager()
 		{
 			currentTheme = embeddedThemes[0];
+			externalThemes = new List<ITheme>();
 		}
 
 
@@ -48,6 +51,12 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		/********************************************************************/
 		public void Dispose()
 		{
+			foreach (ITheme theme in externalThemes)
+			{
+				if (theme is IDisposable disposable)
+					disposable.Dispose();
+			}
+
 			foreach (ITheme theme in embeddedThemes)
 			{
 				if (theme is IDisposable disposable)
@@ -88,12 +97,46 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 
 		/********************************************************************/
 		/// <summary>
+		/// Add a new external theme
+		/// </summary>
+		/********************************************************************/
+		public bool AddTheme(ITheme newTheme, out string errorMessage)
+		{
+			errorMessage = string.Empty;
+
+			ITheme[] allThemes = GetAvailableThemes();
+
+			if (allThemes.FirstOrDefault(x => (x.Id == newTheme.Id) && x.IsInternal) != null)
+			{
+				errorMessage = Resources.IDS_ERR_CANNOT_OVERWRITE_INTERNAL_THEME;
+				return false;
+			}
+
+			if (allThemes.FirstOrDefault(x => x.Name.Equals(newTheme.Name, StringComparison.InvariantCultureIgnoreCase) && (x.Id != newTheme.Id)) != null)
+			{
+				errorMessage = Resources.IDS_ERR_CANNOT_USE_SAME_NAME;
+				return false;
+			}
+
+			ITheme existingTheme = externalThemes.FirstOrDefault(x => x.Id == newTheme.Id);
+			if (existingTheme != null)
+				externalThemes.Remove(existingTheme);
+
+			externalThemes.Add(newTheme);
+
+			return true;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Return all available themes that can be used
 		/// </summary>
 		/********************************************************************/
-		public Guid[] GetAvailableThemes()
+		public ITheme[] GetAvailableThemes()
 		{
-			return GetThemes().Select(x => x.Id).ToArray();
+			return GetThemes().ToArray();
 		}
 
 
@@ -112,8 +155,11 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		/// Switch to the new theme given
 		/// </summary>
 		/********************************************************************/
-		public void SwitchTheme(Guid themeId)
+		public void SwitchTheme(Guid themeId, bool force)
 		{
+			if (!force && (currentTheme.Id == themeId))
+				return;
+
 			currentTheme = GetThemes().FirstOrDefault(x => x.Id == themeId);
 			if (currentTheme == null)
 				currentTheme = embeddedThemes[0];
@@ -182,6 +228,9 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		private IEnumerable<ITheme> GetThemes()
 		{
 			foreach (ITheme theme in embeddedThemes)
+				yield return theme;
+
+			foreach (ITheme theme in externalThemes)
 				yield return theme;
 		}
 		#endregion
