@@ -638,7 +638,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 			// Stream position now points to start of sample, but make sure it's on an even position
 			sampleOffset = (uint)moduleStream.Position;
 
-			if ((sampleOffset % 1) != 0)
+			if ((sampleOffset % 2) != 0)
 				sampleOffset++;
 
 			return true;
