@@ -36,8 +36,6 @@ jobs:
         run: git lfs pull --include="Source/Ports/Tests/LibFlac.Test"
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
-      - name: Setup NuGet
-        uses: nuget/setup-nuget@v4
       - name: Collect NuGet package references
         shell: bash
         run: grep -rh --include=*.csproj "PackageReference" Source | sort -u > nuget-packages.txt
@@ -49,8 +47,8 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
       - name: Install dependencies
-        run: nuget restore Source\NostalgicPlayer.sln
+        run: msbuild Source\NostalgicPlayer.slnx -t:restore
       - name: Build
-        run: msbuild Source\NostalgicPlayer.sln -t:rebuild -property:configuration="Debug" -property:Platform="Any CPU"
+        run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Debug" -property:Platform="Any CPU"
       - name: Test
         run: dotnet test Source\Ports\Tests\LibFlac.Test\LibFlac.Test.csproj --no-build --verbosity normal

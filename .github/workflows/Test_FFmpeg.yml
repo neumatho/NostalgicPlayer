@@ -28,8 +28,6 @@ jobs:
         run: git lfs pull --exclude="Documentation,Source/Ports/Tests"
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
-      - name: Setup NuGet
-        uses: nuget/setup-nuget@v4
       - name: Collect NuGet package references
         shell: bash
         run: grep -rh --include=*.csproj "PackageReference" Source | sort -u > nuget-packages.txt
@@ -41,8 +39,8 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
       - name: Install dependencies
-        run: nuget restore Source\NostalgicPlayer.sln
+        run: msbuild Source\NostalgicPlayer.slnx -t:restore
       - name: Build
-        run: msbuild Source\NostalgicPlayer.sln -t:rebuild -property:configuration="Debug" -property:Platform="Any CPU"
+        run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Debug" -property:Platform="Any CPU"
       - name: Test LibAvUtil
         run: dotnet test Source\Ports\Tests\FFmpeg\LibAvUtil.Test\LibAvUtil.Test.csproj --no-build --verbosity normal
