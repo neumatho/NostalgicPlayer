@@ -93,6 +93,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 
 			animationLock = new Lock();
 			themeHasChanged = false;
+
+			InitializePictureButtons();
 		}
 
 
