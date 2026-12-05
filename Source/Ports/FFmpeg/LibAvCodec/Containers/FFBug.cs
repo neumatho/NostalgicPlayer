@@ -91,6 +91,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		IEdge = 32768
+		IEdge = 32768,
+
+		/// <summary>
+		/// H.264: JM's nC derivation for partitioned slices
+		/// </summary>
+		H264_Dp_Nnz = 65536
 	}
 }

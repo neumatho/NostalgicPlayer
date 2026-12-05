@@ -71,7 +71,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				return Error.ENOMEM;
 
 			UtilFunc.Thread_Main_Func_Delegate mainFunc = (Codec_Internal.FFCodec(avCtx.Codec).Caps_Internal & FFCodecCap.Slice_Thread_Has_Mf) != 0 ? Main_Function : null;
-			thread_Count = SliceThread.AvPriv_SliceThread_Create(out c.Thread, avCtx, Worker_Func, mainFunc, thread_Count);
+			thread_Count = SliceThread.AvPriv_SliceThread_Create2(out c.Thread, avCtx, Worker_Func, mainFunc, thread_Count);
 
 			if (thread_Count <= 1)
 			{
@@ -97,12 +97,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static void Main_Function(IOpaque priv)
+		private static c_int Main_Function(IOpaque priv)
 		{
 			AvCodecContext avCtx = (AvCodecContext)priv;
 			SliceThreadContext c = (SliceThreadContext)avCtx.Internal.Thread_Ctx;
 
 			c.MainFunc(avCtx);
+
+			return 0;
 		}
 
 
@@ -112,7 +114,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static void Worker_Func(IOpaque priv, c_int jobNr, c_int threadNr, c_int nb_Jobs, c_int nb_Threads)
+		private static c_int Worker_Func(IOpaque priv, c_int jobNr, c_int threadNr, c_int nb_Jobs, c_int nb_Threads)
 		{
 			AvCodecContext avCtx = (AvCodecContext)priv;
 			SliceThreadContext c = (SliceThreadContext)avCtx.Internal.Thread_Ctx;
@@ -121,6 +123,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			if (c.Rets.IsNotNull)
 				c.Rets[jobNr] = ret;
+
+			return 0;
 		}
 
 
@@ -144,7 +148,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			c.Func = func;
 			c.Rets = ret;
 
-			SliceThread.AvPriv_SliceThread_Execute(c.Thread, job_Count, c.MainFunc != null ? 1 : 0);
+			SliceThread.AvPriv_SliceThread_Execute2(c.Thread, job_Count, c.MainFunc != null ? 1 : 0);
 
 			return 0;
 		}

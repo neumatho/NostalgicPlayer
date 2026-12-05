@@ -28,6 +28,19 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 		/********************************************************************/
 		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static FFCodecContext FFCodecContext(AvCodecContext avCtx)
+		{
+			return (FFCodecContext)avCtx;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// 
 		/// </summary>
 		/********************************************************************/

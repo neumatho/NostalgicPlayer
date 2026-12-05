@@ -107,6 +107,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		#endregion
 
 		private static readonly uint8_t[] aoc_Header = [ (uint8_t)'A', (uint8_t)'O', (uint8_t)'C', 0 ];
+		private static readonly uint8_t[] apple_Header = [ (uint8_t)'A', (uint8_t)'p', (uint8_t)'p', (uint8_t)'l', (uint8_t)'e', (uint8_t)' ', (uint8_t)'i', (uint8_t)'O', (uint8_t)'S', 0, 0, 1, (uint8_t)'M', (uint8_t)'M' ];
 		private static readonly uint8_t[] casio_Header = [ (uint8_t)'Q', (uint8_t)'V', (uint8_t)'C', 0, 0, 0 ];
 		private static readonly uint8_t[] foveon_Header = [ (uint8_t)'F', (uint8_t)'O', (uint8_t)'V', (uint8_t)'E', (uint8_t)'O', (uint8_t)'N', 0, 0 ];
 		private static readonly uint8_t[] fuji_Header = [ (uint8_t)'F', (uint8_t)'U', (uint8_t)'J', (uint8_t)'I' ];
@@ -120,6 +121,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		private static readonly Exif_MakerNote_Data[] makerNote_Data =
 		[
 			new Exif_MakerNote_Data(aoc_Header, 6),
+			new Exif_MakerNote_Data(apple_Header, 14),
 			new Exif_MakerNote_Data(casio_Header, -1),
 			new Exif_MakerNote_Data(foveon_Header, 10),
 			new Exif_MakerNote_Data(fuji_Header, -1),
@@ -193,6 +195,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new Exif_Tag("Software", 0x131),
 			new Exif_Tag("Artist", 0x13B),
 			new Exif_Tag("Copyright", 0x8298),
+			new Exif_Tag("InterColorProfile", 0x8773),
 			new Exif_Tag("ExifVersion", 0x9000),						// Table 4 Exif IFD Attribute Information (1)
 			new Exif_Tag("FlashpixVersion", 0xA000),
 			new Exif_Tag("ColorSpace", 0xA001),
@@ -508,7 +511,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 					if (size < 4)
 						return Error.InvalidData;
 
-					if (off != 0)
+					if (off == 0)
 						off = IntReadWrite.Av_RB32(buf) + 4;
 
 					goto case AvExifHeaderMode.Tiff_Header;
@@ -557,7 +560,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			// Parse IFD0 here. If the return value is positive that tells us
 			// there is subimage metadata, but we don't parse that IFD here
-			ret = Exif_Parse_Ifd_List(logCtx, gBytes, le, 0, out ifd, false);
+			CPointer<c_int> entries_Left = new CPointer<c_int>([ (c_int)(size / Base_Tag_Size), (c_int)(size / Base_Tag_Size) ]);
+			CPointer<size_t> bytes_Left = new CPointer<size_t>([ size, size ]);
+
+			ret = Exif_Parse_Ifd_List(logCtx, gBytes, le, 0, entries_Left, bytes_Left, out ifd, false);
 
 			if (ret < 0)
 			{
@@ -566,7 +572,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				return ret;
 			}
 
-			return ByteStream.ByteStream2_Tell(gBytes);
+			return ByteStream.ByteStream2_Tell(gBytes) + (c_int)off;
 		}
 
 
@@ -746,10 +752,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Exif_Read_Values(IClass logCtx, GetByteContext gb, c_int le, AvExifEntry entry)
+		private static c_int Exif_Read_Values(IClass logCtx, GetByteContext gb, c_int le, ref size_t bytes_Left, AvExifEntry entry)
 		{
-			if ((exif_Sizes[(c_int)entry.Type] * entry.Count) > (size_t)ByteStream.ByteStream2_Get_Bytes_Left(gb))
+			size_t payload_Size = exif_Sizes[(c_int)entry.Type] * entry.Count;
+
+			if ((payload_Size > (size_t)ByteStream.ByteStream2_Get_Bytes_Left(gb)) || (payload_Size > bytes_Left))
 				return Error.InvalidData;
+
+			bytes_Left -= payload_Size;
 
 			switch (entry.Type)
 			{
@@ -1006,7 +1016,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			for (c_int i = 0; i < (c_int)Macros.FF_Array_Elems(makerNote_Data); i++)
 			{
-				if (CMemory.memcmp(gb.Buffer, makerNote_Data[i].Header, makerNote_Data[i].Header_Size) == 0)
+				if (((size_t)ByteStream.ByteStream2_Get_Bytes_Left(gb) >= makerNote_Data[i].Header_Size) && (CMemory.memcmp(gb.Buffer, makerNote_Data[i].Header, makerNote_Data[i].Header_Size) == 0))
 					return makerNote_Data[i].Result;
 			}
 
@@ -1030,7 +1040,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Exif_Decode_Tag(IClass logCtx, GetByteContext gb, c_int le, c_int depth, AvExifEntry entry)
+		private static c_int Exif_Decode_Tag(IClass logCtx, GetByteContext gb, c_int le, c_int depth, CPointer<c_int> entries_Left, CPointer<size_t> bytes_Left, c_int guess, AvExifEntry entry)
 		{
 			c_int ret = 0, makerNote_Offset = -1;
 
@@ -1092,7 +1102,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 					ByteStream.ByteStream2_Get_Buffer(gb, entry.Ifd_Lead, entry.Ifd_Offset);
 				}
 
-				ret = Exif_Parse_Ifd_List(logCtx, gb, le, depth + 1, out entry.Value.Ifd, entry.Id == MakerNote_Tag);
+				ret = Exif_Parse_Ifd_List(logCtx, gb, le, depth + 1, entries_Left, bytes_Left, out entry.Value.Ifd, (guess != 0) || (entry.Id == MakerNote_Tag));
 
 				if ((ret < 0) && (entry.Id == MakerNote_Tag))
 				{
@@ -1113,7 +1123,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 				ByteStream.ByteStream2_Seek(gb, ((size_t)count * exif_Sizes[(c_int)type]) > 4 ? (c_int)payload : tell + 8, SeekOrigin.Begin);
 
-				ret = Exif_Read_Values(logCtx, gb, le, entry);
+				ret = Exif_Read_Values(logCtx, gb, le, ref bytes_Left[guess], entry);
 			}
 
 			End:
@@ -1129,7 +1139,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Exif_Parse_Ifd_List(IClass logCtx, GetByteContext gb, c_int le, c_int depth, out AvExifMetadata ifd, bool guess)
+		private static c_int Exif_Parse_Ifd_List(IClass logCtx, GetByteContext gb, c_int le, c_int depth, CPointer<c_int> entries_Left, CPointer<size_t> bytes_Left, out AvExifMetadata ifd, bool guess)
 		{
 			c_int ret = 0;
 
@@ -1164,6 +1174,16 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				goto End;
 			}
 
+			if (entries > entries_Left[guess ? 1 : 0])
+			{
+				Log.Av_Log(logCtx, guess ? Log.Av_Log_Debug : Log.Av_Log_Error, "IFD tree has more entries than the EXIF buffer can hold\n");
+
+				ret = Error.InvalidData;
+				goto End;
+			}
+
+			entries_Left[guess ? 1 : 0] -= (c_int)entries;
+
 			ifd.Count = entries;
 
 			Log.Av_Log(logCtx, Log.Av_Log_Debug, "entry count for IFD: %u\n", ifd.Count);
@@ -1194,7 +1214,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			for (uint32_t i = 0; i < entries; i++)
 			{
-				ret = Exif_Decode_Tag(logCtx, gb, le, depth, ifd.Entries[i]);
+				ret = Exif_Decode_Tag(logCtx, gb, le, depth, entries_Left, bytes_Left, guess ? 1 : 0, ifd.Entries[i]);
 
 				if (ret < 0)
 					goto End;
@@ -1607,7 +1627,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			if (index == --ifd.Count)
 			{
 				if (index == 0)
+				{
 					Mem.Av_FreeP(ref ifd.Entries);
+					ifd.Size = 0;
+				}
 
 				return 1;
 			}

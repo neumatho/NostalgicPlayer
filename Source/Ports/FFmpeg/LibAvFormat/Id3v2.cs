@@ -51,6 +51,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 		private static readonly AvMetadataConv[] ff_Id3v2_34_Metadata_Conv =
 		[
+			new AvMetadataConv("COMM", "comment"),
 			new AvMetadataConv("TALB", "album"),
 			new AvMetadataConv("TCOM", "composer"),
 			new AvMetadataConv("TCON", "genre"),
@@ -77,6 +78,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			new AvMetadataConv("TSOA", "album-sort"),
 			new AvMetadataConv("TSOP", "artist-sort"),
 			new AvMetadataConv("TSOT", "title-sort"),
+			new AvMetadataConv("TSST", "disc_subtitle"),
 			new AvMetadataConv("TIT1", "grouping")
 		];
 
@@ -123,6 +125,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			new CodecMime("image/gif", AvCodecId.Gif),
 			new CodecMime("image/jpeg", AvCodecId.MJpeg),
 			new CodecMime("image/jpg", AvCodecId.MJpeg),
+			new CodecMime("image/jxl", AvCodecId.JpegXl),
 			new CodecMime("image/png", AvCodecId.Png),
 			new CodecMime("image/tiff", AvCodecId.Tiff),
 			new CodecMime("image/bmp", AvCodecId.Bmp),
@@ -180,9 +183,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// supported extra metadata
 		/// </summary>
 		/********************************************************************/
-		public static void FF_Id3v2_Read_Dict(AvIoContext pb, ref AvDictionary metadata, CPointer<char> magic, out Id3v2ExtraMeta extra_Meta)
+		public static void FF_Id3v2_Read_Dict(AvFormatContext s, AvIoContext pb, ref AvDictionary metadata, CPointer<char> magic, out Id3v2ExtraMeta extra_Meta)
 		{
-			Id3v2_Read_Internal(pb, ref metadata, null, magic, out extra_Meta, 0);
+			Id3v2_Read_Internal(pb, ref metadata, s, magic, out extra_Meta, 0);
 		}
 
 
@@ -397,6 +400,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// 
 		/// </summary>
 		/********************************************************************/
+		private static bool Is_SyncSafe(c_uint size)
+		{
+			return (size & ((0x80U << 0) | (0x80U << 8) | (0x80U << 16) | (0x80U << 24))) == 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
 		private static c_uint Size_To_SyncSafe(c_uint size)
 		{
 			return ((size & (0x7f << 0)) >> 0) +
@@ -431,20 +446,51 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 		/********************************************************************/
 		/// <summary>
-		/// Return 1 if the tag of length len at the given offset is valid,
-		/// 0 if not, -1 on error
+		/// Return 1 if the candidate frame boundary at offset (with rem bytes
+		/// left in the ID3v2 tag after it) is followed by the end of the tag,
+		/// zero padding, or a plausible 10-byte ID3v2.3/2.4 frame header; 0 if
+		/// not, -1 on error
 		/// </summary>
 		/********************************************************************/
-		private static c_int Check_Tag(AvIoContext s, c_int offset, c_uint len)
+		private static c_int Check_Tag(AvIoContext s, int64_t offset, c_uint rem)
 		{
 			CPointer<char> tag = new CPointer<char>(4);
+			c_uint nSize, nLen;
 
-			if ((len > 4) || (AvIoBuf.AvIo_Seek(s, offset, AvSeek.Set) < 0) || (AvIoBuf.AvIo_Read(s, tag, (c_int)len) < (c_int)len))
-				return -1;
-			else if ((IntReadWrite.Av_RB32(tag) == 0) || Is_Tag(tag, len))
+			if (rem == 0)
 				return 1;
 
-			return 0;
+			if (AvIoBuf.AvIo_Seek(s, offset, AvSeek.Set) < 0)
+				return -1;
+
+			if (rem < tag.Length)
+			{
+				while (rem-- != 0)
+				{
+					if (AvIoBuf.AvIo_R8(s) != 0)
+						return 0;
+				}
+
+				return 1;
+			}
+
+			if (AvIoBuf.AvIo_Read(s, tag, tag.Length) < tag.Length)
+				return -1;
+
+			if (IntReadWrite.Av_RB32(tag) == 0)
+				return 1;
+
+			if ((rem < Header_Size) || !Is_Tag(tag, (c_uint)tag.Length))
+				return 0;
+
+			nSize = AvIoBuf.AvIo_RB32(s);
+			nLen = Is_SyncSafe(nSize) ? Size_To_SyncSafe(nSize) : nSize;
+
+			// ID3v2 requires frames to be at least 1 byte, but id3v2_parse()
+			// explicitly skips empty frames (tlen == 0) to recover from broken tags.
+			// Accept nlen == 0 here as well so a valid synchsafe boundary followed by
+			// an empty frame is not rejected
+			return nLen <= (rem - Header_Size) ? 1 : 0;
 		}
 
 
@@ -665,102 +711,111 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		}
 
 
-
 		/********************************************************************/
 		/// <summary>
-		/// 
+		/// Parse a lang descr tag such as COMM and USLT.
+		///
+		/// A non-empty descriptor produces "‹base›-‹descriptor›-‹lang›" keys
 		/// </summary>
 		/********************************************************************/
-		private static void Read_Uslt(AvFormatContext s, AvIoContext pb, c_int tagLen, ref AvDictionary metadata)
+		private static void Read_Lang_Descr_Tag(AvFormatContext s, AvIoContext pb, string key, c_int tagLen, ref AvDictionary metadata)
 		{
-			CPointer<uint8_t> lang = new CPointer<uint8_t>(4);
-			CPointer<uint8_t> descriptor = null;
-			c_int ok = 0;
-
-			if (tagLen < 4)
-				goto Error;
-
-			Id3v2Encoding encoding = (Id3v2Encoding)AvIoBuf.AvIo_R8(pb);
-			tagLen--;
-
-			if (AvIoBuf.AvIo_Read(pb, lang, 3) < 3)
-				goto Error;
-
-			lang[3] = 0;
-			tagLen -= 3;
-
-			if ((Decode_Str(s, pb, encoding, out descriptor, ref tagLen) < 0) || (tagLen < 0))
-				goto Error;
-
-			if ((Decode_Str(s, pb, encoding, out CPointer<uint8_t> text, ref tagLen) < 0) || (tagLen < 0))
-				goto Error;
-
-			// FFmpeg does not support hierarchical metadata, so concatenate the keys
-			CPointer<char> key = AvString.Av_Asprintf("lyrics-%s%s%s", descriptor[0] != 0 ? Encoding.UTF8.GetString(descriptor.AsSpan()) : string.Empty, descriptor[0] != 0 ? "-" : string.Empty, Encoding.UTF8.GetString(lang.AsSpan()));
-
-			if (key.IsNull)
-			{
-				Mem.Av_Free(text);
-				goto Error;
-			}
-
-			Dict.Av_Dict_Set(ref metadata, key, ConvertToString(text), AvDict.Dont_Strdup_Key | AvDict.Dont_Strdup_Val);
-
-			ok = 1;
-
-			Error:
-			if (ok == 0)
-				Log.Av_Log(s, Log.Av_Log_Error, "Error reading lyrics, skipped\n");
-
-			Mem.Av_Free(descriptor);
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Parse a comment tag
-		/// </summary>
-		/********************************************************************/
-		private static void Read_Comment(AvFormatContext s, AvIoContext pb, c_int tagLen, ref AvDictionary metadata)
-		{
-			string key = "comment";
-			AvDict dict_Flags = AvDict.Dont_Overwrite | AvDict.Dont_Strdup_Val;
+			CPointer<char> full_Key = null;
+			CPointer<char> language = new CPointer<char>(4);
+			AvDict flags = AvDict.Dont_Overwrite | AvDict.Dont_Strdup_Val;
 
 			if (tagLen < 4)
 				return;
 
 			Id3v2Encoding encoding = (Id3v2Encoding)AvIoBuf.AvIo_R8(pb);
-			c_int language = (c_int)AvIoBuf.AvIo_RB24(pb);
+
+			if (AvIoBuf.AvIo_Read(pb, language, 3) < 3)
+			{
+				Log.Av_Log(s, Log.Av_Log_Error, "Error reading %s frame language, skipped\n", key);
+				return;
+			}
+
+			for (CPointer<char> p = language; p[0] != '\0'; p++)
+				p[0] = (char)AvString.Av_ToLower(p[0]);
+
+			// Some libraries set XXX for unknown language
+			if ((CString.strcmp(language, "xxx") == 0) ||
+				// By convention, "und" is represented as a key with
+				// no language, e.g. "comment" or "lyrics"
+				(CString.strcmp(language, "und") == 0))
+			{
+				CMemory.memset(language, '\0', (size_t)language.Length);
+			}
+
 			tagLen -= 4;
+
+			if (Decode_Str(s, pb, encoding, out CPointer<uint8_t> descriptor, ref tagLen) < 0)
+			{
+				Log.Av_Log(s, Log.Av_Log_Error, "Error reading %s frame descriptor, skipped\n", key);
+				return;
+			}
 
 			if (Decode_Str(s, pb, encoding, out CPointer<uint8_t> dst, ref tagLen) < 0)
 			{
-				Log.Av_Log(s, Log.Av_Log_Error, "Error reading comment frame, skipped\n");
+				Mem.Av_FreeP(ref descriptor);
+				Log.Av_Log(s, Log.Av_Log_Error, "Error reading %s frame, skipped\n", key);
 				return;
 			}
 
-			if (dst.IsNotNull && (dst[0] == 0))
-				Mem.Av_FreeP(ref dst);
+			CPointer<char> keyStr = key.ToCharPointer();
 
-			if (dst.IsNotNull)
+			if (descriptor.IsNotNull && (descriptor[0] != 0))
 			{
-				key = Encoding.UTF8.GetString(dst.AsSpan());
-				dict_Flags |= AvDict.Dont_Strdup_Key;
+				CPointer<char> descriptorStr = ConvertToString(descriptor);
+
+				if ((s != null) && ((s.Flags & AvFmtFlag.Legacy_Id3v2_Comm_Keys) != 0) && (key == "comment"))
+				{
+					Log.Av_Log(s, Log.Av_Log_Warning, "Deprecated: COMM descriptor '%s' exported as metadata key. This will be removed in a future version.\n", descriptorStr);
+					Dict.Av_Dict_Set(ref metadata, descriptorStr, ConvertToString(dst), AvDict.Dont_Overwrite);
+				}
+
+				c_int descr_Len = (c_int)CString.strlen(descriptorStr);
+
+				if (AvString.Av_Strnlen(language, 3) > 0)
+					full_Key = AvString.Av_Asprintf("%s-%s-%s", key, descriptorStr, language);
+					// descr = "eng"
+				else if (((descr_Len == 3) && AvLanguage.FF_Convert_Lang_To(descriptorStr, AvLangCodespace.Iso639_2_Bibl).IsNotNull) ||
+				         // descr = Foo-eng
+				         ((descr_Len > 4) && (descriptorStr[descr_Len - 4] == '-') && AvLanguage.FF_Convert_Lang_To(descriptorStr + descr_Len - 3, AvLangCodespace.Iso639_2_Bibl).IsNotNull))
+				{
+					// Descriptor looks like a lang code: add trailing lang to
+					// keep the key unambiguous on the write side
+					full_Key = AvString.Av_Asprintf("%s-%s-und", key, descriptorStr);
+				}
+				else
+					full_Key = AvString.Av_Asprintf("%s-%s", key, descriptorStr);
+
+				if (full_Key.IsNull)
+				{
+					Mem.Av_FreeP(ref descriptor);
+					Mem.Av_FreeP(ref dst);
+					return;
+				}
+
+				keyStr = full_Key;
+			}
+			else if (AvString.Av_Strnlen(language, 3) == 3)
+			{
+				full_Key = AvString.Av_Asprintf("%s-%s", key, language);
+
+				if (full_Key.IsNull)
+				{
+					Mem.Av_FreeP(ref descriptor);
+					Mem.Av_FreeP(ref dst);
+					return;
+				}
+
+				keyStr = full_Key;
 			}
 
-			if (Decode_Str(s, pb, encoding, out dst, ref tagLen) < 0)
-			{
-				Log.Av_Log(s, Log.Av_Log_Error, "Error reading comment frame, skipped\n");
-
-				if ((dict_Flags & AvDict.Dont_Strdup_Key) != 0)
-					Mem.Av_FreeP(ref key);
-
-				return;
-			}
-
-			if (dst.IsNotNull)
-				Dict.Av_Dict_Set(ref metadata, key, Encoding.UTF8.GetString(dst.AsSpan()), dict_Flags);
+			Mem.Av_FreeP(ref descriptor);
+			Dict.Av_Dict_Set(ref metadata, keyStr, ConvertToString(dst), flags);
+			Mem.Av_FreeP(ref full_Key);
 		}
 
 
@@ -787,7 +842,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// Parse GEOB tag into a ID3v2ExtraMetaGEOB struct
 		/// </summary>
 		/********************************************************************/
-		private static void Read_GeobTag(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, bool isV34)
+		private static void Read_GeobTag(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, c_int version)
 		{
 			if (tagLen < 1)
 				return;
@@ -970,7 +1025,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static void Read_APic(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, bool isV34)
+		private static void Read_APic(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, c_int version)
 		{
 			CPointer<char> mimeType = new CPointer<char>(64);
 			AvCodecId id = AvCodecId.None;
@@ -978,7 +1033,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			Id3v2ExtraMeta new_Extra = null;
 			int64_t end = AvIoBuf.AvIo_Tell(pb) + tagLen;
 
-			if ((tagLen <= 4) || (!isV34 && (tagLen <= 6)))
+			if ((tagLen <= 4) || ((version == 2) && (tagLen <= 6)))
 				goto Fail;
 
 			new_Extra = Mem.Av_MAlloczObj<Id3v2ExtraMeta>();
@@ -994,7 +1049,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			tagLen--;
 
 			// Mimetype
-			if (isV34)
+			if (version != 2)
 			{
 				c_int ret = AvIoBuf.AvIo_Get_Str(pb, tagLen, mimeType, mimeType.Length);
 
@@ -1094,7 +1149,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static void Read_Chapter(AvFormatContext s, AvIoContext pb, c_int len, CPointer<char> tag, ref ExtraMetaList extra_Meta, bool isV34)
+		private static void Read_Chapter(AvFormatContext s, AvIoContext pb, c_int len, CPointer<char> tag, ref ExtraMetaList extra_Meta, c_int version)
 		{
 			Id3v2ExtraMeta new_Extra = Mem.Av_MAlloczObj<Id3v2ExtraMeta>();
 
@@ -1119,25 +1174,42 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 			while (len > 10)
 			{
+				c_uint tLen;
+				int64_t start, consumed;
+
 				if (AvIoBuf.AvIo_Read(pb, tag, 4) < 4)
-					goto Fail;
+					break;
 
 				tag[4] = '\0';
 
-				c_int tagLen = (c_int)AvIoBuf.AvIo_RB32(pb);
+				// Embedded frames use the same header as the surrounding tag.
+				// 2.2 has no CHAP. 2.3 sizes are plain; 2.4 sizes are synchsafe
+				if (version == 4)
+					tLen = Get_Size(pb, 4);
+				else
+					tLen = AvIoBuf.AvIo_RB32(pb);
+
 				AvIoBuf.AvIo_Skip(pb, 2);
 
 				len -= 10;
 
-				if ((tagLen < 0) || (tagLen > len))
-					goto Fail;
+				if (tLen > (c_uint)len)
+				{
+					Log.Av_Log(s, Log.Av_Log_Warning, "Invalid ID3v2 chapter subframe %.4s size %u, keeping the chapter\n", tag, tLen);
+					break;
+				}
+
+				start = AvIoBuf.AvIo_Tell(pb);
 
 				if (tag[0] == 'T')
-					Read_TTag(s, pb, tagLen, ref chap.Meta, tag);
-				else
-					AvIoBuf.AvIo_Skip(pb, tagLen);
+					Read_TTag(s, pb, (c_int)tLen, ref chap.Meta, tag);
 
-				len -= tagLen;
+				consumed = AvIoBuf.AvIo_Tell(pb) - start;
+
+				if ((consumed < 0) || (consumed > tLen) || (AvIoBuf.AvIo_Skip(pb, tLen - consumed) < 0))
+					break;
+
+				len -= (c_int)tLen;
 			}
 
 			Metadata.FF_Metadata_Conv(ref chap.Meta, null, ff_Id3v2_34_Metadata_Conv);
@@ -1176,7 +1248,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static void Read_Priv(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, bool isV34)
+		private static void Read_Priv(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, c_int version)
 		{
 			Id3v2ExtraMeta meta = Mem.Av_MAlloczObj<Id3v2ExtraMeta>();
 
@@ -1343,21 +1415,24 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 						if (tLen > 0x7f)
 						{
-							if (tLen < len)
+							c_uint rem = (c_uint)(len - tagHdrLen);
+
+							if (tLen <= rem)
 							{
 								int64_t cur = AvIoBuf.AvIo_Tell(pb);
+								c_uint ss_TLen = Size_To_SyncSafe(tLen);
 
-								if (AvIoBuf.FFIo_Ensure_SeekBack(pb, 2 /* tFlags */ + tLen + 4 /* next_Tag */) != 0)
+								if (AvIoBuf.FFIo_Ensure_SeekBack(pb, 2 /* tFlags */ + Macros.FFMin(rem, tLen + Header_Size)) != 0)
 									break;
 
-								if (Check_Tag(pb, (c_int)(cur + 2 + Size_To_SyncSafe(tLen)), 4) == 1)
-									tLen = Size_To_SyncSafe(tLen);
-								else if (Check_Tag(pb, (c_int)(cur + 2 + tLen), 4) != 1)
+								if (Is_SyncSafe(tLen) && (Check_Tag(pb, cur + 2 + ss_TLen, rem - ss_TLen) == 1))
+									tLen = ss_TLen;
+								else if (Check_Tag(pb, cur + 2 + tLen, rem - tLen) != 1)
 									break;
 
 								AvIoBuf.AvIo_Seek(pb, cur, AvSeek.Set);
 							}
-							else
+							else if (Is_SyncSafe(tLen))
 								tLen = Size_To_SyncSafe(tLen);
 						}
 					}
@@ -1442,7 +1517,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 					{
 						CPointer<uint8_t> b = buffer;
 						CPointer<uint8_t> t = buffer;
-						CPointer<uint8_t> end1 = t + len;
 
 						if (AvIoBuf.AvIo_Read(pb, buffer, (c_int)tLen) != tLen)
 						{
@@ -1450,11 +1524,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 							goto Seek;
 						}
 
-						while (t != end1)
+						CPointer<uint8_t> buf_End = t + tLen;
+
+						while (t != buf_End)
 						{
 							b[0, 1] = t[0, 1];
 
-							if ((t != end1) && (t[-1] == 0xff) && (t[0] == 0))
+							if ((t != buf_End) && (t[-1] == 0xff) && (t[0] == 0))
 								t++;
 						}
 
@@ -1470,13 +1546,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 						Read_TTag(s, pbx, (c_int)tLen, ref metadata, tag);
 					}
 					else if (CMemory.memcmp(tag, "USLT".ToCharPointer(), 4) == 0)
-						Read_Uslt(s, pbx, (c_int)tLen, ref metadata);
+						Read_Lang_Descr_Tag(s, pbx, "lyrics", (c_int)tLen, ref metadata);
 					else if (CString.strcmp(tag, comm_Frame) == 0)
-						Read_Comment(s, pb, (c_int)tLen, ref metadata);
+						Read_Lang_Descr_Tag(s, pbx, "comment", (c_int)tLen, ref metadata);
 					else
 					{
 						// Parse special meta tag
-						extra_Func.Read(s, pbx, (c_int)tLen, tag, ref extra_Meta, isV34);
+						extra_Func.Read(s, pbx, (c_int)tLen, tag, ref extra_Meta, version);
 					}
 				}
 				else if (tag[0] == '\0')

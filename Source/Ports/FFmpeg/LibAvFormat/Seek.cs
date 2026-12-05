@@ -475,6 +475,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static c_int Av_Seek_Frame(AvFormatContext s, c_int stream_Index, int64_t timestamp, AvSeekFlag flags)
 		{
+			if ((stream_Index < -1) || (stream_Index >= (c_int)s.Nb_Streams))
+				return Error.EINVAL;
+
 			if ((Demux.FFIFmt(s.IFormat).Read_Seek2 != null) && (Demux.FFIFmt(s.IFormat).Read_Seek == null))
 			{
 				int64_t min_Ts = int64_t.MinValue, max_Ts = int64_t.MaxValue;
@@ -539,12 +542,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 				if ((stream_Index == -1) && (s.Nb_Streams == 1))
 				{
-					AvRational time_Base = s.Streams[0].Time_Base;
-
-					ts = Mathematics.Av_Rescale_Q(ts, UtilConstants.Av_Time_Base_Q, time_Base);
-					min_Ts = Mathematics.Av_Rescale_Rnd(min_Ts, time_Base.Den, time_Base.Num * (int64_t)UtilConstants.Av_Time_Base, AvRounding.Up | AvRounding.Pass_MinMax);
-					max_Ts = Mathematics.Av_Rescale_Rnd(max_Ts, time_Base.Den, time_Base.Num * (int64_t)UtilConstants.Av_Time_Base, AvRounding.Down | AvRounding.Pass_MinMax);
-
+					FF_Rescale_Interval(UtilConstants.Av_Time_Base_Q, s.Streams[0].Time_Base, ref min_Ts, ref ts, ref max_Ts);
 					stream_Index = 0;
 				}
 
@@ -615,6 +613,30 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 				sti.Skip_Samples = 0;
 			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Rescales a timestamp and the endpoints of an interval to which
+		/// the temstamp belongs, from a timebase `tb_in` to a timebase
+		/// `tb_out`.
+		///
+		/// The upper (lower) bound of the output interval is rounded up
+		/// (down) such that the output interval always falls within the input
+		/// interval. The timestamp is rounded to the nearest integer and
+		/// halfway cases away from zero, then clamped to the output interval
+		/// </summary>
+		/********************************************************************/
+		public static void FF_Rescale_Interval(AvRational tb_In, AvRational tb_Out, ref int64_t min_Ts, ref int64_t ts, ref int64_t max_Ts)
+		{
+			ts = Mathematics.Av_Rescale_Q(ts, tb_In, tb_Out);
+			min_Ts = Mathematics.Av_Rescale_Q_Rnd(min_Ts, tb_In, tb_Out, AvRounding.Up | AvRounding.Pass_MinMax);
+			max_Ts = Mathematics.Av_Rescale_Q_Rnd(max_Ts, tb_In, tb_Out, AvRounding.Down | AvRounding.Pass_MinMax);
+
+			// Rounding to the nearest can take the target out of the interval
+			ts = Macros.FFMax(Macros.FFMin(ts, max_Ts), min_Ts);
 		}
 
 		#region Private methods

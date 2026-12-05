@@ -3,7 +3,6 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Polycode.NostalgicPlayer.Kit.C;
@@ -28,8 +27,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 		private delegate bool Test_Delegate(AvCodec codec);
 
-		private static readonly pthread_once_t av_Codec_Static_Init_Done = CThread.pthread_once_init();
-
 		/********************************************************************/
 		/// <summary>
 		/// Iterate over all registered codecs
@@ -37,8 +34,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/********************************************************************/
 		public static IEnumerable<AvCodec> Av_Codec_Iterate()
 		{
-			CThread.pthread_once(av_Codec_Static_Init_Done, Av_Codec_Init_Static);
-
 			return codec_List.Select(c => c.P);
 		}
 
@@ -79,43 +74,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		}
 
 		#region Private methods
-		/********************************************************************/
-		/// <summary>
-		/// 
-		/// </summary>
-		/********************************************************************/
-		private static void Av_Codec_Init_Static()
-		{
-			foreach (FFCodec codec in codec_List)
-			{
-				if (codec.Get_Supported_Config == null)
-					continue;
-
-				switch (codec.P.Type)
-				{
-					case AvMediaType.Video:
-						throw new NotImplementedException("Codecs of type video not supported");
-
-					case AvMediaType.Audio:
-					{
-						object value;
-
-						codec.Get_Supported_Config(null, codec.P, AvCodecConfig.Sample_Format, 0, out value, out _);
-						codec.P.Sample_Fmts = (AvSampleFormat[])value;
-
-						codec.Get_Supported_Config(null, codec.P, AvCodecConfig.Sample_Rate, 0, out value, out _);
-						codec.P.Supported_SampleRates = (CPointer<c_int>)value;
-
-						codec.Get_Supported_Config(null, codec.P, AvCodecConfig.Channel_Layout, 0, out value, out _);
-						codec.P.Ch_Layouts = (CPointer<AvChannelLayout>)value;
-						break;
-					}
-				}
-			}
-		}
-
-
-
 		/********************************************************************/
 		/// <summary>
 		/// 

@@ -64,6 +64,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new AvOption("skip_manual", "do not skip samples and export skip information as frame side data", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvCodecFlag2.Skip_Manual }, c_int.MinValue, c_int.MaxValue, A | D, "flags2"),
 			new AvOption("ass_ro_flush_noop", "do not reset ASS ReadOrder field on flush", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvCodecFlag2.Ro_Flush_Noop }, c_int.MinValue, c_int.MaxValue, S | D, "flags2"),
 			new AvOption("icc_profiles", "generate/parse embedded ICC profiles from/to colorimetry tags", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvCodecFlag2.Icc_Profiles }, c_int.MinValue, c_int.MaxValue, S | D, "flags2"),
+			new AvOption("fixed_frame_size", "Force a fixed frame size", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvCodecFlag2.Fixed_Frame_Size }, c_int.MinValue, c_int.MaxValue, A | E, "flags2"),
 			new AvOption("export_side_data", "Export metadata as side data", nameof(AvCodecContext.Export_Side_Data), AvOptionType.Flags, new AvOption.DefaultValueUnion { I64 = Default }, 0, c_uint.MaxValue, A | V | S | D | E, "export_side_data"),
 			new AvOption("mvs", "export motion vectors through frame side data", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvCodecExportData.Mvs }, c_int.MinValue, c_int.MaxValue, V | D, "export_side_data"),
 			new AvOption("prft", "export Producer Reference Time through packet side data", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvCodecExportData.Prft }, c_int.MinValue, c_int.MaxValue, A | V | S | E, "export_side_data"),
@@ -101,6 +102,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new AvOption("ms", "work around various bugs in Microsoft's broken decoders", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFBug.Ms }, c_int.MinValue, c_int.MaxValue, V | D, "bug"),
 			new AvOption("trunc", "truncated frames", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFBug.Truncated }, c_int.MinValue, c_int.MaxValue, V | D, "bug"),
 			new AvOption("iedge", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFBug.IEdge }, c_int.MinValue, c_int.MaxValue, V | D, "bug"),
+			new AvOption("h264_dp_nnz", "H.264 nC derivation for partitioned slices (autodetected)", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFBug.H264_Dp_Nnz }, c_int.MinValue, c_int.MaxValue, V | D, "bug"),
 			new AvOption("strict", "how strictly to follow the standards", nameof(AvCodecContext.Strict_Std_Compliance), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = Default }, c_int.MinValue, c_int.MaxValue, A | V | D | E, "strict"),
 			new AvOption("very", "strictly conform to a older more strict version of the spec or reference software", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFCompliance.Very_Strict }, c_int.MinValue, c_int.MaxValue, A | V | D | E, "strict"),
 			new AvOption("strict", "strictly conform to all the things in the spec no matter what the consequences", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFCompliance.Strict }, c_int.MinValue, c_int.MaxValue, A | V | D | E, "strict"),
@@ -119,7 +121,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new AvOption("aggressive", "consider things that a sane encoder should not do as an error", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)(AvEf.Aggressive | AvEf.Compliant | AvEf.Careful) }, c_int.MinValue, c_int.MaxValue, A | V | S | D | E, "err_detect"),
 			new AvOption("has_b_frames", null, nameof(AvCodecContext.Has_B_Frames), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = Default }, 0, c_int.MaxValue, AvOptFlag.None),
 			new AvOption("block_align", null, nameof(AvCodecContext.Block_Align), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = Default }, 0, c_int.MaxValue, AvOptFlag.None),
-			new AvOption("rc_override_count", null, nameof(AvCodecContext.Rc_Override_Count), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = Default }, c_int.MinValue, c_int.MaxValue, AvOptFlag.None),
+			new AvOption("rc_override_count", null, nameof(AvCodecContext.Rc_Override_Count), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = Default }, c_int.MinValue, c_int.MaxValue, AvOptFlag.Readonly),
 			new AvOption("maxrate", "maximum bitrate (in bits/s). Used for VBV together with bufsize.", nameof(AvCodecContext.Rc_Max_Rate), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = Default }, 0, c_int.MaxValue, V | A | E),
 			new AvOption("minrate", "minimum bitrate (in bits/s). Most useful in setting up a CBR encode. It is of little use otherwise.", nameof(AvCodecContext.Rc_Min_Rate), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = Default }, c_int.MinValue, c_int.MaxValue, V | A | E),
 			new AvOption("bufsize", "set ratecontrol buffer size (in bits)", nameof(AvCodecContext.Rc_Buffer_Size), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = Default }, c_int.MinValue, c_int.MaxValue, A | V | E),
@@ -133,6 +135,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new AvOption("altivec", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFDct.Altivec }, c_int.MinValue, c_int.MaxValue, V | E, "dct"),
 			new AvOption("faan", "floating point AAN DCT", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFDct.Faan }, c_int.MinValue, c_int.MaxValue, V | E, "dct"),
 			new AvOption("neon", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFDct.Neon }, c_int.MinValue, c_int.MaxValue, V | E, "dct"),
+			new AvOption("rvv", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)FFDct.Rvv }, c_int.MinValue, c_int.MaxValue, V | E, "dct"),
 			new AvOption("lumi_mask", "compresses bright areas stronger than medium ones", nameof(AvCodecContext.Lumi_Masking), AvOptionType.Float, new AvOption.DefaultValueUnion { Dbl = 0 }, -CMath.FLT_MAX, CMath.FLT_MAX, V | E),
 			new AvOption("tcplx_mask", "temporal complexity masking", nameof(AvCodecContext.Temporal_Cplx_Masking), AvOptionType.Float, new AvOption.DefaultValueUnion { Dbl = 0 }, -CMath.FLT_MAX, CMath.FLT_MAX, V | E),
 			new AvOption("scplx_mask", "spatial complexity masking", nameof(AvCodecContext.Spatial_Cplx_Masking), AvOptionType.Float, new AvOption.DefaultValueUnion { Dbl = 0 }, -CMath.FLT_MAX, CMath.FLT_MAX, V | E),
@@ -223,6 +226,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new AvOption("mblmax", "maximum macroblock Lagrange factor (VBR)", nameof(AvCodecContext.Mb_LMax), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = AvUtil.FF_Qp2Lambda * 31 }, 1, AvUtil.FF_Lambda_Max, V | E),
 			new AvOption("skip_loop_filter", "skip loop filtering process for the selected frames", nameof(AvCodecContext.Skip_Loop_Filter), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = (int64_t)AvDiscard.Default }, c_int.MinValue, c_int.MaxValue, V | D, "avdiscard"),
 			new AvOption("skip_idct", "skip IDCT/dequantization for the selected frames", nameof(AvCodecContext.Skip_Idct), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = (int64_t)AvDiscard.Default }, c_int.MinValue, c_int.MaxValue, V | D, "avdiscard"),
+			new AvOption("skip_pred", "skip prediction for the selected frames", nameof(AvCodecContext.Skip_Pred), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = (int64_t)AvDiscard.Default }, c_int.MinValue, c_int.MaxValue, V | D, "avdiscard"),
 			new AvOption("skip_frame", "skip decoding for the selected frames", nameof(AvCodecContext.Skip_Frame), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = (int64_t)AvDiscard.Default }, c_int.MinValue, c_int.MaxValue, V | D, "avdiscard"),
 			new AvOption("none", "discard no frame", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvDiscard.None }, c_int.MinValue, c_int.MaxValue, V | D, "avdiscard"),
 			new AvOption("default", "discard useless frames", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvDiscard.Default }, c_int.MinValue, c_int.MaxValue, V | D, "avdiscard"),
@@ -376,16 +380,23 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new AvOption("extra_hw_frames", "Number of extra hardware frames to allocate for the user", nameof(AvCodecContext.Extra_Hw_Frames), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = -1 }, -1, c_int.MaxValue, V | D),
 			new AvOption("discard_damaged_percentage", "Percentage of damaged samples to discard a frame", nameof(AvCodecContext.Discard_Damaged_Percentage), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = 95 }, 0, 100, V | D),
 			new AvOption("side_data_prefer_packet", "Comma-separated list of side data types for which user-supplied (container) data is preferred over coded bytestream", nameof(AvCodecContext.Side_Data_Prefer_Packet), AvOptionType.Int | AR, new AvOption.DefaultValueUnion { I64 = -1 }, -1, c_int.MaxValue, V | A | S | D, "side_data_pkt"),
-			new AvOption("replaygain", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.ReplayGain }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("displaymatrix", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.DisplayMatrix }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("spherical", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.Spherical }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("stereo3d", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.Stereo3D }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("audio_service_type", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.Audio_Service_Type }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("mastering_display_metadata", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.Mastering_Display_Metadata }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("content_light_level", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.Content_Light_Level }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("icc_profile", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.Icc_Profile }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
-			new AvOption("exif", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvPacketSideDataType.Exif }, c_int.MinValue, c_int.MaxValue, A | D, "side_data_pkt"),
+			.. Packet_Internal.FF_Packet_Side_Data_Handles(Side_Data_Pkt_Const),
+
+			// FFCodecContext options
+			new AvOption("lcevc-dec-params", "Configure liblcevc-dec using a :-separated list of key=value parameters", nameof(FFCodecContext.Lcevc_Params), AvOptionType.Dict, new AvOption.DefaultValueUnion(), 0, 0, V | D),
 			new AvOption()
 		];
+
+		#region Private methods
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		private static AvOption Side_Data_Pkt_Const(AvPacketSideDataType pkt_Type, string handle)
+		{
+			return new AvOption(handle, null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)pkt_Type }, c_int.MinValue, c_int.MaxValue, V | A | S | D, "side_data_pkt");
+		}
+		#endregion
 	}
 }

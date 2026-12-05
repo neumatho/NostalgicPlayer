@@ -231,6 +231,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			if ((par.Codec_Id == AvCodecId.Adpcm_G726) && (par.Sample_Rate != 0))
 				par.Bits_Per_Coded_Sample = (c_int)(par.Bit_Rate / par.Sample_Rate);
 
+			if ((par.Codec_Id == AvCodecId.Adpcm_Rhetorex) && (par.Bits_Per_Coded_Sample == 3))
+				par.Sample_Rate = (c_int)(par.Sample_Rate * 3L / 4);
+
 			// Ignore WAVEFORMATEXTENSIBLE layout if different from channel count
 			if (channels != par.Ch_Layout.Nb_Channels)
 			{
@@ -238,6 +241,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 				par.Ch_Layout.Order = AvChannelOrder.Unspec;
 				par.Ch_Layout.Nb_Channels = channels;
+			}
+
+			int64_t expected_BitRate = Compute_BitRate(par);
+
+			if ((expected_BitRate != 0) && ((par.Bit_Rate / 8) != (expected_BitRate / 8)))
+			{
+				Log.Av_Log(s, Log.Av_Log_Warning, "nAvgBytesPerSec %lld inconsistent with other fields (expected %lld), overriding.\n", par.Bit_Rate / 8, expected_BitRate / 8);
+
+				par.Bit_Rate = expected_BitRate;
 			}
 
 			return 0;
@@ -283,6 +295,62 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			}
 
 			return AvCodecId.None;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Compute the expected bit_rate for codecs with a deterministic
+		/// block structure. Returns 0 when the codec is not handled or the
+		/// parameters are not sufficient to derive a reliable value
+		/// </summary>
+		/********************************************************************/
+		private static int64_t Compute_BitRate(AvCodecParameters par)
+		{
+			if ((par.Sample_Rate <= 0) || (par.Block_Align <= 0) || (par.Ch_Layout.Nb_Channels <= 0))
+				return 0;
+
+			switch (par.Codec_Id)
+			{
+				case AvCodecId.Pcm_S8:
+				case AvCodecId.Pcm_U8:
+				case AvCodecId.Pcm_S16Le:
+				case AvCodecId.Pcm_S16Be:
+				case AvCodecId.Pcm_U16Le:
+				case AvCodecId.Pcm_U16Be:
+				case AvCodecId.Pcm_S24Le:
+				case AvCodecId.Pcm_S24Be:
+				case AvCodecId.Pcm_S32Le:
+				case AvCodecId.Pcm_S32Be:
+				case AvCodecId.Pcm_S64Le:
+				case AvCodecId.Pcm_F32Le:
+				case AvCodecId.Pcm_F64Le:
+				case AvCodecId.Pcm_Alaw:
+				case AvCodecId.Pcm_Mulaw:
+				{
+					c_int block_Align = ((par.Bits_Per_Coded_Sample + 7) / 8) * par.Ch_Layout.Nb_Channels;
+
+					if (par.Block_Align != block_Align)
+						return 0;
+
+					return (int64_t)par.Sample_Rate * block_Align * 8;
+				}
+
+				case AvCodecId.Adpcm_Ms:
+				case AvCodecId.Adpcm_Ima_Wav:
+				{
+					c_int frame_Size = LibAvCodec.Utils_Codec.Av_Get_Audio_Frame_Duration2(par, par.Block_Align);
+
+					if (frame_Size <= 0)
+						return 0;
+
+					return 8L * par.Sample_Rate * par.Block_Align / frame_Size;
+				}
+
+				default:
+					return 0;
+			}
 		}
 
 

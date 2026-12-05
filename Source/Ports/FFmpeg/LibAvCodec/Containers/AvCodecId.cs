@@ -581,6 +581,16 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		Apv,
 		/// <summary></summary>
 		Prores_Raw,
+		/// <summary></summary>
+		JpegXs,
+		/// <summary></summary>
+		WebP_Anim,
+		/// <summary></summary>
+		Astc,
+		/// <summary></summary>
+		Rw2,
+		/// <summary></summary>
+		Imm6,
 
 		//
 		// Various PCM "codecs"
@@ -662,6 +672,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		Pcm_Vidc,
 		/// <summary></summary>
 		Pcm_Sga,
+		/// <summary></summary>
+		Pcm_Dvda,
 
 		//
 		// Various ADPCM codecs
@@ -792,6 +804,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		Adpcm_Circus,
 		/// <summary></summary>
 		Adpcm_Ima_Escape,
+		/// <summary></summary>
+		Adpcm_Rhetorex,
+		/// <summary></summary>
+		Adpcm_Ima_Citrix,
 
 		//
 		// AMR
@@ -1056,6 +1072,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		G728,
 		/// <summary></summary>
 		Ahx,
+		/// <summary></summary>
+		Apple_Apac,
 
 		//
 		// Subtitle codecs
@@ -1153,6 +1171,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		Lcevc,
 		/// <summary></summary>
 		Smpte_436M_Anc,
+		/// <summary></summary>
+		Itut_T35,
 
 		/// <summary></summary>
 		Probe = 0x19000,				// codec_id is not known (like AV_CODEC_ID_NONE) but lavf should attempt to identify it

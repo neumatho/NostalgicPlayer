@@ -21,5 +21,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// 
 		/// </summary>
 		public readonly CPointer<char> Value = null;
+
+		/// <summary>
+		/// 
+		/// </summary>
+		public readonly c_int Flags = 0;
 	}
 }

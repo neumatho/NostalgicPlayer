@@ -34,6 +34,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			new SideDataMap(AvPacketSideDataType.Ambient_Viewing_Environment, AvFrameSideDataType.Ambient_Viewing_Environment),
 			new SideDataMap(AvPacketSideDataType._3D_Reference_Displays, AvFrameSideDataType._3D_Reference_Displays),
 			new SideDataMap(AvPacketSideDataType.Exif, AvFrameSideDataType.Exif),
+			new SideDataMap(AvPacketSideDataType.Gain_Map_Params, AvFrameSideDataType.Gain_Map_Params),
 			new SideDataMap(AvPacketSideDataType.Nb, 0)
 		];
 
@@ -362,6 +363,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			{
 				if (avCtx.Bit_Rate == 0)
 					avCtx.Bit_Rate = Get_Bit_Rate(avCtx);
+
+				if ((avCtx.Codec_Type == AvMediaType.Audio) && (avCtx.Frame_Size == 0) && ((avCtx.Flags2 & AvCodecFlag2.Fixed_Frame_Size) != 0))
+				{
+					Log.Av_Log(avCtx, Log.Av_Log_Error, "Fixed frame size requested but no frame_size value set\n");
+
+					ret = Error.EINVAL;
+					goto Free_And_End;
+				}
 
 				avci.Skip_Samples = avCtx.Delay;
 

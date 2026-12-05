@@ -77,6 +77,26 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 		/********************************************************************/
 		/// <summary>
+		/// Get the count of continuous non zero chars starting from the
+		/// beginning
+		/// </summary>
+		/********************************************************************/
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static size_t Av_Strnlen(CPointer<char> s, size_t len)
+		{
+			size_t i;
+
+			for (i = 0; (i < len) && (s[i] != '\0'); i++)
+			{
+			}
+
+			return i;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Return non-zero if pfx is a prefix of str. If it is, *ptr is set
 		/// to the address of the first character in str after the prefix
 		/// </summary>

@@ -38,6 +38,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			arr[(c_int)AvFrameSideDataType.S12M_TimeCode] = new AvSideDataDescriptor("SMPTE 12-1 timecode", AvSideDataProps.None);
 			arr[(c_int)AvFrameSideDataType.Dynamic_Hdr_Plus] = new AvSideDataDescriptor("HDR Dynamic Metadata SMPTE2094-40 (HDR10+)", AvSideDataProps.Color_Dependent);
 			arr[(c_int)AvFrameSideDataType.Dynamic_Hdr_Vivid] = new AvSideDataDescriptor("HDR Dynamic Metadata CUVA 005.1 2021 (Vivid)", AvSideDataProps.Color_Dependent);
+			arr[(c_int)AvFrameSideDataType.Dynamic_Hdr_Smpte_2094_App5] = new AvSideDataDescriptor("HDR Dynamic Metadata SMPTE2094-50", AvSideDataProps.Color_Dependent);
 			arr[(c_int)AvFrameSideDataType.Regions_Of_Interest] = new AvSideDataDescriptor("Regions Of Interest", AvSideDataProps.Size_Dependent);
 			arr[(c_int)AvFrameSideDataType.Video_Enc_Params] = new AvSideDataDescriptor("Video encoding parameters", AvSideDataProps.None);
 			arr[(c_int)AvFrameSideDataType.Film_Grain_Params] = new AvSideDataDescriptor("Film grain parameters", AvSideDataProps.None);
@@ -59,6 +60,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			arr[(c_int)AvFrameSideDataType.Sei_Unregistered] = new AvSideDataDescriptor("H.26[45] User Data Unregistered SEI message", AvSideDataProps.Multi);
 			arr[(c_int)AvFrameSideDataType.Video_Hint] = new AvSideDataDescriptor("Encoding video hint", AvSideDataProps.Size_Dependent);
 			arr[(c_int)AvFrameSideDataType._3D_Reference_Displays] = new AvSideDataDescriptor("3D Reference Displays Information", AvSideDataProps.Global);
+			arr[(c_int)AvFrameSideDataType.Iamf_Mix_Gain_Param] = new AvSideDataDescriptor("IAMF Mix Gain Parameter Data", AvSideDataProps.None);
+			arr[(c_int)AvFrameSideDataType.Iamf_Demixing_Info_Param] = new AvSideDataDescriptor("IAMF Demixing Info Parameter Data", AvSideDataProps.Channel_Dependent);
+			arr[(c_int)AvFrameSideDataType.Iamf_Recon_Gain_Info_Param] = new AvSideDataDescriptor("IAMF Recon Gain Info Parameter Data", AvSideDataProps.None);
+			arr[(c_int)AvFrameSideDataType.Raw_Color_Params] = new AvSideDataDescriptor("RAW camera color parameters", AvSideDataProps.Global | AvSideDataProps.Color_Dependent);
+			arr[(c_int)AvFrameSideDataType.Downmix_Matrix] = new AvSideDataDescriptor("Downmix Matrix", AvSideDataProps.Channel_Dependent);
+			arr[(c_int)AvFrameSideDataType.Gain_Map_Params] = new AvSideDataDescriptor("Gain map parameters", AvSideDataProps.Global | AvSideDataProps.Color_Dependent);
 
 			return arr;
 		}

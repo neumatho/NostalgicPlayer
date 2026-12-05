@@ -163,6 +163,9 @@
     <Project Path="Ports/Tests/FFmpeg/FFmpegTest/FFmpegTest.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
+    <Project Path="Ports/Tests/FFmpeg/LibAvCodec.Test/LibAvCodec.Test.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
     <Project Path="Ports/Tests/FFmpeg/LibAvUtil.Test/LibAvUtil.Test.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>

@@ -61,6 +61,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			// go forward while we are in this function
 			Async_Unlock(fCtx);
 
+			if (avCtx.Internal.Draining_Done != 0)
+			{
+				ret = Error.EOF;
+				goto Finish;
+			}
+
 			// Submit packets to threads while there are no buffered results to return
 			while ((fCtx.Df.Nb_F == 0) && (fCtx.Result == 0))
 			{
@@ -239,6 +245,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				PThread.FF_PThread_Free(p, per_Thread_Fields);
 				Packet.Av_Packet_Free(ref p.AvPkt);
 
+				Channel_Layout.Av_Channel_Layout_Uninit(ctx.Ch_Layout);
 				Mem.Av_FreeP(ref p.AvCtx);
 			}
 
@@ -750,6 +757,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			dst.Skip_Loop_Filter = src.Skip_Loop_Filter;
 			dst.Skip_Idct = src.Skip_Idct;
+			dst.Skip_Pred = src.Skip_Pred;
 			dst.Skip_Frame = src.Skip_Frame;
 
 			dst.Frame_Num = src.Frame_Num;
@@ -815,6 +823,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 					if (ret != 0)
 					{
+						// No packet was submitted and the thread indices did not advance,
+						// so retrying the drain packet can repeat this error forever
+						if (user_AvCtx.Internal.Draining != 0)
+							user_AvCtx.Internal.Draining_Done = 1;
+
 						CThread.pthread_mutex_unlock(p.Mutex);
 
 						return ret;
@@ -888,9 +901,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			if (copy == null)
 				return Error.ENOMEM;
 
+			copy.Internal = null;
 			copy.Priv_Data = null;
 			copy.Decoded_Side_Data.SetToNull();
 			copy.Nb_Decoded_Side_Data = 0;
+			copy.Ch_Layout = new AvChannelLayout();
 
 			// From now on, this PerThreadContext will be cleaned up by
 			// ff_frame_thread_free in case of errors
@@ -898,6 +913,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			p.Parent = fCtx;
 			p.AvCtx = copy;
+
+			err = Channel_Layout.Av_Channel_Layout_Copy(copy.Ch_Layout, avCtx.Ch_Layout);
+
+			if (err < 0)
+				return err;
 
 			copy.Internal = Decode.FF_Decode_Internal_Alloc();
 
@@ -970,7 +990,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			p.Thread_Init = ThreadFlag.Needs_Close;
 
 			if (first != 0)
-				Update_Context_From_Thread(avCtx, copy, 1);
+			{
+				err = Update_Context_From_Thread(avCtx, copy, 1);
+
+				if (err < 0)
+					return err;
+			}
 
 			AvCodecContext src = first != 0 ? copy : avCtx;
 			AvCodecContext dst = first != 0 ? avCtx : copy;

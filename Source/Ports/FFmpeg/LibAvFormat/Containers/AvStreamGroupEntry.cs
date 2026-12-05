@@ -3,21 +3,26 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
+namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 {
 	/// <summary>
 	/// 
 	/// </summary>
-	public class PacketListEntry
+	public class AvStreamGroupEntry
 	{
 		/// <summary>
 		/// 
 		/// </summary>
-		public PacketListEntry Next;
+		public AvStreamGroupEntryType Type;
 
 		/// <summary>
-		/// 
+		/// Anonymous union in the original
 		/// </summary>
-		public readonly AvPacket Pkt = new AvPacket();
+		public AvStream Stream;
+
+		/// <summary>
+		/// Anonymous union in the original
+		/// </summary>
+		public AvStreamGroup Stream_Group;
 	}
 }

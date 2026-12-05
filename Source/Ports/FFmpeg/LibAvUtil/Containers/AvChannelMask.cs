@@ -171,7 +171,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		FivePointOnePointFour_Back = FivePointOnePointTwo | AvChannelFlags.Top_Back_Left | AvChannelFlags.Top_Back_Right,
+		FivePointOnePointFour = FivePointOnePointTwo | AvChannelFlags.Top_Back_Left | AvChannelFlags.Top_Back_Right,
+
+		/// <summary>
+		///
+		/// </summary>
+		FivePointOnePointSix = FivePointOnePointFour | AvChannelFlags.Top_Front_Center | AvChannelFlags.Top_Center,
 
 		/// <summary>
 		/// 
@@ -181,7 +186,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		SevenPointOnePointFour_Back = SevenPointOnePointTwo | AvChannelFlags.Top_Back_Left | AvChannelFlags.Top_Back_Right,
+		SevenPointOnePointFour = SevenPointOnePointTwo | AvChannelFlags.Top_Back_Left | AvChannelFlags.Top_Back_Right,
+
+		/// <summary>
+		///
+		/// </summary>
+		SevenPointOnePointSix = SevenPointOnePointFour | AvChannelFlags.Top_Front_Center | AvChannelFlags.Top_Center,
 
 		/// <summary>
 		/// 
@@ -191,12 +201,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		NinePointOnePointFour_Back = SevenPointOnePointFour_Back | AvChannelFlags.Front_Left_Of_Center | AvChannelFlags.Front_Right_Of_Center,
+		NinePointOnePointFour = SevenPointOnePointFour | AvChannelFlags.Front_Left_Of_Center | AvChannelFlags.Front_Right_Of_Center,
 
 		/// <summary>
-		/// 
+		///
 		/// </summary>
-		NinePointOnePointSix = NinePointOnePointFour_Back | AvChannelFlags.Top_Side_Left | AvChannelFlags.Top_Side_Right,
+		NinePointOnePointSix = NinePointOnePointFour | AvChannelFlags.Top_Side_Left | AvChannelFlags.Top_Side_Right,
 
 		/// <summary>
 		/// 
@@ -219,7 +229,22 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		TwentyTwoPointTwo = NinePointOnePointSix | AvChannelFlags.Back_Center | AvChannelFlags.Low_Frequency_2 | AvChannelFlags.Top_Front_Center | AvChannelFlags.Top_Center | AvChannelFlags.Top_Back_Center | AvChannelFlags.Bottom_Front_Center | AvChannelFlags.Bottom_Front_Left | AvChannelFlags.Bottom_Front_Right,
 
 		/// <summary>
-		/// 
+		/// Deprecated
+		/// </summary>
+		FivePointOnePointFour_Back = FivePointOnePointFour,
+
+		/// <summary>
+		/// Deprecated
+		/// </summary>
+		SevenPointOnePointFour_Back = SevenPointOnePointFour,
+
+		/// <summary>
+		/// Deprecated
+		/// </summary>
+		NinePointOnePointFour_Back = NinePointOnePointFour,
+
+		/// <summary>
+		/// Deprecated
 		/// </summary>
 		SevenPointOne_Top_Back = FivePointOnePointTwo_Back
 	}

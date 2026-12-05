@@ -4,6 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using Polycode.NostalgicPlayer.Kit.C;
+using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers;
 using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers;
 using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Interfaces;
 
@@ -89,5 +90,39 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		/// - muxing: may be set by the caller before avformat_write_header()
 		/// </summary>
 		public c_int Disposition;
+
+		/// <summary>
+		/// Number of elements in AVStreamGroup.entries.
+		///
+		/// Set by avformat_stream_group_add_stream() or avformat_stream_group_add_stream_group(),
+		/// must not be modified by any other code
+		/// </summary>
+		public c_uint Nb_Entries;
+
+		/// <summary>
+		/// A list of streams or child groups in the group. New entries are created with
+		/// or avformat_stream_group_add_stream() or avformat_stream_group_add_stream_group().
+		///
+		/// - demuxing: entries are created by libavformat on group creation.
+		///             If AVFMTCTX_NOHEADER is set in ctx_flags, then new entries may also
+		///             appear in av_read_frame().
+		/// - muxing: entries are created by the user before avformat_write_header().
+		///
+		/// Freed by libavformat in avformat_free_context()
+		/// </summary>
+		public CPointer<AvStreamGroupEntry> Entries;
+
+		/// <summary>
+		/// Additional data associated with the group.
+		///
+		/// Should be allocated with av_packet_side_data_new() or
+		/// av_packet_side_data_add(), and will be freed by avformat_free_context()
+		/// </summary>
+		public CPointer<AvPacketSideData> Coded_Side_Data;
+
+		/// <summary>
+		/// Amount of entries in coded_side_data
+		/// </summary>
+		public c_int Nb_Coded_Side_Data;
 	}
 }

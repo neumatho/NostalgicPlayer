@@ -173,7 +173,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 		/********************************************************************/
 		public static c_int Swr_Init(SwrContext s)
 		{
-			c_int ret;
+			c_int ret, mixing;
 			CPointer<char> l1 = new CPointer<char>(1024);
 			CPointer<char> l2 = new CPointer<char>(1024);
 
@@ -203,6 +203,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 			if (s.Out_Sample_Rate <= 0)
 			{
 				Log.Av_Log(s, Log.Av_Log_Error, "Requested output sample rate %d is invalid\n", s.Out_Sample_Rate);
+
+				return Error.EINVAL;
+			}
+
+			if ((s.Out_Sample_Fmt == AvSampleFormat.Dsd) && !((s.In_Sample_Fmt == AvSampleFormat.Dsd) && (s.In_Sample_Rate == s.Out_Sample_Rate) && ((s.Flags & SwrFlag.Resample) == 0)))
+			{
+				Log.Av_Log(s, Log.Av_Log_Error, "Conversion to DSD is not supported\n");
 
 				return Error.EINVAL;
 			}
@@ -262,19 +269,44 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 
 			s.Rematrix = (Channel_Layout.Av_Channel_Layout_Compare(s.Out_Ch_Layout, s.In_Ch_Layout) != 0) || (s.Rematrix_Volume != 1.0f) || (s.Rematrix_Custom != 0) ? 1 : 0;
 
+			Channel_Layout.Av_Channel_Layout_Describe(s.Out_Ch_Layout, l2, (size_t)l2.Length);
+			Channel_Layout.Av_Channel_Layout_Describe(s.In_Ch_Layout, l1, (size_t)l1.Length);
+
+			if (((s.Out_Ch_Layout.Order == AvChannelOrder.Unspec) || (s.In_Ch_Layout.Order == AvChannelOrder.Unspec)) && (s.Used_Ch_Layout.Nb_Channels != s.Out.Ch_Count) && (s.Rematrix_Custom == 0))
+			{
+				Log.Av_Log(s, Log.Av_Log_Error, "Rematrix is needed between %s and %s but there is not enough information to do it\n", l1, l2);
+
+				return Error.EINVAL;
+			}
+
+			// A matrix that only copies channels leaves the samples as they are,
+			// so the format in between is selected like without a matrix
+			mixing = 0;
+
+			if (s.Rematrix != 0)
+			{
+				mixing = Rematrix.Swri_Rematrix_Build(s);
+
+				if (mixing < 0)
+					return mixing;
+			}
+
 			if (s.Int_Sample_Fmt == AvSampleFormat.None)
 			{
+				// DSD to PCM conversion is done in floating point
+				if ((s.In_Sample_Fmt == AvSampleFormat.Dsd) && (s.Out_Sample_Fmt != AvSampleFormat.Dsd))
+					s.Int_Sample_Fmt = AvSampleFormat.FltP;
 				// 16 bit or less to 16 bit or less with the same sample rate
-				if ((SampleFmt.Av_Get_Bytes_Per_Sample(s.In_Sample_Fmt) <= 2) && (SampleFmt.Av_Get_Bytes_Per_Sample(s.Out_Sample_Fmt) <= 2) && (s.Out_Sample_Rate == s.In_Sample_Rate))
+				else if ((SampleFmt.Av_Get_Bytes_Per_Sample(s.In_Sample_Fmt) <= 2) && (SampleFmt.Av_Get_Bytes_Per_Sample(s.Out_Sample_Fmt) <= 2) && (s.Out_Sample_Rate == s.In_Sample_Rate))
 				{
 					s.Int_Sample_Fmt = AvSampleFormat.S16P;
 				}
 				// 8 -> 8, 16 -> 8, 8 -> 16
 				else if ((SampleFmt.Av_Get_Bytes_Per_Sample(s.In_Sample_Fmt) + SampleFmt.Av_Get_Bytes_Per_Sample(s.Out_Sample_Fmt) <= 3))
 					s.Int_Sample_Fmt = AvSampleFormat.S16P;
-				else if ((SampleFmt.Av_Get_Bytes_Per_Sample(s.In_Sample_Fmt) <= 2) && (s.Rematrix == 0) && (s.Out_Sample_Rate == s.In_Sample_Rate) && ((s.Flags & SwrFlag.Resample) == 0))
+				else if ((SampleFmt.Av_Get_Bytes_Per_Sample(s.In_Sample_Fmt) <= 2) && (mixing == 0) && (s.Out_Sample_Rate == s.In_Sample_Rate) && ((s.Flags & SwrFlag.Resample) == 0))
 					s.Int_Sample_Fmt = AvSampleFormat.S16P;
-				else if ((SampleFmt.Av_Get_Planar_Sample_Fmt(s.In_Sample_Fmt) == AvSampleFormat.S32P) && (SampleFmt.Av_Get_Planar_Sample_Fmt(s.Out_Sample_Fmt) == AvSampleFormat.S32P) && (s.Rematrix == 0) && (s.Out_Sample_Rate == s.In_Sample_Rate) && ((s.Flags & SwrFlag.Resample) == 0) && (s.Engine != SwrEngine.Soxr))
+				else if ((SampleFmt.Av_Get_Planar_Sample_Fmt(s.In_Sample_Fmt) == AvSampleFormat.S32P) && (SampleFmt.Av_Get_Planar_Sample_Fmt(s.Out_Sample_Fmt) == AvSampleFormat.S32P) && (mixing == 0) && (s.Out_Sample_Rate == s.In_Sample_Rate) && ((s.Flags & SwrFlag.Resample) == 0) && (s.Engine != SwrEngine.Soxr))
 					s.Int_Sample_Fmt = AvSampleFormat.S32P;
 				else if (SampleFmt.Av_Get_Bytes_Per_Sample(s.In_Sample_Fmt) <= 4)
 					s.Int_Sample_Fmt = AvSampleFormat.FltP;
@@ -355,20 +387,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 				goto Fail;
 			}
 
-			Channel_Layout.Av_Channel_Layout_Describe(s.Out_Ch_Layout, l2, (size_t)l2.Length);
-			Channel_Layout.Av_Channel_Layout_Describe(s.In_Ch_Layout, l1, (size_t)l1.Length);
-
 			if ((s.In_Ch_Layout.Order != AvChannelOrder.Unspec) && (s.Used_Ch_Layout.Nb_Channels != s.In_Ch_Layout.Nb_Channels))
 			{
 				Log.Av_Log(s, Log.Av_Log_Error, "Input channel layout %s mismatches specified channel count %d\n", l1, s.Used_Ch_Layout.Nb_Channels);
-
-				ret = Error.EINVAL;
-				goto Fail;
-			}
-
-			if (((s.Out_Ch_Layout.Order == AvChannelOrder.Unspec) || (s.In_Ch_Layout.Order == AvChannelOrder.Unspec)) && (s.Used_Ch_Layout.Nb_Channels != s.Out.Ch_Count) && (s.Rematrix_Custom == 0))
-			{
-				Log.Av_Log(s, Log.Av_Log_Error, "Rematrix is needed between %s and %s but there is not enough information to do it\n", l1, l2);
 
 				ret = Error.EINVAL;
 				goto Fail;
@@ -389,7 +410,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 			{
 				s.Full_Convert = AudioConvert_.Swri_Audio_Convert_Alloc(s.Out_Sample_Fmt, s.In_Sample_Fmt, s.In.Ch_Count, null, 0);
 
-				return 0;
+				// Fall through to the generic path for conversions that have no
+				// direct implementation (e.g. DSD input to non-float output)
+				if (s.Full_Convert != null)
+					return 0;
 			}
 
 			s.In_Convert = AudioConvert_.Swri_Audio_Convert_Alloc(s.Int_Sample_Fmt, s.In_Sample_Fmt, s.Used_Ch_Layout.Nb_Channels, s.Channel_Map, 0);
@@ -397,7 +421,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 
 			if ((s.In_Convert == null) || (s.Out_Convert == null))
 			{
-				ret = Error.ENOMEM;
+				Log.Av_Log(s, Log.Av_Log_Error, "Cannot convert %s sample format to %s sample format\n", SampleFmt.Av_Get_Sample_Fmt_Name(s.In_Convert == null ? s.In_Sample_Fmt : s.Int_Sample_Fmt), SampleFmt.Av_Get_Sample_Fmt_Name(s.In_Convert == null ? s.Int_Sample_Fmt : s.Out_Sample_Fmt));
+
+				ret = Error.EINVAL;
 
 				goto Fail;
 			}
@@ -923,12 +949,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 						return out_Count;
 				}
 
-				if (midBuf != preOut)
+				if ((midBuf != preOut) && (out_Count != 0))
 					Rematrix.Swri_Rematrix(s, preOut, midBuf, out_Count, preOut == @out ? 1 : 0);
 			}
 			else
 			{
-				if (postIn != midBuf)
+				if ((postIn != midBuf) && (in_Count != 0))
 					Rematrix.Swri_Rematrix(s, midBuf, postIn, in_Count, midBuf == @out ? 1 : 0);
 
 				if (midBuf != preOut)

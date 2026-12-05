@@ -84,6 +84,19 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		/// <summary>
 		/// Add bitstream filters as requested by the muxer
 		/// </summary>
-		Auto_Bsf = 0x200000
+		Auto_Bsf = 0x200000,
+
+		/// <summary>
+		/// Also export ID3v2 COMM frames with a non-empty descriptor under the
+		/// descriptor as metadata key, next to the "comment-&lt;descriptor&gt;-&lt;lang&gt;" key.
+		///
+		/// Only applies to the ID3v2 tag read as container metadata, not to in-band
+		/// or timed ID3 tags.
+		///
+		/// Deprecated the bare descriptor key is ambiguous: a descriptor matching a
+		/// known tag name (e.g. "album") is written back as that tag. Use the
+		/// "comment-&lt;descriptor&gt;-&lt;lang&gt;" key instead
+		/// </summary>
+		Legacy_Id3v2_Comm_Keys = 0x400000
 	}
 }

@@ -225,7 +225,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 			// e.g. AVFMT_NOFILE formats will not have an AVIOContext
 			if ((s.Pb != null) && (Is_Id3v2_Format(s.IFormat)))
-				Id3v2.FF_Id3v2_Read_Dict(s.Pb, ref si.Id3v2_Meta, Id3v2.Default_Magic, out id3v2_Extra_Meta);
+				Id3v2.FF_Id3v2_Read_Dict(s, s.Pb, ref si.Id3v2_Meta, Id3v2.Default_Magic, out id3v2_Extra_Meta);
 
 			if (FFIFmt(s.IFormat).Read_Header != null)
 			{
@@ -279,6 +279,32 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			fci.Demuxing.Raw_Packet_Buffer_Size = 0;
 
 			Update_Stream_AvCtx(s);
+
+			for (c_uint i = 0; i < s.Nb_Stream_Groups; i++)
+			{
+				AvStreamGroup stg = s.Stream_Groups[i];
+
+				if ((stg.Nb_Coded_Side_Data != 0) && (stg.Type == AvStreamGroupParamsType.Tile_Grid))
+				{
+					AvStreamGroupTileGrid tile_Grid = (AvStreamGroupTileGrid)stg.Params;
+
+					for (c_int j = 0; j < stg.Nb_Coded_Side_Data; j++)
+					{
+						AvPacketSideData src = stg.Coded_Side_Data[j];
+
+						// The original allocates the data with av_packet_side_data_new()
+						// and copies it with memcpy()
+						IDataContext data = src.Data.MakeDeepClone();
+						AvPacketSideData dst = data != null ? Packet.Av_Packet_Side_Data_Add(ref tile_Grid.Coded_Side_Data, ref tile_Grid.Nb_Coded_Side_Data, src.Type, data, 0) : null;
+
+						if (dst == null)
+						{
+							ret = Error.ENOMEM;
+							goto Close;
+						}
+					}
+				}
+			}
 
 			if (options != null)
 			{
@@ -370,7 +396,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 					if (Internal.FFStream(st).Request_Probe <= 0)
 					{
-						Packet.AvPriv_Packet_List_Get(fci.Demuxing.Raw_Packet_Buffer, pkt);
+						Packet_List.FF_Packet_List_Get(fci.Demuxing.Raw_Packet_Buffer, pkt);
 
 						fci.Demuxing.Raw_Packet_Buffer_Size -= pkt.Size;
 
@@ -463,7 +489,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 			if (genPts == 0)
 			{
-				ret = si.Packet_Buffer.Head != null ? Packet.AvPriv_Packet_List_Get(si.Packet_Buffer, pkt) : Read_Frame_Internal(s, pkt);
+				ret = si.Packet_Buffer.Head != null ? Packet_List.FF_Packet_List_Get(si.Packet_Buffer, pkt) : Read_Frame_Internal(s, pkt);
 
 				if (ret < 0)
 					return ret;
@@ -525,7 +551,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 					if (!((next_Pkt.Pts == UtilConstants.Av_NoPts_Value) && (st.Discard < AvDiscard.All) && (next_Pkt.Dts != UtilConstants.Av_NoPts_Value) && (eof == 0)))
 					{
-						ret = Packet.AvPriv_Packet_List_Get(si.Packet_Buffer, pkt);
+						ret = Packet_List.FF_Packet_List_Get(si.Packet_Buffer, pkt);
 
 						goto Return_Packet;
 					}
@@ -545,7 +571,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 						return ret;
 				}
 
-				ret = Packet.AvPriv_Packet_List_Put(si.Packet_Buffer, pkt, null, FFPacketListFlag.None);
+				ret = Packet_List.FF_Packet_List_Put(si.Packet_Buffer, pkt, null, FFPacketListFlag.None);
 
 				if (ret < 0)
 				{
@@ -820,7 +846,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 				if ((ic.Flags & AvFmtFlag.NoBuffer) == 0)
 				{
-					ret = Packet.AvPriv_Packet_List_Put(si.Packet_Buffer, pkt1, null, FFPacketListFlag.None);
+					ret = Packet_List.FF_Packet_List_Put(si.Packet_Buffer, pkt1, null, FFPacketListFlag.None);
 
 					if (ret < 0)
 						goto Unref_Then_Goto_End;
@@ -1235,20 +1261,45 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			for (c_uint i = 0; i < ic.Nb_Stream_Groups; i++)
 			{
 				AvStreamGroup stg = ic.Stream_Groups[i];
+				AvStreamGroupLayeredVideo stglv;
+				AvStreamGroupEntry stge;
 
-				if (stg.Type != AvStreamGroupParamsType.Lcevc)
+				switch (stg.Type)
+				{
+					case AvStreamGroupParamsType.Lcevc:
+					{
+						// For LCEVC in mpegts, the parser is needed to get the
+						// enhancement layer dimensions
+						stglv = (AvStreamGroupLayeredVideo)stg.Params;
+						stge = stg.Entries[stglv.El_Index];
+						break;
+					}
+
+					case AvStreamGroupParamsType.Gain_Map:
+					{
+						// A gain map is presented at the size of its base rendition
+						stglv = (AvStreamGroupLayeredVideo)stg.Params;
+
+						if ((stg.Nb_Entries != 2) || (stglv.El_Index >= 2))
+							continue;
+
+						stge = stg.Entries[stglv.El_Index == 0 ? 1 : 0];
+
+						if (stge.Type != AvStreamGroupEntryType.Stream)
+							continue;
+
+						break;
+					}
+
+					default:
+						continue;
+				}
+
+				if ((stglv.Width != 0) && (stglv.Height != 0))
 					continue;
 
-				// For LCEVC in mpegts, the parser is needed to get the enhancement layer
-				// dimensions
-				AvStreamGroupLcevc lcevc = (AvStreamGroupLcevc)stg.Params;
-
-				if ((lcevc.Width != 0) && (lcevc.Height != 0))
-					continue;
-
-				AvStream st = stg.Streams[lcevc.Lcevc_Index];
-				lcevc.Width = st.CodecPar.Width;
-				lcevc.Height = st.CodecPar.Height;
+				stglv.Width = stge.Stream.CodecPar.Width;
+				stglv.Height = stge.Stream.CodecPar.Height;
 			}
 
 			Find_Stream_Info_Err:
@@ -1265,7 +1316,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 				if (AvCodec_.AvCodec_Is_Open(sti.AvCtx))
 				{
-					err = Codec_Close(sti);
+					err = Codec_Close(ic, sti);
 
 					if ((err < 0) && (ret >= 0))
 						ret = err;
@@ -1439,7 +1490,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 				{
 					Log.Av_Log(s, Log.Av_Log_Debug, "Demuxer context update while decoder is open, closing and trying to re-open\n");
 
-					ret = Codec_Close(sti);
+					ret = Codec_Close(s, sti);
 
 					sti.Info.Found_Decoder = 0;
 
@@ -1766,7 +1817,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			if ((sti.Request_Probe <= 0) && (allow_Passthrough != 0) && (fci.Demuxing.Raw_Packet_Buffer.Head == null))
 				return 0;
 
-			c_int err = Packet.AvPriv_Packet_List_Put(fci.Demuxing.Raw_Packet_Buffer, pkt, null, FFPacketListFlag.None);
+			c_int err = Packet_List.FF_Packet_List_Put(fci.Demuxing.Raw_Packet_Buffer, pkt, null, FFPacketListFlag.None);
 
 			if (err < 0)
 			{
@@ -2174,7 +2225,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			FFFormatContext si = fci.Fc;
 			FFStream sti = Internal.FFStream(st);
 
-			c_int oneIn_OneOut = (st.CodecPar.Codec_Id != AvCodecId.H264) && (st.CodecPar.Codec_Id != AvCodecId.Hevc) && (st.CodecPar.Codec_Id != AvCodecId.Vvc) ? 1 : 0;
+			c_int oneIn_OneOut = (st.CodecPar.Codec_Id != AvCodecId.H264) && (st.CodecPar.Codec_Id != AvCodecId.Hevc) && (st.CodecPar.Codec_Id != AvCodecId.Vvc) && (st.CodecPar.Codec_Id != AvCodecId.Imm6) ? 1 : 0;
 
 			if ((s.Flags & AvFmtFlag.NoFillIn) != 0)
 				return;
@@ -2384,7 +2435,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 				// Theora has valid 0-sized packets that need to be output
 				if (st.CodecPar.Codec_Id == AvCodecId.Theora)
 				{
-					ret = Packet.AvPriv_Packet_List_Put(fci.Demuxing.Parse_Queue, pkt, null, FFPacketListFlag.None);
+					ret = Packet_List.FF_Packet_List_Put(fci.Demuxing.Parse_Queue, pkt, null, FFPacketListFlag.None);
 
 					if (ret < 0)
 						goto Fail;
@@ -2497,7 +2548,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 				Compute_Pkt_Fields(s, st, sti.Parser, out_Pkt, next_Dts, next_Pts);
 
-				ret = Packet.AvPriv_Packet_List_Put(fci.Demuxing.Parse_Queue, out_Pkt, null, FFPacketListFlag.None);
+				ret = Packet_List.FF_Packet_List_Put(fci.Demuxing.Parse_Queue, out_Pkt, null, FFPacketListFlag.None);
 
 				if (ret < 0)
 					goto Fail;
@@ -2547,10 +2598,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Codec_Close(FFStream sti)
+		private static c_int Codec_Close(AvFormatContext s, FFStream sti)
 		{
 			AvCodecParameters par_Tmp = null;
-			AvCodec new_Codec = sti.AvCtx.Codec_Id != sti.Pub.CodecPar.Codec_Id ? AllCodec.AvCodec_Find_Decoder(sti.Pub.CodecPar.Codec_Id) : sti.AvCtx.Codec;
+			AvCodec new_Codec = sti.AvCtx.Codec_Id != sti.Pub.CodecPar.Codec_Id ? Find_Probe_Decoder(s, sti.Pub, sti.Pub.CodecPar.Codec_Id) : sti.AvCtx.Codec;
 			c_int ret;
 
 			AvCodecContext avCtx_New = Options_Codec.AvCodec_Alloc_Context3(new_Codec);
@@ -2654,7 +2705,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 					{
 						Log.Av_Log(s, Log.Av_Log_Debug, "Demuxer context update while decoder is open, closing and trying to re-open\n");
 
-						ret = Codec_Close(sti);
+						ret = Codec_Close(s, sti);
 
 						sti.Info.Found_Decoder = 0;
 
@@ -2768,7 +2819,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			}
 
 			if ((got_Packet == 0) && (fci.Demuxing.Parse_Queue.Head != null))
-				ret = Packet.AvPriv_Packet_List_Get(fci.Demuxing.Parse_Queue, pkt);
+				ret = Packet_List.FF_Packet_List_Get(fci.Demuxing.Parse_Queue, pkt);
 
 			if (ret >= 0)
 			{
@@ -2780,8 +2831,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 				{
 					int64_t pts = pkt.Pts - (AvFormatInternal.Is_Relative(pkt.Pts) ? AvFormatInternal.Relative_Ts_Base : 0);
 					int64_t sample = Ts_To_Samples(st, pts);
-					int64_t duration = Ts_To_Samples(st, pkt.Duration);
-					int64_t end_Sample = sample + duration;
+					int64_t duration = Macros.FFMax(st.CodecPar.Frame_Size, Ts_To_Samples(st, pkt.Duration));
+					int64_t end_Sample = Common.Av_Sat_Add64(sample, duration);
 
 					if ((duration > 0) && (end_Sample >= sti.First_Discard_Sample) && (sample < sti.Last_Discard_Sample))
 						discard_Padding = (c_int)Macros.FFMin(end_Sample - sti.First_Discard_Sample, duration);
@@ -3969,12 +4020,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			if (par_Tmp.Color_Range != AvColorRange.Unspecified)
 				par.Color_Range = par_Tmp.Color_Range;
 
-			if ((par_Tmp.Color_Primaries != AvColorPrimaries.Unspecified) || (par_Tmp.Color_Trc != AvColorTransferCharacteristic.Unspecified) || (par_Tmp.Color_Space != AvColorSpace.Unspecified))
-			{
+			if (par_Tmp.Color_Primaries != AvColorPrimaries.Unspecified)
 				par.Color_Primaries = par_Tmp.Color_Primaries;
+
+			if (par_Tmp.Color_Trc != AvColorTransferCharacteristic.Unspecified)
 				par.Color_Trc = par_Tmp.Color_Trc;
+
+			if (par_Tmp.Color_Space != AvColorSpace.Unspecified)
 				par.Color_Space = par_Tmp.Color_Space;
-			}
 
 			if (par_Tmp.Chroma_Location != AvChromaLocation.Unspecified)
 				par.Chroma_Location = par_Tmp.Chroma_Location;

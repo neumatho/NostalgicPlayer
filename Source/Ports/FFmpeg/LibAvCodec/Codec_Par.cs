@@ -128,7 +128,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			{
 				case AvMediaType.Video:
 				{
-					par.Format.Pixel = codec.Pix_Fmt;
+					par.Format.Pixel = codec.Sw_Pix_Fmt != AvPixelFormat.None ? codec.Sw_Pix_Fmt : codec.Pix_Fmt;
 					par.Width = codec.PictureSize.Width;
 					par.Height = codec.PictureSize.Height;
 					par.Field_Order = codec.Field_Order;
@@ -247,7 +247,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 					codec.Sample_Rate = par.Sample_Rate;
 					codec.Block_Align = par.Block_Align;
 					codec.Frame_Size = par.Frame_Size;
-					codec.Delay = codec.Initial_Padding = par.Initial_Padding;
+					codec.Initial_Padding = par.Initial_Padding;
 					codec.Trailing_Padding = par.Trailing_Padding;
 					codec.Seek_Preroll = par.Seek_Preroll;
 					break;

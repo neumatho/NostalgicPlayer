@@ -45,6 +45,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		Ignore_Crop = 1 << 16,
 
 		/// <summary>
+		/// Force audio encoders to use a fixed frame size
+		/// </summary>
+		Fixed_Frame_Size = 1 << 17,
+
+		/// <summary>
 		/// Show all frames before the first keyframe
 		/// </summary>
 		Show_All = 1 << 22,

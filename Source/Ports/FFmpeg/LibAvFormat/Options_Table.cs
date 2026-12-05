@@ -39,13 +39,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			new AvOption("nobuffer", "reduce the latency introduced by optional buffering", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvFmtFlag.NoBuffer }, 0, c_int.MaxValue, D, "fflags"),
 			new AvOption("bitexact", "do not write random/volatile data", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvFmtFlag.BitExact }, 0, 0, E, "fflags"),
 			new AvOption("autobsf", "add needed bsfs automatically", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvFmtFlag.Auto_Bsf }, 0, 0, E, "fflags"),
+			new AvOption("legacy_id3v2_comm_keys", "also export id3v2 COMM descriptors as bare metadata keys", null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = (int64_t)AvFmtFlag.Legacy_Id3v2_Comm_Keys }, 0, 0, D | AvOptFlag.Deprecated, "fflags"),
 			new AvOption("seek2any", "allow seeking to non-keyframes on demuxer level when supported", nameof(AvFormatContext.Seek2Any), AvOptionType.Bool, new AvOption.DefaultValueUnion { I64 = 0 }, 0, 1, D),
 			new AvOption("analyzeduration", "specify how many microseconds are analyzed to probe the input", nameof(AvFormatContext.Max_Analyze_Duration), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = 0 }, 0, long.MaxValue, D),
 			new AvOption("cryptokey", "decryption key", nameof(AvFormatContext.Key), AvOptionType.Binary, new AvOption.DefaultValueUnion { Dbl = 0 }, 0, 0, D),
 			new AvOption("indexmem", "max memory used for timestamp index (per stream)", nameof(AvFormatContext.Max_Index_Size), AvOptionType.UInt, new AvOption.DefaultValueUnion { I64 = 1 << 20 }, 0, c_int.MaxValue, D),
 			new AvOption("rtbufsize", "max memory used for buffering real-time frames", nameof(AvFormatContext.Max_Picture_Buffer), AvOptionType.UInt, new AvOption.DefaultValueUnion { I64 = 3041280 }, 0, c_int.MaxValue, D),
 //			new AvOption("fdebug", "print specific debug info", nameof(AvFormatContext.Debug), AvOptionType.Flags, new AvOption.DefaultValueUnion { I64 = Default }, 0, c_int.MaxValue, E | D, "fdebug"),
-//			new AvOption("ts", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = 0 /* FF_FDEBUG_TS */ }, c_int.MinValue, c_int.MaxValue, E | D, "fdebug"),
+//			new AvOption("ts", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = 0 /* AV_FDEBUG_TS */ }, c_int.MinValue, c_int.MaxValue, E | D, "fdebug"),
+//			new AvOption("id3v2", null, null, AvOptionType.Const, new AvOption.DefaultValueUnion { I64 = 0 /* AV_FDEBUG_ID3V2 */ }, c_int.MinValue, c_int.MaxValue, E | D, "fdebug"),
 			new AvOption("max_delay", "maximum muxing or demuxing delay in microseconds", nameof(AvFormatContext.Max_Delay), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = -1 }, -1, c_int.MaxValue, E | D),
 			new AvOption("start_time_realtime", "wall-clock time when stream begins (PTS==0)", nameof(AvFormatContext.Start_Time_Realtime), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = UtilConstants.Av_NoPts_Value }, long.MinValue, long.MaxValue, E),
 			new AvOption("fpsprobesize", "number of frames used to probe fps", nameof(AvFormatContext.Fps_Probe_Size), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = -1 }, -1, c_int.MaxValue - 1, D),
@@ -91,6 +93,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			new AvOption("skip_estimate_duration_from_pts", "skip duration calculation in estimate_timings_from_pts", nameof(AvFormatContext.Skip_Estimate_Duration_From_Pts), AvOptionType.Bool, new AvOption.DefaultValueUnion { I64 = 0 }, 0, 1, D),
 			new AvOption("max_probe_packets", "Maximum number of packets to probe a codec", nameof(AvFormatContext.Max_Probe_Packets), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = 2500 }, 0, c_int.MaxValue, D),
 			new AvOption("duration_probesize", "Maximum number of bytes to probe the durations of the streams in estimate_timings_from_pts", nameof(AvFormatContext.Duration_ProbeSize), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = 0 }, 0, long.MaxValue, D),
+			new AvOption("recursion_limit", "Maximum number of times a demuxer can recursively be opened", nameof(AvFormatContext.Recursion_Limit), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = 10 }, 0, c_int.MaxValue, D),
 			new AvOption()
 		];
 	}

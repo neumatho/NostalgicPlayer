@@ -44,3 +44,5 @@ jobs:
         run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Debug" -property:Platform="Any CPU"
       - name: Test LibAvUtil
         run: dotnet test Source\Ports\Tests\FFmpeg\LibAvUtil.Test\LibAvUtil.Test.csproj --no-build --verbosity normal
+      - name: Test LibAvCodec
+        run: dotnet test Source\Ports\Tests\FFmpeg\LibAvCodec.Test\LibAvCodec.Test.csproj --no-build --verbosity normal

@@ -9,14 +9,16 @@ using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Interfaces;
 namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 {
 	/// <summary>
-	/// AVStreamGroupLCEVC is meant to define the relation between video streams
-	/// and a data stream containing LCEVC enhancement layer NALUs.
+	/// AVStreamGroupLayeredVideo is meant to define the relation between a base
+	/// layer video stream and a separate enhancement layer stream that together
+	/// form a single layered video presentation (for example a video stream and a
+	/// data stream containing LCEVC enhancement layer NALUs, Dolby Vision
+	/// Profile 7 dual-layer encoding, an Alpha plane being a separate stream, or
+	/// a base rendition accompanied by an ISO 21496-1 gain map).
 	///
-	/// No more than one stream of AVCodecParameters.codec_type "codec_type"
-	/// AVMEDIA_TYPE_DATA shall be present, and it must be of
-	/// AVCodecParameters.codec_id "codec_id" AV_CODEC_ID_LCEVC
+	/// The enhancement layer stream is identified by el_index
 	/// </summary>
-	public class AvStreamGroupLcevc : AvClass, IGroupType
+	public class AvStreamGroupLayeredVideo : AvClass, IGroupType
 	{
 		/// <summary>
 		/// 
@@ -24,9 +26,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		public AvClass Av_Class => this;
 
 		/// <summary>
-		/// Index of the LCEVC data stream in AVStreamGroup
+		/// Index of the enhancement layer stream in AVStreamGroup
 		/// </summary>
-		public c_uint Lcevc_Index;
+		public c_uint El_Index;
 
 		/// <summary>
 		/// Width of the final stream for presentation

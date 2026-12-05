@@ -255,7 +255,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			if (ret < 0)
 				return ret;
 
-			GetFieldInfo(target_Obj, o.OptionName).SetValue(dst.GetValue());
+			if (dst != null)
+				GetFieldInfo(target_Obj, o.OptionName).SetValue(dst.GetValue());
 
 			return ret;
 		}
@@ -286,11 +287,17 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			if (ret < 0)
 				return ret;
 
-			AvDictionary dst = (AvDictionary)o.GetValue();
+			if (o != null)
+			{
+				AvDictionary dst = (AvDictionary)o.GetValue();
 
-			Dict.Av_Dict_Free(ref dst);
+				Dict.Av_Dict_Free(ref dst);
 
-			return Dict.Av_Dict_Copy(ref dst, val, AvDict.None);
+				ret = Dict.Av_Dict_Copy(ref dst, val, AvDict.None);
+				o.SetValue(dst);
+			}
+
+			return ret;
 		}
 
 
@@ -307,9 +314,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			if (ret < 0)
 				return ret;
 
-			AvChannelLayout dst = (AvChannelLayout)o.GetValue();
+			if (o != null)
+			{
+				AvChannelLayout dst = (AvChannelLayout)o.GetValue();
 
-			return Channel_Layout.Av_Channel_Layout_Copy(dst, channel_Layout);
+				ret = Channel_Layout.Av_Channel_Layout_Copy(dst, channel_Layout);
+			}
+
+			return ret;
 		}
 
 
@@ -485,7 +497,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 					case AvOptionType.Pixel_Fmt:
 					case AvOptionType.Sample_Fmt:
 					{
-						Write_Number(s, opt, dst, 1, 1, opt.Default_Value.I64);
+						Write_Number(s, opt, dst, 1, 1, opt.Default_Value.I64, 1);
 						break;
 					}
 
@@ -493,53 +505,44 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 					case AvOptionType.Float:
 					{
 						c_double val = opt.Default_Value.Dbl;
-						Write_Number(s, opt, dst, val, 1, 1);
+						Write_Number(s, opt, dst, val, 1, 1, 1);
 						break;
 					}
 
 					case AvOptionType.Rational:
 					{
 						AvRational val = Rational.Av_D2Q(opt.Default_Value.Dbl, c_int.MaxValue);
-						Write_Number(s, opt, dst, 1, val.Den, val.Num);
+						Write_Number(s, opt, dst, 1, val.Den, val.Num, 1);
 						break;
 					}
 
 					case AvOptionType.Color:
 					{
-						ColorInfo t = (ColorInfo)dst.GetValue();
-						Set_String_Color(s, opt, opt.Default_Value.Str, ref t);
-						dst.SetValue(t);
+						Set_String_Color(s, opt, opt.Default_Value.Str, dst);
 						break;
 					}
 
 					case AvOptionType.String:
 					{
-						CPointer<char> t = (CPointer<char>)dst.GetValue();
-						Set_String(s, opt, opt.Default_Value.Str, ref t);
-						dst.SetValue(t);
+						Set_String(s, opt, opt.Default_Value.Str, dst);
 						break;
 					}
 
 					case AvOptionType.Image_Size:
 					{
-						SizeInfo t = (SizeInfo)dst.GetValue();
-						Set_String_Image_Size(s, opt, opt.Default_Value.Str, ref t);
-						dst.SetValue(t);
+						Set_String_Image_Size(s, opt, opt.Default_Value.Str, dst);
 						break;
 					}
 
 					case AvOptionType.Video_Rate:
 					{
-						Set_String_Video_Rate(s, opt, opt.Default_Value.Str, out AvRational t);
-						dst.SetValue(t);
+						Set_String_Video_Rate(s, opt, opt.Default_Value.Str, dst);
 						break;
 					}
 
 					case AvOptionType.Binary:
 					{
-						PtrInfo<uint8_t> t = (PtrInfo<uint8_t>)dst.GetValue();
-						Set_String_Binary(s, opt, opt.Default_Value.Str, ref t);
-						dst.SetValue(t);
+						Set_String_Binary(s, opt, opt.Default_Value.Str, dst);
 						break;
 					}
 
@@ -551,9 +554,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 					case AvOptionType.Dict:
 					{
-						AvDictionary t = (AvDictionary)dst.GetValue();
-						Set_String_Dict(s, opt, opt.Default_Value.Str, ref t);
-						dst.SetValue(t);
+						Set_String_Dict(s, opt, opt.Default_Value.Str, dst);
 						break;
 					}
 
@@ -939,20 +940,24 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				return Error.EINVAL;
 
 			AvClass c = (AvClass)src;
+			AvClass dstClass = (AvClass)dst;
 
-			if ((c == null) || (c != (AvClass)dst))
+			// The original compares the AVClass pointers. In this port, the class
+			// fields are copied into the object, so compare what identifies the class
+			if ((c == null) || (dstClass == null) || (c.Class_Name != dstClass.Class_Name) || (c.Option != dstClass.Option))
 				return Error.EINVAL;
 
 			foreach (AvOption o in Av_Opt_Next(src))
 			{
-				OptFieldInfo field_Dst = GetFieldInfo(dst, o.OptionName);
-				OptFieldInfo field_Src = GetFieldInfo(src, o.OptionName);
+				// Options without a field (e.g. constants) have nothing to copy
+				OptFieldInfo field_Dst = !string.IsNullOrEmpty(o.OptionName) ? GetFieldInfo(dst, o.OptionName) : null;
+				OptFieldInfo field_Src = !string.IsNullOrEmpty(o.OptionName) ? GetFieldInfo(src, o.OptionName) : null;
 
-				object dstVal = field_Dst.GetValue();
-				object srcVal = field_Src.GetValue();
+				object dstVal = field_Dst?.GetValue();
+				object srcVal = field_Src?.GetValue();
 
 				c_int err = (o.Type & AvOptionType.Array) != 0 ? Opt_Copy_Array(dst, o, ref dstVal, srcVal) : Opt_Copy_Elem(dst, o.Type, ref dstVal, srcVal);
-				field_Dst.SetValue(dstVal);
+				field_Dst?.SetValue(dstVal);
 
 				if (err < 0)
 					ret = err;
@@ -1372,7 +1377,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 					if (opt_Ptr.Len != (CString.strlen(o.Default_Value.Str) / 2))
 						return 0;
 
-					ret = Set_String_Binary(null, null, o.Default_Value.Str, ref tmp);
+					OptFieldInfo tmpInfo = new OptFieldInfo(tmp);
+					ret = Set_String_Binary(null, null, o.Default_Value.Str, tmpInfo);
+					tmp = (PtrInfo<uint8_t>)tmpInfo.GetValue();
 
 					if (ret == 0)
 						ret = CMemory.memcmp(opt_Ptr.Ptr, tmp.Ptr, tmp.Len) == 0 ? 1 : 0;
@@ -1674,15 +1681,17 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			pDst = null;
 
 			AvOption o = Av_Opt_Find2(obj, name, null, AvOptFlag.None, search_Flags, out IOptionContext tgt);
-			if ((o == null) || (tgt == null))
+			if ((o == null) || ((tgt == null) && ((search_Flags & AvOptSearch.Search_Fake_Obj) == 0)))
 				return Error.Option_Not_Found;
 
 			if ((o.Flags & AvOptFlag.Readonly) != 0)
 				return Error.EINVAL;
 
+			IOptionContext logCtx = tgt != null ? obj : null;
+
 			if ((require_Type != 0) && (o.Type != require_Type))
 			{
-				Log.Av_Log(obj, Log.Av_Log_Error, "Tried to set option '%s' of type %s from value of type %s, this is not supported\n", o.Name, opt_Type_Desc[(c_int)o.Type].Name, opt_Type_Desc[(c_int)require_Type].Name);
+				Log.Av_Log(logCtx, Log.Av_Log_Error, "Tried to set option '%s' of type %s from value of type %s, this is not supported\n", o.Name, opt_Type_Desc[(c_int)o.Type].Name, opt_Type_Desc[(c_int)require_Type].Name);
 
 				return Error.EINVAL;
 			}
@@ -1707,18 +1716,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 				if ((state_Flags != null) && ((state_Flags & AvClassStateFlag.Initialized) != 0))
 				{
-					Log.Av_Log(obj, Log.Av_Log_Error, "Option '%s' is not a runtime option and so cannot be set after the object has been initialized\n", o.Name);
+					Log.Av_Log(logCtx, Log.Av_Log_Error, "Option '%s' is not a runtime option and so cannot be set after the object has been initialized\n", o.Name);
 
 					return Error.EINVAL;
 				}
 			}
 
 			if ((o.Flags & AvOptFlag.Deprecated) != 0)
-				Log.Av_Log(obj, Log.Av_Log_Warning, "The \"%s\" option is deprecated: %s\n", name, o.Help);
+				Log.Av_Log(logCtx, Log.Av_Log_Warning, "The \"%s\" option is deprecated: %s\n", name, o.Help);
 
 			pO = o;
 			pTgt = tgt;
-			pDst = GetFieldInfo(tgt, o.OptionName);
+			pDst = tgt != null ? GetFieldInfo(tgt, o.OptionName) : null;
 
 			return 0;
 		}
@@ -1852,11 +1861,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Write_Number(IOptionContext obj, AvOption o, OptFieldInfo dst, c_double num, c_int den, int64_t intNum)
+		private static c_int Write_Number(IOptionContext obj, AvOption o, OptFieldInfo dst, c_double num, c_int den, int64_t intNum, c_int ignore_Range)
 		{
+			IOptionContext logCtx = dst != null ? obj : null;
 			AvOptionType type = Type_Base(o.Type);
 
-			if ((type != AvOptionType.Flags) && ((den == 0) || (o.Max * den < num * intNum) || (o.Min * den > num * intNum)))
+			if ((ignore_Range == 0) && (type != AvOptionType.Flags) && ((den == 0) || (o.Max * den < num * intNum) || (o.Min * den > num * intNum)))
 			{
 				num = den != 0 ? num * intNum / den : ((num != 0) && (intNum != 0) ? c_double.PositiveInfinity : c_double.NaN);
 				Log.Av_Log(obj, Log.Av_Log_Error, "Value %f for parameter '%s' out of range [%g - %g]\n", num, o.Name, o.Min, o.Max);
@@ -1864,17 +1874,20 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				return Error.ERANGE;
 			}
 
-			if (type == AvOptionType.Flags)
+			if ((ignore_Range == 0) && (type == AvOptionType.Flags))
 			{
 				c_double d = num * intNum / den;
 
 				if ((d < -1.5) || (d > 0xffffffff + 0.5) || ((CMath.llrint(d * 256) & 255) != 0))
 				{
-					Log.Av_Log(obj, Log.Av_Log_Error, "Value %f for parameter '%s' is not a valid set of 32bit integer flags\n", num * intNum / den, o.Name);
+					Log.Av_Log(logCtx, Log.Av_Log_Error, "Value %f for parameter '%s' is not a valid set of 32bit integer flags\n", num * intNum / den, o.Name);
 
 					return Error.ERANGE;
 				}
 			}
+
+			if (dst == null)
+				return 0;
 
 			switch (type)
 			{
@@ -1993,10 +2006,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Binary(IOptionContext obj, AvOption o, CPointer<char> val, ref PtrInfo<uint8_t> dst)
+		private static c_int Set_String_Binary(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
-			Mem.Av_FreeP(ref dst.Ptr);
-			dst.Len = 0;
+			if (dst != null)
+			{
+				PtrInfo<uint8_t> lenDst = (PtrInfo<uint8_t>)dst.GetValue();
+				Mem.Av_FreeP(ref lenDst.Ptr);
+				lenDst.Len = 0;
+				dst.SetValue(lenDst);
+			}
 
 			c_int len;
 
@@ -2029,8 +2047,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				ptr[0, 1] = (uint8_t)((a << 4) | b);
 			}
 
-			dst.Ptr = bin;
-			dst.Len = (size_t)len;
+			if (dst != null)
+			{
+				PtrInfo<uint8_t> lenDst = (PtrInfo<uint8_t>)dst.GetValue();
+				lenDst.Ptr = bin;
+				lenDst.Len = (size_t)len;
+				dst.SetValue(lenDst);
+			}
+			else
+				Mem.Av_Free(bin);
 
 			return 0;
 		}
@@ -2042,16 +2067,22 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String(IOptionContext obj, AvOption o, CPointer<char> val, ref CPointer<char> dst)
+		private static c_int Set_String(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
-			Mem.Av_FreeP(ref dst);
+			if (dst == null)
+				return 0;
+
+			CPointer<char> str = (CPointer<char>)dst.GetValue();
+			Mem.Av_FreeP(ref str);
+			dst.SetValue(str);
 
 			if (val.IsNull)
 				return 0;
 
-			dst = Mem.Av_StrDup(val);
+			str = Mem.Av_StrDup(val);
+			dst.SetValue(str);
 
-			return dst.IsNotNull ? 0 : Error.ENOMEM;
+			return str.IsNotNull ? 0 : Error.ENOMEM;
 		}
 
 
@@ -2079,6 +2110,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		private static c_int Set_String_Number(IOptionContext obj, IOptionContext target_Obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
+			IOptionContext logCtx = dst != null ? obj : null;
 			AvOptionType type = Type_Base(o.Type);
 			c_int ret = 0;
 
@@ -2088,7 +2120,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 				if (sscanF.Parse(val.ToString(), "%d%*1[:/]%d%c") == 2)
 				{
-					ret = Write_Number(obj, o, dst, 1, (c_int)sscanF.Results[1], (c_int)sscanF.Results[0]);
+					ret = Write_Number(obj, o, dst, 1, (c_int)sscanF.Results[1], (c_int)sscanF.Results[0], 0);
 					if (ret >= 0)
 						return ret;
 
@@ -2127,7 +2159,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 						d = Default_NumVal(o_Named);
 
 						if ((o_Named.Flags & AvOptFlag.Deprecated) != 0)
-							Log.Av_Log(obj, Log.Av_Log_Warning, "The \"%s\" option is deprecated: %s\n", o_Named.Name, o_Named.Help);
+							Log.Av_Log(logCtx, Log.Av_Log_Warning, "The \"%s\" option is deprecated: %s\n", o_Named.Name, o_Named.Help);
 					}
 					else
 					{
@@ -2141,7 +2173,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 								{
 									if ((size_t)(ci + 6) >= Macros.FF_Array_Elems(const_Values))
 									{
-										Log.Av_Log(obj, Log.Av_Log_Error, "const_values array too small for %s\n", o.Unit);
+										Log.Av_Log(logCtx, Log.Av_Log_Error, "const_values array too small for %s\n", o.Unit);
 
 										return Error.PatchWelcome;
 									}
@@ -2168,24 +2200,42 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 						c_int res = Eval.Av_Expr_Parse_And_Eval(out d, i != 0 ? buf : val, const_Names, const_Values, null, null, null, null, null, 0, obj);
 						if (res < 0)
 						{
-							Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\"\n", o.Name, val);
+							Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\"\n", o.Name, val);
 
 							return res;
 						}
 					}
 				}
 
-				if (type == AvOptionType.Flags)
+				if ((type == AvOptionType.Flags) && (dst != null))
 				{
+					c_uint operand = 0;
+
+					// Validate the operand of a '+' or '-' update and let
+					// write_number() convert it: casting a double outside the
+					// int64_t range (or inf/nan) to int64_t is undefined behaviour,
+					// and the cast would also drop a fractional part that
+					// write_number() is meant to reject, so "+1.5" used to be
+					// accepted while "1.5" is refused
+					if (cmd != 0)
+					{
+						OptFieldInfo operandInfo = new OptFieldInfo(0);
+
+						if ((ret = Write_Number(obj, o, operandInfo, d, 1, 1, 0)) < 0)
+							return ret;
+
+						operand = (c_uint)(c_int)operandInfo.GetValue();
+					}
+
 					intNum = (c_uint)(c_int)dst.GetValue();
 
 					if (cmd == '+')
-						d = intNum | (int64_t)d;
+						d = intNum | operand;
 					else if (cmd == '-')
-						d = intNum & ~(int64_t)d;
+						d = intNum & ~operand;
 				}
 
-				ret = Write_Number(obj, o, dst, d, 1, 1);
+				ret = Write_Number(obj, o, dst, d, 1, 1, 0);
 				if (ret < 0)
 					return ret;
 
@@ -2203,20 +2253,34 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Image_Size(IOptionContext obj, AvOption o, CPointer<char> val, ref SizeInfo dst)
+		private static c_int Set_String_Image_Size(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
+			IOptionContext logCtx = dst != null ? obj : null;
+			SizeInfo tmp;
+
 			if (val.IsNull || (CString.strcmp(val, "none") == 0))
 			{
-				dst.Width = 0;
-				dst.Height = 0;
+				if (dst != null)
+				{
+					tmp.Width = 0;
+					tmp.Height = 0;
+					dst.SetValue(tmp);
+				}
 
 				return 0;
 			}
 
-			c_int ret = ParseUtils.Av_Parse_Video_Size(out dst.Width, out dst.Height, val);
+			c_int ret = ParseUtils.Av_Parse_Video_Size(out tmp.Width, out tmp.Height, val);
 
 			if (ret < 0)
-				Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as image size\n", o.Name, val);
+			{
+				Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as image size\n", o.Name, val);
+
+				return ret;
+			}
+
+			if (dst != null)
+				dst.SetValue(tmp);
 
 			return ret;
 		}
@@ -2228,12 +2292,17 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Video_Rate(IOptionContext obj, AvOption o, CPointer<char> val, out AvRational dst)
+		private static c_int Set_String_Video_Rate(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
-			c_int ret = ParseUtils.Av_Parse_Video_Rate(out dst, val);
+			IOptionContext logCtx = dst != null ? obj : null;
+
+			c_int ret = ParseUtils.Av_Parse_Video_Rate(out AvRational tmp, val);
 
 			if (ret < 0)
-				Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as video rate\n", o.Name, val);
+				Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as video rate\n", o.Name, val);
+
+			if (dst != null)
+				dst.SetValue(tmp);
 
 			return ret;
 		}
@@ -2245,16 +2314,26 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Color(IOptionContext obj, AvOption o, CPointer<char> val, ref ColorInfo dst)
+		private static c_int Set_String_Color(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
+			IOptionContext logCtx = dst != null ? obj : null;
+
 			if (val.IsNull)
 				return 0;
 			else
 			{
-				c_int ret = ParseUtils.Av_Parse_Color(dst.Color, val, -1, obj);
+				CPointer<uint8_t> tmp = new CPointer<uint8_t>(4);
+				c_int ret = ParseUtils.Av_Parse_Color(tmp, val, -1, obj);
 
 				if (ret < 0)
-					Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as color\n", o.Name, val);
+				{
+					Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as color\n", o.Name, val);
+
+					return ret;
+				}
+
+				if (dst != null)
+					CMemory.memcpy(((ColorInfo)dst.GetValue()).Color, tmp, 4);
 
 				return ret;
 			}
@@ -2284,8 +2363,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Bool(IOptionContext obj, AvOption o, CPointer<char> val, ref c_int dst)
+		private static c_int Set_String_Bool(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
+			IOptionContext logCtx = dst != null ? obj : null;
 			c_int n;
 
 			if (val.IsNull)
@@ -2308,12 +2388,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			if ((n < o.Min) || (n > o.Max))
 				goto Fail;
 
-			dst = n;
+			if (dst != null)
+				dst.SetValue(n);
 
 			return 0;
 
 			Fail:
-			Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as boolean\n", o.Name, val);
+			Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as boolean\n", o.Name, val);
 
 			return Error.EINVAL;
 		}
@@ -2325,8 +2406,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Fmt(IOptionContext obj, AvOption o, CPointer<char> val, ref c_int dst, c_int fmt_Nb, GetFmt_Delegate get_Fmt, CPointer<char> desc)
+		private static c_int Set_String_Fmt(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst, c_int fmt_Nb, GetFmt_Delegate get_Fmt, CPointer<char> desc, AvOptionType type)
 		{
+			IOptionContext logCtx = dst != null ? obj : null;
 			c_int fmt;
 
 			if (val.IsNull || (CString.strcmp(val, "none") == 0))
@@ -2340,7 +2422,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 					if ((tail[0] != '\0') || ((c_uint)fmt >= fmt_Nb))
 					{
-						Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as %s\n", o.Name, val, desc);
+						Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as %s\n", o.Name, val, desc);
 
 						return Error.EINVAL;
 					}
@@ -2359,12 +2441,31 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 			if ((fmt < min) || (fmt > max))
 			{
-				Log.Av_Log(obj, Log.Av_Log_Error, "Value %d for parameter '%s' out of %s format range [%d - %d]\n", fmt, o.Name, desc, min, max);
+				Log.Av_Log(logCtx, Log.Av_Log_Error, "Value %d for parameter '%s' out of %s format range [%d - %d]\n", fmt, o.Name, desc, min, max);
 
 				return Error.ERANGE;
 			}
 
-			dst = fmt;
+			if (dst != null)
+			{
+				switch (type)
+				{
+					case AvOptionType.Pixel_Fmt:
+					{
+						dst.SetValue((AvPixelFormat)fmt);
+						break;
+					}
+
+					case AvOptionType.Sample_Fmt:
+					{
+						dst.SetValue((AvSampleFormat)fmt);
+						break;
+					}
+
+					default:
+						throw new System.InvalidOperationException("set_string_fmt() is only called for pixel and sample formats");
+				}
+			}
 
 			return 0;
 		}
@@ -2388,13 +2489,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Pixel_Fmt(IOptionContext obj, AvOption o, CPointer<char> val, ref AvPixelFormat dst)
+		private static c_int Set_String_Pixel_Fmt(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
-			c_int t = (c_int)dst;
-			c_int ret = Set_String_Fmt(obj, o, val, ref t, (c_int)AvPixelFormat.Nb, Get_Pix_Fmt, "pixel format".ToCharPointer());
-			dst = (AvPixelFormat)t;
-
-			return ret;
+			return Set_String_Fmt(obj, o, val, dst, (c_int)AvPixelFormat.Nb, Get_Pix_Fmt, "pixel format".ToCharPointer(), AvOptionType.Pixel_Fmt);
 		}
 
 
@@ -2416,13 +2513,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Sample_Fmt(IOptionContext obj, AvOption o, CPointer<char> val, ref AvSampleFormat dst)
+		private static c_int Set_String_Sample_Fmt(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
-			c_int t = (c_int)dst;
-			c_int ret = Set_String_Fmt(obj, o, val, ref t, (c_int)AvSampleFormat.Nb, Get_Sample_Fmt, "sample format".ToCharPointer());
-			dst = (AvSampleFormat)t;
-
-			return ret;
+			return Set_String_Fmt(obj, o, val, dst, (c_int)AvSampleFormat.Nb, Get_Sample_Fmt, "sample format".ToCharPointer(), AvOptionType.Sample_Fmt);
 		}
 
 
@@ -2432,7 +2525,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Set_String_Dict(IOptionContext obj, AvOption o, CPointer<char> val, ref AvDictionary dst)
+		private static c_int Set_String_Dict(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
 			AvDictionary options = null;
 
@@ -2446,8 +2539,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				}
 			}
 
-			Dict.Av_Dict_Free(ref dst);
-			dst = options;
+			if (dst == null)
+			{
+				Dict.Av_Dict_Free(ref options);
+				return 0;
+			}
+
+			AvDictionary dict = (AvDictionary)dst.GetValue();
+			Dict.Av_Dict_Free(ref dict);
+			dst.SetValue(options);
 
 			return 0;
 		}
@@ -2461,17 +2561,30 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		private static c_int Set_String_Channel_Layout(IOptionContext obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
-			AvChannelLayout channel_Layout = (AvChannelLayout)dst.GetValue();
+			AvChannelLayout tmp = new AvChannelLayout();
+			AvChannelLayout channel_Layout = dst != null ? (AvChannelLayout)dst.GetValue() : null;
+			c_int ret;
 
-			Channel_Layout.Av_Channel_Layout_Uninit(channel_Layout);
+			if (dst != null)
+				Channel_Layout.Av_Channel_Layout_Uninit(channel_Layout);
+			else
+				channel_Layout = tmp;
 
 			if (val.IsNull)
 				return 0;
 
-			c_int ret = Channel_Layout.Av_Channel_Layout_From_String(ref channel_Layout, val);
-			dst.SetValue(channel_Layout);
+			ret = Channel_Layout.Av_Channel_Layout_From_String(ref channel_Layout, val);
 
-			return ret;
+			if (dst != null)
+				dst.SetValue(channel_Layout);
+
+			if (ret < 0)
+				return ret;
+
+			if (dst == null)
+				Channel_Layout.Av_Channel_Layout_Uninit(channel_Layout);
+
+			return 0;
 		}
 
 
@@ -2483,6 +2596,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		private static c_int Opt_Set_Elem(IOptionContext obj, IOptionContext target_Obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
+			IOptionContext logCtx = dst != null ? obj : null;
 			AvOptionType type = Type_Base(o.Type);
 			c_int ret;
 
@@ -2498,31 +2612,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			switch (type)
 			{
 				case AvOptionType.Bool:
-				{
-					c_int t = (c_int)dst.GetValue();
-					ret = Set_String_Bool(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String_Bool(obj, o, val, dst);
 
 				case AvOptionType.String:
-				{
-					CPointer<char> t = (CPointer<char>)dst.GetValue();
-					ret = Set_String(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String(obj, o, val, dst);
 
 				case AvOptionType.Binary:
-				{
-					PtrInfo<uint8_t> t = (PtrInfo<uint8_t>)dst.GetValue();
-					ret = Set_String_Binary(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String_Binary(obj, o, val, dst);
 
 				case AvOptionType.Flags:
 				case AvOptionType.Int:
@@ -2535,40 +2631,26 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 					return Set_String_Number(obj, target_Obj, o, val, dst);
 
 				case AvOptionType.Image_Size:
-				{
-					SizeInfo t = (SizeInfo)dst.GetValue();
-					ret = Set_String_Image_Size(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String_Image_Size(obj, o, val, dst);
 
 				case AvOptionType.Video_Rate:
 				{
-					ret = Set_String_Video_Rate(obj, o, val, out AvRational tmp);
+					OptFieldInfo tmp = new OptFieldInfo(new AvRational());
+
+					ret = Set_String_Video_Rate(obj, o, val, tmp);
 					if (ret < 0)
 						return ret;
 
-					return Write_Number(obj, o, dst, 1, tmp.Den, tmp.Num);
+					AvRational tmpRate = (AvRational)tmp.GetValue();
+
+					return Write_Number(obj, o, dst, 1, tmpRate.Den, tmpRate.Num, 0);
 				}
 
 				case AvOptionType.Pixel_Fmt:
-				{
-					AvPixelFormat t = (AvPixelFormat)dst.GetValue();
-					ret = Set_String_Pixel_Fmt(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String_Pixel_Fmt(obj, o, val, dst);
 
 				case AvOptionType.Sample_Fmt:
-				{
-					AvSampleFormat t = (AvSampleFormat)dst.GetValue();
-					ret = Set_String_Sample_Fmt(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String_Sample_Fmt(obj, o, val, dst);
 
 				case AvOptionType.Duration:
 				{
@@ -2580,7 +2662,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 						if (ret < 0)
 						{
-							Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as duration\n", o.Name, val);
+							Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as duration\n", o.Name, val);
 
 							return ret;
 						}
@@ -2588,24 +2670,19 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 					if ((usecs < o.Min) || (usecs > o.Max))
 					{
-						Log.Av_Log(obj, Log.Av_Log_Error, "Value %f for parameter '%s' out of range [%g - %g]\n", usecs / 1000000.0, o.Name, o.Min / 1000000.0, o.Max / 1000000.0);
+						Log.Av_Log(logCtx, Log.Av_Log_Error, "Value %f for parameter '%s' out of range [%g - %g]\n", usecs / 1000000.0, o.Name, o.Min / 1000000.0, o.Max / 1000000.0);
 
 						return Error.ERANGE;
 					}
 
-					dst.SetValue(usecs);
+					if (dst != null)
+						dst.SetValue(usecs);
 
 					return 0;
 				}
 
 				case AvOptionType.Color:
-				{
-					ColorInfo t = (ColorInfo)dst.GetValue();
-					ret = Set_String_Color(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String_Color(obj, o, val, dst);
 
 				case AvOptionType.ChLayout:
 				{
@@ -2613,7 +2690,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 					if (ret < 0)
 					{
-						Log.Av_Log(obj, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as channel layout\n", o.Name, val);
+						Log.Av_Log(logCtx, Log.Av_Log_Error, "Unable to parse \"%s\" option value \"%s\" as channel layout\n", o.Name, val);
 
 						ret = Error.EINVAL;
 					}
@@ -2622,16 +2699,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				}
 
 				case AvOptionType.Dict:
-				{
-					AvDictionary t = (AvDictionary)dst.GetValue();
-					ret = Set_String_Dict(obj, o, val, ref t);
-					dst.SetValue(t);
-
-					return ret;
-				}
+					return Set_String_Dict(obj, o, val, dst);
 			}
 
-			Log.Av_Log(obj, Log.Av_Log_Error, "Invalid option type.\n");
+			Log.Av_Log(logCtx, Log.Av_Log_Error, "Invalid option type.\n");
 
 			return Error.EINVAL;
 		}
@@ -2661,12 +2732,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		private static c_int Opt_Set_Array_Helper<T>(Type_Desc type, IOptionContext obj, IOptionContext target_Obj, AvOption o, CPointer<char> val, OptFieldInfo dst)
 		{
-			ArrayInfo<T> arrayDst = (ArrayInfo<T>)dst.GetValue();
+			ArrayInfo<T> arrayDst = dst != null ? (ArrayInfo<T>)dst.GetValue() : null;
 
 			AvOptionArrayDef arr = o.Default_Value.Arr != null ? o.Default_Value.Arr[0] : null;
 			char sep = Opt_Array_Sep(o);
 			CPointer<char> str = null;
 
+			IOptionContext logCtx = dst != null ? obj : null;
 			CPointer<T> elems = null;
 			c_uint nb_Elems = 0;
 			c_int ret;
@@ -2685,7 +2757,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 				if ((arr != null) && (arr.Size_Max != 0) && (nb_Elems >= arr.Size_Max))
 				{
-					Log.Av_Log(obj, Log.Av_Log_Error, "Cannot assign more than %u elements to array option %s\n", arr.Size_Max, o.Name);
+					Log.Av_Log(logCtx, Log.Av_Log_Error, "Cannot assign more than %u elements to array option %s\n", arr.Size_Max, o.Name);
 
 					ret = Error.EINVAL;
 					goto Fail;
@@ -2728,19 +2800,25 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 			Mem.Av_FreeP(ref str);
 
-			Opt_Free_Array(o, ref arrayDst.Array, ref arrayDst.Count);
+			if (dst != null)
+				Opt_Free_Array(o, ref arrayDst.Array, ref arrayDst.Count);
 
 			if ((arr != null) && (nb_Elems < arr.Size_Min))
 			{
-				Log.Av_Log(obj, Log.Av_Log_Error, "Cannot assign fewer than %u elements to array option %s\n", arr.Size_Min, o.Name);
+				Log.Av_Log(logCtx, Log.Av_Log_Error, "Cannot assign fewer than %u elements to array option %s\n", arr.Size_Min, o.Name);
 
 				ret = Error.EINVAL;
 				goto Fail;
 			}
 
-			arrayDst.Array = elems;
-			arrayDst.Count = nb_Elems;
-			dst.SetValue(arrayDst);
+			if (dst != null)
+			{
+				arrayDst.Array = elems;
+				arrayDst.Count = nb_Elems;
+				dst.SetValue(arrayDst);
+			}
+			else
+				Opt_Free_Array(o, ref elems, ref nb_Elems);
 
 			return 0;
 
@@ -2765,7 +2843,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			if (ret < 0)
 				return ret;
 
-			return Write_Number(obj, o, dst, num, den, intNum);
+			if (dst != null)
+				ret = Write_Number(obj, o, dst, num, den, intNum, 0);
+
+			return ret;
 		}
 
 
@@ -3570,6 +3651,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				}
 
 				dst8.Len = len;
+				dst = dst8;
 			}
 			else if (type == AvOptionType.Const)
 			{
@@ -3593,8 +3675,16 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			}
 			else if (type == AvOptionType.ChLayout)
 			{
-				if (dst != src)
-					return Channel_Layout.Av_Channel_Layout_Copy((AvChannelLayout)dst, (AvChannelLayout)src);
+				AvChannelLayout sLayout = (AvChannelLayout)src;
+				AvChannelLayout dLayout = (AvChannelLayout)dst;
+
+				if (dLayout != sLayout)
+				{
+					if ((dLayout.Order == AvChannelOrder.Custom) && (sLayout.Order == AvChannelOrder.Custom) && (dLayout.U.Map == sLayout.U.Map))
+						dLayout.U.Map = null;
+
+					return Channel_Layout.Av_Channel_Layout_Copy(dLayout, sLayout);
+				}
 			}
 			else if (Opt_Is_Pod(type))
 			{
@@ -3700,10 +3790,23 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				if (o.Type == AvOptionType.Const)
 					continue;
 
-				if (((flags & AvSerialize.Opt_Flags_Exact) != 0) && (o.Flags != opt_Flags))
-					continue;
-				else if ((o.Flags & opt_Flags) != opt_Flags)
-					continue;
+				if ((flags & AvSerialize.Opt_Flags_Exclude) != 0)
+				{
+					if ((flags & AvSerialize.Opt_Flags_Exact) != 0)
+					{
+						if (o.Flags == opt_Flags)
+							continue;
+					}
+					else if ((o.Flags & opt_Flags) == opt_Flags)
+						continue;
+				}
+				else
+				{
+					if (((flags & AvSerialize.Opt_Flags_Exact) != 0) && (o.Flags != opt_Flags))
+						continue;
+					else if ((o.Flags & opt_Flags) != opt_Flags)
+						continue;
+				}
 
 				if (((flags & AvSerialize.Skip_Defaults) != 0) && (Av_Opt_Is_Set_To_Default(obj, o) > 0))
 					continue;

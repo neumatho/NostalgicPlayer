@@ -226,46 +226,47 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		public static uint32_t Av_Q2IntFloat(AvRational q)
 		{
-			c_int sign = 0;
+			int64_t n, num = q.Num, den = q.Den;
+			c_int shift;
+			uint32_t sign = 0;
 
-			if (q.Den < 0)
+			if (den < 0)
 			{
-				q.Den *= -1;
-				q.Num *= -1;
+				den = -den;
+				num = -num;
 			}
 
-			if (q.Num < 0)
+			if (num < 0)
 			{
-				q.Num *= -1;
-				sign = 1;
+				num = -num;
+				sign = 1U << 31;
 			}
 
-			if ((q.Num == 0) && (q.Den == 0))
+			if ((num == 0) && (den == 0))
 				return 0xffc00000;
 
-			if (q.Num == 0)
+			if (num == 0)
 				return 0;
 
-			if (q.Den == 0)
-				return (uint32_t)(0x7f800000 | (q.Num & 0x80000000));
+			if (den == 0)
+				return sign | 0x7f800000;
 
-			int64_t n;
-			c_int shift = 23 + IntMath.Av_Log2((c_uint)q.Den) - IntMath.Av_Log2((c_uint)q.Num);
+			shift = 23 + IntMath.Av_Log2((c_uint)den) - IntMath.Av_Log2((c_uint)num);
 
 			if (shift >= 0)
-				n = Mathematics.Av_Rescale(q.Num, 1L << shift, q.Den);
+				n = Mathematics.Av_Rescale(num, 1L << shift, den);
 			else
-				n = Mathematics.Av_Rescale(q.Num, 1, ((int64_t)q.Den) << -shift);
+				n = Mathematics.Av_Rescale(num, 1, den << -shift);
 
 			shift -= (n >= (1 << 24) ? 1 : 0);
 			shift += (n < (1 << 23) ? 1 : 0);
 
 			if (shift >= 0)
-				n = Mathematics.Av_Rescale(q.Num, 1L << shift, q.Den);
+				n = Mathematics.Av_Rescale(num, 1L << shift, den);
 			else
-				n = Mathematics.Av_Rescale(q.Num, 1, ((int64_t)q.Den) << -shift);
+				n = Mathematics.Av_Rescale(num, 1, den << -shift);
 
-			return (uint32_t)(sign << 31) | (uint32_t)((150 - shift) << 23) | (uint32_t)(n - (1 << 23));
+			return sign | (uint32_t)((150 - shift) << 23) | (uint32_t)(n - (1 << 23));
 		}
 	}
 }

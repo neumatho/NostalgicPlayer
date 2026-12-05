@@ -43,6 +43,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		Neon = 7
+		Neon = 7,
+
+		/// <summary>
+		/// Select a RISC-V Vector implementation of the forward DCT when available
+		/// </summary>
+		Rvv = 8
 	}
 }

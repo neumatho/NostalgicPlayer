@@ -10,9 +10,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 	/// </summary>
 	public static class Version
 	{
-		private const int Major = 60;
-		private const int Minor = 26;
-		private const int Micro = 103;
+		private const int Major = 61;
+		private const int Minor = 19;
+		private const int Micro = 100;
 
 		/// <summary></summary>
 		public const int Version_Int = (Major << 16) | (Minor << 8) | Micro;

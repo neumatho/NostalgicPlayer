@@ -93,9 +93,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 					return Error.ENOSYS;
 				}
 
-				ret = src_Ctx.Hw_Type.Transfer_Data_From(src_Ctx.P, dst, src);
+				ret = Error.ENOSYS;
 
-				if (ret == Error.ENOSYS)
+				if (src_Ctx.Hw_Type.Transfer_Data_From != null)
+					ret = src_Ctx.Hw_Type.Transfer_Data_From(src_Ctx.P, dst, src);
+
+				if ((ret == Error.ENOSYS) && (dst_Ctx.Hw_Type.Transfer_Data_To != null))
 					ret = dst_Ctx.Hw_Type.Transfer_Data_To(dst_Ctx.P, dst, src);
 
 				if (ret < 0)
@@ -107,6 +110,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				{
 					FFHwFramesContext ctx = (FFHwFramesContext)src.Hw_Frames_Ctx.Data;
 
+					if (ctx.Hw_Type.Transfer_Data_From == null)
+						return Error.ENOSYS;
+
 					ret = ctx.Hw_Type.Transfer_Data_From(ctx.P, dst, src);
 
 					if (ret < 0)
@@ -115,6 +121,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				else if (dst.Hw_Frames_Ctx != null)
 				{
 					FFHwFramesContext ctx = (FFHwFramesContext)dst.Hw_Frames_Ctx.Data;
+
+					if (ctx.Hw_Type.Transfer_Data_To == null)
+						return Error.ENOSYS;
 
 					ret = ctx.Hw_Type.Transfer_Data_To(ctx.P, dst, src);
 

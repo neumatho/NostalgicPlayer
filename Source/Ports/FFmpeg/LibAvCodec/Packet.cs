@@ -314,7 +314,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			CPointer<char> end = data + size;
 
-			if ((size != 0) && (end[-1] != 0))
+			if (end[-1] != 0)
 				return Error.InvalidData;
 
 			while (data < end)
@@ -513,118 +513,60 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 		/********************************************************************/
 		/// <summary>
-		/// Append an AVPacket to the list
+		/// Return a string identifying the side data type
 		/// </summary>
 		/********************************************************************/
-		public static c_int AvPriv_Packet_List_Put(PacketList packet_Buffer, AvPacket pkt, CodecFunc.Packet_Copy_Delegate copy, FFPacketListFlag flags)
+		public static CPointer<char> Av_Packet_Side_Data_Name(AvPacketSideDataType type)
 		{
-			PacketListEntry pktl = Mem.Av_MAllocObj<PacketListEntry>();
-			c_uint update_End_Point = 1;
-			c_int ret;
-
-			if (pktl == null)
-				return Error.ENOMEM;
-
-			if (copy != null)
+			switch (type)
 			{
-				Get_Packet_Defaults(pktl.Pkt);
-
-				ret = copy(pktl.Pkt, pkt);
-
-				if (ret < 0)
-				{
-					Mem.Av_Free(pktl);
-
-					return ret;
-				}
-			}
-			else
-			{
-				ret = Av_Packet_Make_RefCounted(pkt);
-
-				if (ret < 0)
-				{
-					Mem.Av_Free(pktl);
-
-					return ret;
-				}
-
-				Av_Packet_Move_Ref(pktl.Pkt, pkt);
-			}
-
-			pktl.Next = null;
-
-			if (packet_Buffer.Head != null)
-			{
-				if ((flags & FFPacketListFlag.Prepend) != 0)
-				{
-					pktl.Next = packet_Buffer.Head;
-					packet_Buffer.Head = pktl;
-					update_End_Point = 0;
-				}
-				else
-					packet_Buffer.Tail.Next = pktl;
-			}
-			else
-				packet_Buffer.Head = pktl;
-
-			if (update_End_Point != 0)
-			{
-				// Add the packet in the buffered packet list
-				packet_Buffer.Tail = pktl;
+				case AvPacketSideDataType.Palette: return "Palette".ToCharPointer();
+				case AvPacketSideDataType.New_ExtraData: return "New Extradata".ToCharPointer();
+				case AvPacketSideDataType.Param_Change: return "Param Change".ToCharPointer();
+				case AvPacketSideDataType.H263_Mb_Info: return "H263 MB Info".ToCharPointer();
+				case AvPacketSideDataType.ReplayGain: return "Replay Gain".ToCharPointer();
+				case AvPacketSideDataType.DisplayMatrix: return "Display Matrix".ToCharPointer();
+				case AvPacketSideDataType.Stereo3D: return "Stereo 3D".ToCharPointer();
+				case AvPacketSideDataType.Audio_Service_Type: return "Audio Service Type".ToCharPointer();
+				case AvPacketSideDataType.Quality_Stats: return "Quality stats".ToCharPointer();
+				case AvPacketSideDataType.Fallback_Track: return "Fallback track".ToCharPointer();
+				case AvPacketSideDataType.Cpb_Properties: return "CPB properties".ToCharPointer();
+				case AvPacketSideDataType.Skip_Samples: return "Skip Samples".ToCharPointer();
+				case AvPacketSideDataType.Jp_DualMono: return "JP Dual Mono".ToCharPointer();
+				case AvPacketSideDataType.Strings_Metadata: return "Strings Metadata".ToCharPointer();
+				case AvPacketSideDataType.Subtitle_Position: return "Subtitle Position".ToCharPointer();
+				case AvPacketSideDataType.Matroska_BlockAdditional: return "Matroska BlockAdditional".ToCharPointer();
+				case AvPacketSideDataType.WebVtt_Identifier: return "WebVTT ID".ToCharPointer();
+				case AvPacketSideDataType.WebVtt_Settings: return "WebVTT Settings".ToCharPointer();
+				case AvPacketSideDataType.Metadata_Update: return "Metadata Update".ToCharPointer();
+				case AvPacketSideDataType.MpegTs_Stream_Id: return "MPEGTS Stream ID".ToCharPointer();
+				case AvPacketSideDataType.Mastering_Display_Metadata: return "Mastering display metadata".ToCharPointer();
+				case AvPacketSideDataType.Content_Light_Level: return "Content light level metadata".ToCharPointer();
+				case AvPacketSideDataType.Spherical: return "Spherical Mapping".ToCharPointer();
+				case AvPacketSideDataType.A53_CC: return "A53 Closed Captions".ToCharPointer();
+				case AvPacketSideDataType.Encryption_Init_Info: return "Encryption initialization data".ToCharPointer();
+				case AvPacketSideDataType.Encryption_Info: return "Encryption info".ToCharPointer();
+				case AvPacketSideDataType.Afd: return "Active Format Description data".ToCharPointer();
+				case AvPacketSideDataType.Prft: return "Producer Reference Time".ToCharPointer();
+				case AvPacketSideDataType.Icc_Profile: return "ICC Profile".ToCharPointer();
+				case AvPacketSideDataType.Dovi_Conf: return "DOVI configuration record".ToCharPointer();
+				case AvPacketSideDataType.S12M_TimeCode: return "SMPTE ST 12-1:2014 timecode".ToCharPointer();
+				case AvPacketSideDataType.Dynamic_Hdr10_Plus: return "HDR10+ Dynamic Metadata (SMPTE 2094-40)".ToCharPointer();
+				case AvPacketSideDataType.Dynamic_Hdr_Smpte_2094_App5: return "HDR Dynamic Metadata (SMPTE 2094-50)".ToCharPointer();
+				case AvPacketSideDataType.Ambient_Viewing_Environment: return "Ambient viewing environment".ToCharPointer();
+				case AvPacketSideDataType.Iamf_Mix_Gain_Param: return "IAMF Mix Gain Parameter Data".ToCharPointer();
+				case AvPacketSideDataType.Iamf_Demixing_Info_Param: return "IAMF Demixing Info Parameter Data".ToCharPointer();
+				case AvPacketSideDataType.Iamf_Recon_Gain_Info_Param: return "IAMF Recon Gain Info Parameter Data".ToCharPointer();
+				case AvPacketSideDataType.Frame_Cropping: return "Frame Cropping".ToCharPointer();
+				case AvPacketSideDataType.Lcevc: return "LCEVC NAL data".ToCharPointer();
+				case AvPacketSideDataType._3D_Reference_Displays: return "3D Reference Displays Info".ToCharPointer();
+				case AvPacketSideDataType.Rtcp_Sr: return "RTCP Sender Report".ToCharPointer();
+				case AvPacketSideDataType.Exif: return "EXIF metadata".ToCharPointer();
+				case AvPacketSideDataType.Hevc_Conf: return "HEVC enhancement-layer decoder configuration".ToCharPointer();
+				case AvPacketSideDataType.Gain_Map_Params: return "Gain Map Parameters".ToCharPointer();
 			}
 
-			return 0;
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Remove the oldest AVPacket in the list and return it.
-		///
-		/// Note: The pkt will be overwritten completely on success. The
-		///       caller owns the packet and must unref it by itself
-		/// </summary>
-		/********************************************************************/
-		public static c_int AvPriv_Packet_List_Get(PacketList pkt_Buffer, AvPacket pkt)
-		{
-			PacketListEntry pktl = pkt_Buffer.Head;
-
-			if (pktl == null)
-				return Error.EAGAIN;
-
-			pktl.Pkt.CopyTo(pkt);
-			pkt_Buffer.Head = pktl.Next;
-
-			if (pkt_Buffer.Head == null)
-				pkt_Buffer.Tail = null;
-
-			Mem.Av_FreeP(ref pktl);
-
-			return 0;
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Wipe the list and unref all the packets in it
-		/// </summary>
-		/********************************************************************/
-		public static void AvPriv_Packet_List_Free(PacketList pkt_Buf)
-		{
-			PacketListEntry tmp = pkt_Buf.Head;
-
-			while (tmp != null)
-			{
-				PacketListEntry pktl = tmp;
-				tmp = pktl.Next;
-				Av_Packet_Unref(pktl.Pkt);
-				Mem.Av_FreeP(ref pktl);
-			}
-
-			pkt_Buf.Head = pkt_Buf.Tail = null;
+			return null;
 		}
 
 

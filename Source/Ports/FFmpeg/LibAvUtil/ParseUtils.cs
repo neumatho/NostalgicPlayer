@@ -867,9 +867,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				y--;
 			}
 
-			time_t t = 86400 * (d + (((153 * m) - 457) / 5) + (365 * y) + (y / 4) - (y / 100) + (y / 400) - 719469);
+			int64_t t = 86400 * (d + (((153 * m) - 457) / 5) + (365 * y) + (y / 4) - (y / 100) + (y / 400) - 719469);
 			t += (3600 * tm.tm_Hour) + (60 * tm.tm_Min) + tm.tm_Sec;
 
+			// The original saturates here if time_t cannot hold the result,
+			// but time_t is always 64-bit in this port, so it can
 			return t;
 		}
 

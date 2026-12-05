@@ -38,7 +38,7 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 			public AvSampleFormat Sample_Fmt = AvSampleFormat.None;
 			public int64_t Duration = 0;
 			public ColorInfo Color = new ColorInfo();
-			public readonly AvChannelLayout Channel_Layout = new AvChannelLayout();
+			public AvChannelLayout Channel_Layout = new AvChannelLayout();
 			public PtrInfo<uint8_t> Binary = new PtrInfo<uint8_t>();
 			public PtrInfo<uint8_t> Binary1 = new PtrInfo<uint8_t>();
 			public PtrInfo<uint8_t> Binary2 = new PtrInfo<uint8_t>();
@@ -54,6 +54,11 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 			public ArrayInfo<c_int> Array_Int = new ArrayInfo<c_int>();
 			public ArrayInfo<CPointer<char>> Array_Str = new ArrayInfo<CPointer<char>>();
 			public ArrayInfo<AvDictionary> Array_Dict = new ArrayInfo<AvDictionary>();
+
+			public TestContext ShallowCopy()
+			{
+				return (TestContext)MemberwiseClone();
+			}
 		}
 
 		private class ChildContext : AvClass, IOptionContext
@@ -61,6 +66,7 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 			public AvClass Av_Class => this;
 			public int64_t Child_Num64 = 0;
 			public c_int Child_Num = 0;
+			public c_uint Child_UNum = 0;
 		}
 
 		private readonly AvClass test_Class = new AvClass
@@ -136,8 +142,9 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 
 		private static readonly AvOption[] child_Options =
 		[
-			new AvOption("child_num64", "set num 64bit", nameof(ChildContext.Child_Num64), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = 0 }, 0, 100, AvOptFlag.Encoding_Param),
+			new AvOption("child_num64", "set num 64bit", nameof(ChildContext.Child_Num64), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = 0 }, 0, 100, AvOptFlag.Encoding_Param | AvOptFlag.Export | AvOptFlag.Readonly),
 			new AvOption("child_num", "set child_num", nameof(ChildContext.Child_Num), AvOptionType.Int, new AvOption.DefaultValueUnion { I64 = 1 }, 0, 100, AvOptFlag.Encoding_Param),
+			new AvOption("child_unum", "set child_unum", nameof(ChildContext.Child_UNum), AvOptionType.UInt, new AvOption.DefaultValueUnion { I64 = 0 }, 0, 100, AvOptFlag.Export | AvOptFlag.Readonly),
 			new AvOption()
 		];
 
@@ -169,6 +176,8 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 			Test_Set_Options();
 			Test_Set_Options_From_String();
 			Test_Find2();
+			Test_Copy_MemDup();
+			Test_Copy_Native_To_Custom();
 
 			return 0;
 		}
@@ -479,7 +488,7 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 
 				if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.None, AvSerialize.None, out buf, '=', ',') >= 0)
 				{
-					ChildContext child_Ctx = new ChildContext();
+					ChildContext child_Ctx = new ChildContext { Child_Num64 = 1, Child_UNum = 1 };
 
 					printf("%s\n", buf);
 					Mem.Av_Free(buf);
@@ -487,7 +496,65 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 					child_Class.CopyTo(child_Ctx.Av_Class);
 					test_Ctx.Child = child_Ctx;
 
-					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.None, AvSerialize.Skip_Defaults | AvSerialize.Search_Children, out buf, '=', ',') >= 0)
+					printf("Exclude flag EXPORT:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Export, AvSerialize.Skip_Defaults | AvSerialize.Search_Children | AvSerialize.Opt_Flags_Exclude, out buf, '=', ',') >= 0)
+					{
+						printf("%s\n", buf);
+						Mem.Av_Free(buf);
+					}
+
+					printf("Include flag EXPORT:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Export, AvSerialize.Skip_Defaults | AvSerialize.Search_Children, out buf, '=', ',') >= 0)
+					{
+						printf("%s\n", buf);
+						Mem.Av_Free(buf);
+					}
+
+					printf("Exclude flag 1:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Encoding_Param, AvSerialize.Skip_Defaults | AvSerialize.Search_Children | AvSerialize.Opt_Flags_Exclude, out buf, '=', ',') >= 0)
+					{
+						printf("%s\n", buf);
+						Mem.Av_Free(buf);
+					}
+
+					printf("Include flag 1:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Encoding_Param, AvSerialize.Skip_Defaults | AvSerialize.Search_Children, out buf, '=', ',') >= 0)
+					{
+						printf("%s\n", buf);
+						Mem.Av_Free(buf);
+					}
+
+					printf("Exclude exact match flag 1:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Encoding_Param, AvSerialize.Skip_Defaults | AvSerialize.Search_Children | AvSerialize.Opt_Flags_Exact | AvSerialize.Opt_Flags_Exclude, out buf, '=', ',') >= 0)
+					{
+						printf("%s\n", buf);
+						Mem.Av_Free(buf);
+					}
+
+					printf("Include exact match flag 1:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Encoding_Param, AvSerialize.Skip_Defaults | AvSerialize.Search_Children | AvSerialize.Opt_Flags_Exact, out buf, '=', ',') >= 0)
+					{
+						printf("%s\n", buf);
+						Mem.Av_Free(buf);
+					}
+
+					printf("Exclude exact match flag EXPORT|READONLY:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Export | AvOptFlag.Readonly, AvSerialize.Skip_Defaults | AvSerialize.Search_Children | AvSerialize.Opt_Flags_Exact | AvSerialize.Opt_Flags_Exclude, out buf, '=', ',') >= 0)
+					{
+						printf("%s\n", buf);
+						Mem.Av_Free(buf);
+					}
+
+					printf("Include exact match flag EXPORT|READONLY:\n");
+
+					if (Opt.Av_Opt_Serialize(test_Ctx, AvOptFlag.Export | AvOptFlag.Readonly, AvSerialize.Skip_Defaults | AvSerialize.Search_Children | AvSerialize.Opt_Flags_Exact, out buf, '=', ',') >= 0)
 					{
 						printf("%s\n", buf);
 						Mem.Av_Free(buf);
@@ -530,6 +597,10 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 				"toggle=100",
 				"toggle==1",
 				"flags=+mu-lame : num=42: toggle=0",
+				"flags=+1.5",
+				"flags=-1.5",
+				"flags=+100000000000000000000",
+				"flags=-100000000000000000000",
 				"num=42 : string=blahblah",
 				"rational=0 : rational=1/2 : rational=1/-1",
 				"rational=-1/0",
@@ -605,7 +676,8 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 			{
 				CPointer<char> option = options[i].ToCharPointer();
 
-				bool silence_Log = CString.strcmp(option, "rational=-1/0") == 0;	// inf formatting differs between platforms
+				// inf formatting differs between platforms, and so may %f of 1e20
+				bool silence_Log = (CString.strcmp(option, "rational=-1/0") == 0) || CString.strstr(option, "100000000000000000000").IsNotNull;
 				Log.Av_Log(test_Ctx, Log.Av_Log_Debug, "Setting options string '%s'\n", option);
 
 				if (silence_Log)
@@ -618,6 +690,9 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 
 				Log.Av_Log_Set_Callback(Log_Callback_Help);
 			}
+
+			// A rejected +x/-x flags update must leave the value untouched
+			printf("flags=%d\n", test_Ctx.Flags);
 
 			Opt.Av_Opt_Free(test_Ctx);
 		}
@@ -730,6 +805,97 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvUtil.Test
 				printf("OK    '%s'\n", opt.Name);
 			else
 				printf("Error 'foo'\n");
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		private void Test_Copy_MemDup()
+		{
+			printf("\nTesting av_opt_copy() into a memdup'ed object\n");
+
+			TestContext test_Ctx = new TestContext();
+			test_Class.CopyTo(test_Ctx.Av_Class);
+
+			Opt.Av_Opt_Set_Defaults(test_Ctx);
+			Opt.Av_Opt_Set(test_Ctx, "cl".ToCharPointer(), "FL@Left+FR@Right".ToCharPointer(), AvOptSearch.None);
+
+			TestContext copy = MemDup(test_Ctx);
+
+			Opt.Av_Opt_Copy(copy, test_Ctx);
+			Opt.Av_Opt_Free(test_Ctx);
+
+			Opt.Av_Opt_Get(copy, "cl".ToCharPointer(), AvOptSearch.None, out CPointer<char> layout_Name);
+			printf("cl=%s\n", layout_Name);
+			Mem.Av_Free(layout_Name);
+			Opt.Av_Opt_Free(copy);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		private void Test_Copy_Native_To_Custom()
+		{
+			printf("\nTesting av_opt_copy() of a native layout into a custom layout\n");
+
+			TestContext src = new TestContext();
+			TestContext dst = new TestContext();
+			AvChannelLayout native = new AvChannelLayout { Order = AvChannelOrder.Native };
+
+			test_Class.CopyTo(src.Av_Class);
+			test_Class.CopyTo(dst.Av_Class);
+
+			Opt.Av_Opt_Set_Defaults(src);
+			Opt.Av_Opt_Set_Defaults(dst);
+			Opt.Av_Opt_Set(dst, "cl".ToCharPointer(), "FL@Left+FR@Right".ToCharPointer(), AvOptSearch.None);
+
+			// The original sets the mask to the address of the custom map of dst, so
+			// the mask and the map alias each other in the union. The mask and the map
+			// are separate fields in this port, so any valid mask is used instead
+			native.U.Mask = AvChannelMask.Stereo;
+			native.Nb_Channels = Common.Av_PopCount64((uint64_t)native.U.Mask);
+			Opt.Av_Opt_Set_ChLayout(src, "cl".ToCharPointer(), native, AvOptSearch.None);
+
+			printf("copy: %d\n", Opt.Av_Opt_Copy(dst, src));
+			printf("same layout: %d\n", Channel_Layout.Av_Channel_Layout_Compare(src.Channel_Layout, dst.Channel_Layout) == 0 ? 1 : 0);
+
+			Opt.Av_Opt_Free(src);
+			Opt.Av_Opt_Free(dst);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Emulates av_memdup() of a TestContext, so the channel layout is
+		/// a separate object sharing the custom map with the original
+		/// </summary>
+		/********************************************************************/
+		private static TestContext MemDup(TestContext src)
+		{
+			TestContext copy = src.ShallowCopy();
+
+			copy.Channel_Layout = new AvChannelLayout
+			{
+				Order = src.Channel_Layout.Order,
+				Nb_Channels = src.Channel_Layout.Nb_Channels,
+				U = src.Channel_Layout.U,
+				Opaque = src.Channel_Layout.Opaque
+			};
+
+			copy.Array_Int = new ArrayInfo<c_int> { Array = src.Array_Int.Array, Count = src.Array_Int.Count };
+			copy.Array_Str = new ArrayInfo<CPointer<char>> { Array = src.Array_Str.Array, Count = src.Array_Str.Count };
+			copy.Array_Dict = new ArrayInfo<AvDictionary> { Array = src.Array_Dict.Array, Count = src.Array_Dict.Count };
+
+			return copy;
 		}
 	}
 }

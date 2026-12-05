@@ -20,6 +20,23 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 		/********************************************************************/
 		/// <summary>
+		/// Set the maximum size that may be allocated in one block.
+		///
+		/// The value specified with this function is effective for all
+		/// libavutil's lavu_mem_funcs "heap management functions."
+		///
+		/// By default, the max value is defined as INT_MAX
+		/// </summary>
+		/********************************************************************/
+		public static void Av_Max_Alloc(size_t max)
+		{
+			StdAtomic.Atomic_Store(ref max_Alloc_Size, max);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Allocate a memory block with alignment suitable for all memory
 		/// accesses (including vectors if available on the CPU)
 		/// </summary>

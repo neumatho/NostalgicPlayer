@@ -87,6 +87,19 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// </summary>
 		/********************************************************************/
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static uint32_t Av_RB24(CPointer<uint8_t> x)
+		{
+			return ((uint32_t)x[0] << 16) | ((uint32_t)x[1] << 8) | x[2];
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static uint32_t Av_RB32(CPointer<uint8_t> x)
 		{
 			return ((uint32_t)x[0] << 24) | ((uint32_t)x[1] << 16) | ((uint32_t)x[2] << 8) | x[3];

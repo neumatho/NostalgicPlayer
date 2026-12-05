@@ -20,7 +20,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// Create slice threading context
 		/// </summary>
 		/********************************************************************/
-		public static c_int AvPriv_SliceThread_Create(out AvSliceThread pCtx, IOpaque priv, UtilFunc.Thread_Worker_Func_Delegate worker_Func, UtilFunc.Thread_Main_Func_Delegate main_Func, c_int nb_Threads)
+		public static c_int AvPriv_SliceThread_Create2(out AvSliceThread pCtx, IOpaque priv, UtilFunc.Thread_Worker_Func_Delegate worker_Func, UtilFunc.Thread_Main_Func_Delegate main_Func, c_int nb_Threads)
 		{
 			if (nb_Threads == 0)
 			{
@@ -148,13 +148,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// Execute slice threading
 		/// </summary>
 		/********************************************************************/
-		public static void AvPriv_SliceThread_Execute(AvSliceThread ctx, c_int nb_Jobs, c_int execute_Main)
+		public static c_int AvPriv_SliceThread_Execute2(AvSliceThread ctx, c_int nb_Jobs, c_int execute_Main)
 		{
-			c_int is_Last = 0;
+			c_int is_Last = 0, ret = 0;
 
 			ctx.Nb_Jobs = nb_Jobs;
 			ctx.Nb_Active_Threads = Macros.FFMin(nb_Jobs, ctx.Nb_Threads);
 
+			StdAtomic.Atomic_Store(ref ctx.Error, 0);
 			StdAtomic.Atomic_Store(ref ctx.First_Job, 0);
 			StdAtomic.Atomic_Store(ref ctx.Current_Job, (c_uint)ctx.Nb_Active_Threads);
 
@@ -176,7 +177,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			}
 
 			if ((ctx.Main_Func != null) && (execute_Main != 0))
-				ctx.Main_Func(ctx.Priv);
+				ret = ctx.Main_Func(ctx.Priv);
 			else
 				is_Last = Run_Jobs(ctx);
 
@@ -191,6 +192,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 				CThread.pthread_mutex_unlock(ctx.Done_Mutex);
 			}
+
+			if (ret == 0)
+				ret = StdAtomic.Atomic_Load(ref ctx.Error);
+
+			return ret;
 		}
 
 
@@ -255,7 +261,16 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 			do
 			{
-				ctx.Worker_Func(ctx.Priv, (c_int)current_Job, (c_int)first_Job, (c_int)nb_Jobs, (c_int)nb_Active_Threads);
+				c_int ret = StdAtomic.Atomic_Load(ref ctx.Error);
+				if (ret != 0)
+					continue;
+
+				ret = ctx.Worker_Func(ctx.Priv, (c_int)current_Job, (c_int)first_Job, (c_int)nb_Jobs, (c_int)nb_Active_Threads);
+				if (ret != 0)
+				{
+					c_int prev = 0;
+					StdAtomic.Atomic_Compare_Exchange_Strong(ref ctx.Error, ref prev, ret);
+				}
 			}
 			while ((current_Job = StdAtomic.Atomic_Fetch_Add(ref ctx.Current_Job, 1)) < nb_Jobs);
 

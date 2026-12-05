@@ -90,7 +90,7 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.FFmpegTest
 									else if ((expectedLine == null) && (actualLine == null))
 										break;
 
-									Assert.AreEqual(expectedLine, actualLine.TrimEnd(), $"Failed at line {lineNumber}");
+									Assert.AreEqual(expectedLine.TrimEnd(), actualLine.TrimEnd(), $"Failed at line {lineNumber}");
 									lineNumber++;
 								}
 							}

@@ -92,6 +92,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		S64P,
 
 		/// <summary>
+		/// DSD (Direct Stream Digital) bitstream, interleaved. Each byte
+		/// carries 8 consecutive one-bit samples, most significant bit first.
+		/// One sample in the API sense is one such byte, so the sample rate
+		/// is 1/8th of the DSD bit rate
+		/// </summary>
+		Dsd,
+
+		/// <summary>
 		/// Number of sample formats
 		/// </summary>
 		Nb

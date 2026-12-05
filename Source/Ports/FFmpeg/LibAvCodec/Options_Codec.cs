@@ -38,10 +38,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/********************************************************************/
 		public static AvCodecContext AvCodec_Alloc_Context3(AvCodec codec)
 		{
-			AvCodecContext avCtx = Mem.Av_MAllocObj<AvCodecContext>();
+			FFCodecContext ffavc = Mem.Av_MAlloczObj<FFCodecContext>();
 
-			if (avCtx == null)
+			if (ffavc == null)
 				return null;
+
+			AvCodecContext avCtx = ffavc.Pub;
 
 			if (Init_Context_Defaults(avCtx, codec) < 0)
 			{

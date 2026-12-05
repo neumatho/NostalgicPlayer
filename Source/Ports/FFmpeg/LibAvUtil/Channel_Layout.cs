@@ -77,16 +77,19 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// <summary></summary>
 		public static readonly AvChannelLayout Cube = Av_Channel_Layout_Mask(8, AvChannelMask.Cube);
 		/// <summary></summary>
-		public static readonly AvChannelLayout FivePointOnePointFour_Back = Av_Channel_Layout_Mask(10, AvChannelMask.FivePointOnePointFour_Back);
+		public static readonly AvChannelLayout FivePointOnePointFour = Av_Channel_Layout_Mask(10, AvChannelMask.FivePointOnePointFour);
+		/// <summary></summary>
+		public static readonly AvChannelLayout FivePointOnePointSix = Av_Channel_Layout_Mask(12, AvChannelMask.FivePointOnePointSix);
 		/// <summary></summary>
 		public static readonly AvChannelLayout SevenPointOnePointTwo = Av_Channel_Layout_Mask(10, AvChannelMask.SevenPointOnePointTwo);
 		/// <summary></summary>
-		public static readonly AvChannelLayout SevenPointOnePointFour_Back = Av_Channel_Layout_Mask(12, AvChannelMask.SevenPointOnePointFour_Back);
+		public static readonly AvChannelLayout SevenPointOnePointFour = Av_Channel_Layout_Mask(12, AvChannelMask.SevenPointOnePointFour);
+		/// <summary></summary>
+		public static readonly AvChannelLayout SevenPointOnePointSix = Av_Channel_Layout_Mask(14, AvChannelMask.SevenPointOnePointSix);
 		/// <summary></summary>
 		public static readonly AvChannelLayout SevenPointTwoPointThree = Av_Channel_Layout_Mask(12, AvChannelMask.SevenPointTwoPointThree);
 		/// <summary></summary>
-		/// <summary></summary>
-		public static readonly AvChannelLayout NinePointOnePointFour_Back = Av_Channel_Layout_Mask(14, AvChannelMask.NinePointOnePointFour_Back);
+		public static readonly AvChannelLayout NinePointOnePointFour = Av_Channel_Layout_Mask(14, AvChannelMask.NinePointOnePointFour);
 		/// <summary></summary>
 		public static readonly AvChannelLayout NinePointOnePointSix = Av_Channel_Layout_Mask(16, AvChannelMask.NinePointOnePointSix);
 		/// <summary></summary>
@@ -97,7 +100,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		public static readonly AvChannelLayout Stereo_Downmix = Av_Channel_Layout_Mask(2, AvChannelMask.Stereo_Downmix);
 		/// <summary></summary>
 		public static readonly AvChannelLayout TwentyTwoPointTwo = Av_Channel_Layout_Mask(24, AvChannelMask.TwentyTwoPointTwo);
-		/// <summary></summary>
+		/// <summary>Deprecated</summary>
+		public static readonly AvChannelLayout FivePointOnePointFour_Back = FivePointOnePointFour;
+		/// <summary>Deprecated</summary>
+		public static readonly AvChannelLayout SevenPointOnePointFour_Back = SevenPointOnePointFour;
+		/// <summary>Deprecated</summary>
+		public static readonly AvChannelLayout NinePointOnePointFour_Back = NinePointOnePointFour;
+		/// <summary>Deprecated</summary>
 		public static readonly AvChannelLayout SevenPointOne_Top_Back = FivePointOnePointTwo_Back;
 
 		private static readonly Channel_Name[] channel_Names = BuildNames();
@@ -134,11 +143,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			new Channel_Layout_Name("5.1.2(back)", FivePointOnePointTwo_Back),
 			new Channel_Layout_Name("octagonal", Octagonal),
 			new Channel_Layout_Name("cube", Cube),
-			new Channel_Layout_Name("5.1.4", FivePointOnePointFour_Back),
+			new Channel_Layout_Name("5.1.4", FivePointOnePointFour),
+			new Channel_Layout_Name("5.1.6", FivePointOnePointSix),
 			new Channel_Layout_Name("7.1.2", SevenPointOnePointTwo),
-			new Channel_Layout_Name("7.1.4", SevenPointOnePointFour_Back),
+			new Channel_Layout_Name("7.1.4", SevenPointOnePointFour),
+			new Channel_Layout_Name("7.1.6", SevenPointOnePointSix),
 			new Channel_Layout_Name("7.2.3", SevenPointTwoPointThree),
-			new Channel_Layout_Name("9.1.4", NinePointOnePointFour_Back),
+			new Channel_Layout_Name("9.1.4", NinePointOnePointFour),
 			new Channel_Layout_Name("9.1.6", NinePointOnePointSix),
 			new Channel_Layout_Name("hexadecagonal", Hexadecagonal),
 			new Channel_Layout_Name("binaural", Binaural),
@@ -817,7 +828,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				{
 					for (c_int i = 0; i < 64; i++)
 					{
-						if ((((AvChannelMask)(1U << i) & channel_Layout.U.Mask) != 0) && (idx-- == 0))
+						if ((((AvChannelMask)(1UL << i) & channel_Layout.U.Mask) != 0) && (idx-- == 0))
 							return (AvChannel)i;
 					}
 

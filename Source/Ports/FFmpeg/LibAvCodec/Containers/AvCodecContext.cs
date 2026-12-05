@@ -624,7 +624,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// - decoding: may be set by the caller if known e.g. from the container.
 		///             The decoder can then override during decoding as needed
 		/// </summary>
-		public readonly AvChannelLayout Ch_Layout = new AvChannelLayout();
+		public AvChannelLayout Ch_Layout = new AvChannelLayout();
 
 		/// <summary>
 		/// Number of samples per channel in an audio frame.
@@ -1444,6 +1444,16 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// </summary>
 		public AvAlphaMode Alpha_Mode;
 
+		/// <summary>
+		/// Skip prediction (intra prediction and motion compensation) for
+		/// selected frames. When skip_pred and skip_idct both discard a frame,
+		/// the decoder may skip all pixel operations for it and output it with
+		/// valid metadata and undefined pixels.
+		/// - encoding: unused
+		/// - decoding: Set by user
+		/// </summary>
+		public AvDiscard Skip_Pred;
+
 		/********************************************************************/
 		/// <summary>
 		/// Clear all fields
@@ -1600,6 +1610,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 			Decoded_Side_Data.SetToNull();
 			Nb_Decoded_Side_Data = 0;
 			Alpha_Mode = AvAlphaMode.Unspecified;
+			Skip_Pred = AvDiscard.Default;
 		}
 
 

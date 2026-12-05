@@ -308,7 +308,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		private static c_int Io_Open_Default(AvFormatContext s, out AvIoContext pb, CPointer<char> url, AvIoFlag flags, ref AvDictionary options)
 		{
-			return AvIo.FFIo_Open_Whitelist(out pb, url, flags, s.Interrupt_Callback, ref options, s.Protocol_Whitelist, s.Protocol_Blacklist);
+			return AvIo.FFIo_Open_Whitelist2(out pb, url, flags, s.Interrupt_Callback, ref options, s.Protocol_Whitelist, s.Protocol_Blacklist, s);
 		}
 
 

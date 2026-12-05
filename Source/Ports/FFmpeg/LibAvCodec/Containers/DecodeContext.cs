@@ -70,21 +70,16 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		public FFLcevcContext Lcevc;
-
-		/// <summary>
-		/// 
-		/// </summary>
-		public c_int Lcevc_Frame;
-
-		/// <summary>
-		/// 
-		/// </summary>
-		public c_int Width;
-
-		/// <summary>
-		/// 
-		/// </summary>
-		public c_int Height;
+		public
+		(
+			FFLcevcContext Ctx,
+			c_int Frame,
+			AvPixelFormat Format,
+			AvPixelFormat Base_Format,
+			c_int Base_Width,
+			c_int Base_Height,
+			c_int Width,
+			c_int Height
+		) Lcevc;
 	}
 }

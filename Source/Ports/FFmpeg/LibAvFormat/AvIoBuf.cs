@@ -449,6 +449,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 					if (((s.Direct != 0) || (size > s.Buffer_Size)) && (s.Update_Checksum == null) && (s.Read_Packet != null))
 					{
 						// Bypass the buffer and read data directly into buf
+						if (s.Error == Error.EAGAIN)
+						{
+							s.Error = 0;
+							s.Eof_Reached = 0;
+						}
+
 						len = Read_Packet_Wrapper(s, buf, size);
 
 						if (len == Error.EOF)
@@ -539,8 +545,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static c_uint AvIo_RL16(AvIoContext s)
 		{
-			c_uint val = (c_uint)AvIo_R8(s);
-			val |= (c_uint)AvIo_R8(s) << 8;
+			c_uint val;
+
+			if ((s.Buf_End - s.Buf_Ptr) >= 2)
+			{
+				val = IntReadWrite.Av_RL16(s.Buf_Ptr);
+				s.Buf_Ptr += 2;
+			}
+			else
+			{
+				val = (c_uint)AvIo_R8(s) << 0;
+				val |= (c_uint)AvIo_R8(s) << 8;
+			}
 
 			return val;
 		}
@@ -554,8 +570,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static c_uint AvIo_RL32(AvIoContext s)
 		{
-			c_uint val = AvIo_RL16(s);
-			val |= AvIo_RL16(s) << 16;
+			c_uint val;
+
+			if ((s.Buf_End - s.Buf_Ptr) >= 4)
+			{
+				val = IntReadWrite.Av_RL32(s.Buf_Ptr);
+				s.Buf_Ptr += 4;
+			}
+			else
+			{
+				val = (c_uint)AvIo_RL16(s) << 0;
+				val |= (c_uint)AvIo_RL16(s) << 16;
+			}
 
 			return val;
 		}
@@ -569,8 +595,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static uint64_t AvIo_RL64(AvIoContext s)
 		{
-			uint64_t val = AvIo_RL32(s);
-			val |= (uint64_t)AvIo_RL32(s) << 32;
+			uint64_t val;
+
+			if ((s.Buf_End - s.Buf_Ptr) >= 8)
+			{
+				val = IntReadWrite.Av_RL64(s.Buf_Ptr);
+				s.Buf_Ptr += 8;
+			}
+			else
+			{
+				val = (uint64_t)AvIo_RL32(s) << 0;
+				val |= (uint64_t)AvIo_RL32(s) << 32;
+			}
 
 			return val;
 		}
@@ -584,8 +620,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static c_uint AvIo_RB16(AvIoContext s)
 		{
-			c_uint val = (c_uint)AvIo_R8(s) << 8;
-			val |= (c_uint)AvIo_R8(s);
+			c_uint val;
+
+			if ((s.Buf_End - s.Buf_Ptr) >= 2)
+			{
+				val = IntReadWrite.Av_RB16(s.Buf_Ptr);
+				s.Buf_Ptr += 2;
+			}
+			else
+			{
+				val = (c_uint)AvIo_R8(s) << 8;
+				val |= (c_uint)AvIo_R8(s) << 0;
+			}
 
 			return val;
 		}
@@ -599,8 +645,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static c_uint AvIo_RB24(AvIoContext s)
 		{
-			c_uint val = AvIo_RB16(s) << 8;
-			val |= (c_uint)AvIo_R8(s);
+			c_uint val;
+
+			if ((s.Buf_End - s.Buf_Ptr) >= 3)
+			{
+				val = IntReadWrite.Av_RB24(s.Buf_Ptr);
+				s.Buf_Ptr += 3;
+			}
+			else
+			{
+				val = (c_uint)AvIo_RB16(s) << 8;
+				val |= (c_uint)AvIo_R8(s) << 0;
+			}
 
 			return val;
 		}
@@ -614,8 +670,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static c_uint AvIo_RB32(AvIoContext s)
 		{
-			c_uint val = AvIo_RB16(s) << 16;
-			val |= AvIo_RB16(s);
+			c_uint val;
+
+			if ((s.Buf_End - s.Buf_Ptr) >= 4)
+			{
+				val = IntReadWrite.Av_RB32(s.Buf_Ptr);
+				s.Buf_Ptr += 4;
+			}
+			else
+			{
+				val = (c_uint)AvIo_RB16(s) << 16;
+				val |= (c_uint)AvIo_RB16(s) << 0;
+			}
 
 			return val;
 		}
@@ -1033,6 +1099,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			c_int max_Buffer_Size = s.Max_Packet_Size != 0 ? s.Max_Packet_Size : Io_Buffer_Size;
 			CPointer<uint8_t> dst = (s.Buf_End - s.Buffer + max_Buffer_Size) <= s.Buffer_Size ? s.Buf_End : s.Buffer;
 			c_int len = s.Buffer_Size - (dst - s.Buffer);
+
+			if (s.Error == Error.EAGAIN)
+			{
+				s.Error = 0;
+				s.Eof_Reached = 0;
+			}
 
 			// Can't fill the buffer without read_packet, just set EOF if appropriate
 			if ((s.Read_Packet == null) && (s.Buf_Ptr >= s.Buf_End))

@@ -48,26 +48,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		public uint8_t Max_LowRes;
 
 		/// <summary>
-		/// Deprecated use avcodec_get_supported_config()
-		/// </summary>
-		public CPointer<AvRational> Supported_FrameRates;
-
-		/// <summary>
-		/// Deprecated use avcodec_get_supported_config()
-		/// </summary>
-		public CPointer<AvPixelFormat> Pix_Fmts;
-
-		/// <summary>
-		/// Deprecated use avcodec_get_supported_config()
-		/// </summary>
-		public CPointer<c_int> Supported_SampleRates;
-
-		/// <summary>
-		/// Deprecated use avcodec_get_supported_config()
-		/// </summary>
-		public CPointer<AvSampleFormat> Sample_Fmts;
-
-		/// <summary>
 		/// AVClass for the private context
 		/// </summary>
 		public AvClass Priv_Class;
@@ -88,11 +68,5 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// (usually AVCodec.name will be of the form "‹codec_name›_‹wrapper_name›")
 		/// </summary>
 		public CPointer<char> Wrapper_Name;
-
-		/// <summary>
-		/// Array of supported channel layouts, terminated with a zeroed layout.
-		/// Deprecated use avcodec_get_supported_config()
-		/// </summary>
-		public CPointer<AvChannelLayout> Ch_Layouts;
 	}
 }

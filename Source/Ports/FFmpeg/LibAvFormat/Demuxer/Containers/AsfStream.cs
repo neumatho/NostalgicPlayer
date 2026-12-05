@@ -6,6 +6,7 @@
 using Polycode.NostalgicPlayer.Kit.C;
 using Polycode.NostalgicPlayer.Kit.Utility;
 using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers;
+using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers;
 
 namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer.Containers
 {
@@ -105,5 +106,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer.Containers
 		/// 
 		/// </summary>
 		public readonly AsfPayload[] Payload = ArrayHelper.InitializeArray<AsfPayload>(8);
+
+		/// <summary>
+		/// 
+		/// </summary>
+		public AvDictionary Metadata;
 	}
 }

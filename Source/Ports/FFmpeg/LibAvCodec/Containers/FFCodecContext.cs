@@ -3,21 +3,23 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers;
+
 namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 {
 	/// <summary>
 	/// 
 	/// </summary>
-	public class PacketList
+	internal class FFCodecContext : AvCodecContext
 	{
 		/// <summary>
-		/// 
+		/// The public context
 		/// </summary>
-		public PacketListEntry Head;
+		public AvCodecContext Pub => this;
 
 		/// <summary>
 		/// 
 		/// </summary>
-		public PacketListEntry Tail;
+		public AvDictionary Lcevc_Params;
 	}
 }

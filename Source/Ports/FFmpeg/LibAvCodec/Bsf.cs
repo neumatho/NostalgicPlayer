@@ -93,6 +93,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		{
 			pCtx = null;
 
+			if (FF_Bsf(filter).Filter == null)
+				return Error.ENOTSUP;
+
 			FFBsfContext bsfi = Mem.Av_MAlloczObj<FFBsfContext>();
 			c_int ret;
 

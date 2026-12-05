@@ -50,6 +50,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		public bool Is_Streamed;
 
 		/// <summary>
+		/// True if this protocol or one nested in it uses the network
+		/// </summary>
+		public bool Uses_Network;
+
+		/// <summary>
 		/// 
 		/// </summary>
 		public bool Is_Connected;
@@ -78,5 +83,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		/// If non zero, the stream is packetized with this min packet size
 		/// </summary>
 		public c_int Min_Packet_Size;
+
+		/// <summary>
+		/// The AVFormatContext that opened this URLContext, or NULL for standalone use
+		/// </summary>
+		public AvFormatContext AvFc;
+
+		/// <summary>
+		/// Route http(s) opens through the libcurl protocol
+		/// </summary>
+		public c_int Prefer_Libcurl;
 	}
 }

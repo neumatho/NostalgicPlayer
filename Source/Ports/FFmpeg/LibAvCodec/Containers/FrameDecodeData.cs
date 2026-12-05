@@ -38,6 +38,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 
 		/// <summary>
 		/// Per-frame private data for hwaccels
+		///
+		/// Same as post_process, but used only by some hwaccels to retrieve or
+		/// finalize frames, and executed first
+		/// </summary>
+		public CodecFunc.Post_Process_Delegate HwAccel_Priv_Post_Process;
+
+		/// <summary>
+		/// 
 		/// </summary>
 		public IPrivateData HwAccel_Priv;
 
@@ -56,6 +64,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 			Post_Process = null;
 			Post_Process_Opaque = null;
 			Post_Process_Opaque_Free = null;
+			HwAccel_Priv_Post_Process = null;
 			HwAccel_Priv = null;
 			HwAccel_Priv_Free = null;
 		}

@@ -64,7 +64,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		internal c_int Finished;
 
 		/// <summary>
-		/// 
+		///
+		/// </summary>
+		internal c_int Error;
+
+		/// <summary>
+		///
 		/// </summary>
 		internal IOpaque Priv;
 

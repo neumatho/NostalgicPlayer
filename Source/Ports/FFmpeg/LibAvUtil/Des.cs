@@ -334,8 +334,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 			while (count-- > 0)
 			{
-				uint64_t src_Val = src.IsNotNull ? IntReadWrite.Av_RB64(src) : 0;
 				uint64_t dst_Val;
+				uint64_t src_Val = 0;
+
+				if (src.IsNotNull)
+				{
+					src_Val = IntReadWrite.Av_RB64(src);
+					src += 8;
+				}
 
 				if (decrypt != 0)
 				{
@@ -364,7 +370,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				}
 
 				IntReadWrite.Av_WB64(dst, dst_Val);
-				src += 8;
 
 				if (mac == 0)
 					dst += 8;

@@ -282,7 +282,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 				for (c_int i = 0; ; i++)
 				{
-					config = Codec_Internal.FFCodec(avCtx.Codec).Hw_Configs[i].Public;
+					config = Utils_Codec.AvCodec_Get_Hw_Config(avCtx.Codec, i);
 
 					if (config == null)
 						break;
@@ -304,16 +304,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			// No device or other setup, so we have to choose from things which
 			// don't any other external information
 
-			// If the last element of the list is a software format, choose it
+			// Choose the first software format
 			// (this should be best software format if any exist)
 			for (n = 0; fmt[n] != AvPixelFormat.None; n++)
 			{
+				AVPixFmtDescriptor desc = PixDesc.Av_Pix_Fmt_Desc_Get(fmt[n]);
+
+				if ((desc.Flags & AvPixelFormatFlag.HwAccel) == 0)
+					return fmt[n];
 			}
-
-			AVPixFmtDescriptor desc = PixDesc.Av_Pix_Fmt_Desc_Get(fmt[n - 1]);
-
-			if ((desc.Flags & AvPixelFormatFlag.HwAccel) == 0)
-				return fmt[n - 1];
 
 			// Finally, traverse the list in order and choose the first entry
 			// with no external dependencies (if there is no hardware configuration
@@ -382,26 +381,35 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				new SideDataMap(AvPacketSideDataType.A53_CC, AvFrameSideDataType.A53_CC),
 				new SideDataMap(AvPacketSideDataType.Afd, AvFrameSideDataType.Afd),
 				new SideDataMap(AvPacketSideDataType.Dynamic_Hdr10_Plus, AvFrameSideDataType.Dynamic_Hdr_Plus),
+				new SideDataMap(AvPacketSideDataType.Dynamic_Hdr_Smpte_2094_App5, AvFrameSideDataType.Dynamic_Hdr_Smpte_2094_App5),
 				new SideDataMap(AvPacketSideDataType.S12M_TimeCode, AvFrameSideDataType.S12M_TimeCode),
 				new SideDataMap(AvPacketSideDataType.Skip_Samples, AvFrameSideDataType.Skip_Samples),
 				new SideDataMap(AvPacketSideDataType.Lcevc, AvFrameSideDataType.Lcevc),
+				new SideDataMap(AvPacketSideDataType.Iamf_Mix_Gain_Param, AvFrameSideDataType.Iamf_Mix_Gain_Param),
+				new SideDataMap(AvPacketSideDataType.Iamf_Demixing_Info_Param, AvFrameSideDataType.Iamf_Demixing_Info_Param),
+				new SideDataMap(AvPacketSideDataType.Iamf_Recon_Gain_Info_Param, AvFrameSideDataType.Iamf_Recon_Gain_Info_Param),
 				new SideDataMap(AvPacketSideDataType.Nb, 0)
 			];
 
 			frame.Pts = pkt.Pts;
 			frame.Duration = pkt.Duration;
 
-			c_int ret = Side_Data_Map(frame, pkt.Side_Data, pkt.Side_Data_Elems, AvCodec_.FF_Sd_Global_Map);
+			c_int ret;
 
-			if (ret < 0)
-				return ret;
+			if (pkt.Side_Data_Elems != 0)
+			{
+				ret = Side_Data_Map(frame, pkt.Side_Data, pkt.Side_Data_Elems, AvCodec_.FF_Sd_Global_Map);
 
-			ret = Side_Data_Map(frame, pkt.Side_Data, pkt.Side_Data_Elems, sd);
+				if (ret < 0)
+					return ret;
 
-			if (ret < 0)
-				return ret;
+				ret = Side_Data_Map(frame, pkt.Side_Data, pkt.Side_Data_Elems, sd);
 
-			Add_Metadata_From_Side_Data(pkt, frame);
+				if (ret < 0)
+					return ret;
+
+				Add_Metadata_From_Side_Data(pkt, frame);
+			}
 
 			if ((pkt.Flags & AvPktFlag.Discard) != 0)
 				frame.Flags |= AvFrameFlag.Discard;
@@ -476,6 +484,23 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				}
 			}
 
+			AvCodecInternal avci = avCtx.Internal;
+			DecodeContext dc = Decode_Ctx(avci);
+
+			ret = Lcevc_Parse_Frame(avCtx, dc, frame);
+
+			if (ret < 0)
+				return ret;
+
+			// Force get_buffer2() to allocate the base frame with at least the dimensions
+			// of the final enhanced frame, in order to prevent reinitializing the buffer
+			// pools unnecessarely
+			if (dc.Lcevc.Frame != 0)
+			{
+				frame.Width = Macros.FFMax(frame.Width, dc.Lcevc.Width);
+				frame.Height = Macros.FFMax(frame.Height, dc.Lcevc.Height);
+			}
+
 			return 0;
 		}
 
@@ -489,7 +514,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// returned
 		/// </summary>
 		/********************************************************************/
-		public static c_int FF_Attach_Decode_Data(AvFrame frame)
+		public static c_int FF_Attach_Decode_Data(AvCodecContext avCtx, AvFrame frame)
 		{
 			RefStruct.Av_RefStruct_Unref(ref frame.Private_Refs);
 
@@ -499,6 +524,72 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				return Error.ENOMEM;
 
 			frame.Private_Refs = fdd;
+
+			AvCodecInternal avci = avCtx.Internal;
+			DecodeContext dc = Decode_Ctx(avci);
+
+			if (dc.Lcevc.Frame == 0)
+			{
+				c_int ret = Lcevc_Parse_Frame(avCtx, dc, frame);
+
+				if (ret < 0)
+					return ret;
+			}
+
+			if (dc.Lcevc.Frame != 0)
+			{
+				c_int ret;
+
+				if ((fdd.Post_Process != null) || (dc.Lcevc.Width == 0) || (dc.Lcevc.Height == 0))
+				{
+					dc.Lcevc.Frame = 0;
+
+					return 0;
+				}
+
+				// The original gets the frame context from dc->lcevc.ctx->frame_pool.
+				// RefStruct pools are not ported, because liblcevc is not available
+				// and an LCEVC context is therefore never created
+				FFLcevcFrame frame_Ctx = Mem.Av_MAlloczObj<FFLcevcFrame>();
+
+				if (frame_Ctx == null)
+					return Error.ENOMEM;
+
+				frame_Ctx.Frame = Frame.Av_Frame_Alloc();
+
+				if (frame_Ctx.Frame == null)
+				{
+					Mem.Av_Free(frame_Ctx);
+
+					return Error.ENOMEM;
+				}
+
+				frame_Ctx.Lcevc = RefStruct.Av_RefStruct_Ref(dc.Lcevc.Ctx);
+				frame_Ctx.Frame.Width = dc.Lcevc.Width;
+				frame_Ctx.Frame.Height = dc.Lcevc.Height;
+				frame_Ctx.Frame.Format.Pixel = dc.Lcevc.Format;
+				avCtx.Bits_Per_Raw_Sample = PixDesc.Av_Pix_Fmt_Desc_Get(dc.Lcevc.Format).Comp[0].Depth;
+
+				frame.Width = dc.Lcevc.Base_Width;
+				frame.Height = dc.Lcevc.Base_Height;
+
+				ret = avCtx.Get_Buffer2(avCtx, frame_Ctx.Frame, 0);
+
+				if (ret < 0)
+				{
+					LcevcDec.FF_Lcevc_Unref(frame_Ctx);
+
+					return ret;
+				}
+
+				Validate_AvFrame_Allocation(avCtx, frame_Ctx.Frame);
+
+				fdd.Post_Process_Opaque = frame_Ctx;
+				fdd.Post_Process_Opaque_Free = LcevcDec.FF_Lcevc_Unref;
+				fdd.Post_Process = LcevcDec.FF_Lcevc_Process;
+			}
+
+			dc.Lcevc.Frame = 0;
 
 			return 0;
 		}
@@ -573,11 +664,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				}
 			}
 			else
-			{
 				avCtx.Sw_Pix_Fmt = avCtx.Pix_Fmt;
-
-				Update_Frame_Props(avCtx, frame);
-			}
 
 			ret = avCtx.Get_Buffer2(avCtx, frame, flags);
 
@@ -586,12 +673,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			Validate_AvFrame_Allocation(avCtx, frame);
 
-			ret = FF_Attach_Decode_Data(frame);
-
-			if (ret < 0)
-				goto Fail;
-
-			ret = Attach_Post_Process_Data(avCtx, frame);
+			ret = FF_Attach_Decode_Data(avCtx, frame);
 
 			if (ret < 0)
 				goto Fail;
@@ -678,7 +760,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				}
 			}
 
-			dc.Pts_Correction_Last_Pts = dc.Pts_Correction_Num_Faulty_Dts = 0;
+			dc.Pts_Correction_Num_Faulty_Pts = dc.Pts_Correction_Num_Faulty_Dts = 0;
 			dc.Pts_Correction_Last_Pts = dc.Pts_Correction_Last_Dts = int64_t.MinValue;
 
 			if (((avCtx.Flags & AvCodecFlag.Gray) != 0) && (avCtx.Codec_Descriptor.Type == AvMediaType.Video))
@@ -694,6 +776,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				for (c_uint i = 0; i < avCtx.Side_Data_Prefer_Packet.Count; i++)
 				{
 					c_int val = avCtx.Side_Data_Prefer_Packet.Array[i];
+					c_int mapped = 0;
 
 					if ((val < 0) || (val >= (c_int)AvPacketSideDataType.Nb))
 					{
@@ -706,6 +789,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 					{
 						if ((c_int)AvCodec_.FF_Sd_Global_Map[j].Packet == val)
 						{
+							mapped = 1;
 							val = (c_int)AvCodec_.FF_Sd_Global_Map[j].Frame;
 
 							// this code will need to be changed when we have more than
@@ -720,6 +804,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 							dc.Side_Data_Pref_Mask |= 1UL << val;
 						}
 					}
+
+					if (mapped == 0)
+						Log.Av_Log(avCtx, Log.Av_Log_Warning, "Side data type %s has no frame side data counterpart, ignoring it in side_data_prefer_packet\n", Packet.Av_Packet_Side_Data_Name((AvPacketSideDataType)val));
 				}
 			}
 
@@ -746,7 +833,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			{
 				if (avCtx.Codec_Type == AvMediaType.Video)
 				{
-					ret = LcevcDec.FF_Lcevc_Alloc(out dc.Lcevc);
+					FFCodecContext ffavc = Codec_Internal.FFCodecContext(avCtx);
+					ret = LcevcDec.FF_Lcevc_Alloc(out dc.Lcevc.Ctx, ref ffavc.Lcevc_Params, Log.Av_Log_Get_Level() + avCtx.Log_Level_Offset);
 
 					if ((ret < 0) && ((avCtx.Err_Recognition & AvEf.Explode) != 0))
 						return ret;
@@ -784,7 +872,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			dst_Dc.Intra_Only_Flag = src_Dc.Intra_Only_Flag;
 			dst_Dc.Side_Data_Pref_Mask = src_Dc.Side_Data_Pref_Mask;
 
-			RefStruct.Av_RefStruct_Replace(ref dst_Dc.Lcevc, src_Dc.Lcevc);
+			RefStruct.Av_RefStruct_Replace(ref dst_Dc.Lcevc.Ctx, src_Dc.Lcevc.Ctx);
+			dst_Dc.Lcevc.Width = src_Dc.Lcevc.Width;
+			dst_Dc.Lcevc.Height = src_Dc.Lcevc.Height;
+			dst_Dc.Lcevc.Format = src_Dc.Lcevc.Format;
+			dst_Dc.Lcevc.Base_Format = src_Dc.Lcevc.Base_Format;
 		}
 
 
@@ -802,6 +894,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			Packet.Av_Packet_Unref(avci.Last_Pkt_Props);
 			Packet.Av_Packet_Unref(avci.In_Pkt);
 
+			dc.Pts_Correction_Num_Faulty_Pts = dc.Pts_Correction_Num_Faulty_Dts = 0;
 			dc.Pts_Correction_Last_Pts = dc.Pts_Correction_Last_Dts = int64_t.MinValue;
 
 			if (avci.Bsf != null)
@@ -823,7 +916,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			AvCodecInternal avci = avCtx.Internal;
 			DecodeContext dc = Decode_Ctx(avci);
 
-			RefStruct.Av_RefStruct_Unref(ref dc.Lcevc);
+			RefStruct.Av_RefStruct_Unref(ref dc.Lcevc.Ctx);
 		}
 
 		#region Private methods
@@ -1078,6 +1171,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		{
 			AvCodecInternal avci = avCtx.Internal;
 			uint32_t discard_Padding = 0;
+			c_int nb_Samples = frame.Nb_Samples;
 			uint8_t skip_Reason = 0;
 			uint8_t discard_Reason = 0;
 
@@ -1086,7 +1180,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 
 			if ((side != null) && (dataBuffer.Size >= 10))
 			{
-				avci.Skip_Samples = (c_int)IntReadWrite.Av_RL32(dataBuffer.Data);
+				c_int skip_Samples = (c_int)IntReadWrite.Av_RL32(dataBuffer.Data);
+				if (skip_Samples != 0)
+					avci.Skip_Samples = skip_Samples;
+
 				avci.Skip_Samples = Macros.FFMax(0, avci.Skip_Samples);
 				discard_Padding = IntReadWrite.Av_RL32(dataBuffer.Data + 4);
 
@@ -1121,6 +1218,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			if ((frame.Flags & AvFrameFlag.Discard) != 0)
 			{
 				avci.Skip_Samples = Macros.FFMax(0, avci.Skip_Samples - frame.Nb_Samples);
+
+				Log.Av_Log(avCtx, Log.Av_Log_Debug, "discard whole frame due to discard frame flag, skip left: %d\n", avci.Skip_Samples);
+
 				discarded_Samples += frame.Nb_Samples;
 
 				return Error.EAGAIN;
@@ -1174,10 +1274,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				}
 			}
 
-			if ((discard_Padding > 0) && (discard_Padding <= frame.Nb_Samples))
+			if ((discard_Padding > 0) && (discard_Padding <= nb_Samples))
 			{
+				// The padding may overlap the samples skipped at the start
+				discard_Padding = Macros.FFMin(discard_Padding, (uint32_t)frame.Nb_Samples);
+
 				if (discard_Padding == frame.Nb_Samples)
 				{
+					Log.Av_Log(avCtx, Log.Av_Log_Debug, "discard whole frame\n");
+
 					discarded_Samples += frame.Nb_Samples;
 
 					return Error.EAGAIN;
@@ -1452,6 +1557,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				if (frame.Private_Refs != null)
 				{
 					FrameDecodeData fdd = (FrameDecodeData)frame.Private_Refs;
+
+					if (fdd.HwAccel_Priv_Post_Process != null)
+					{
+						ret = fdd.HwAccel_Priv_Post_Process(avCtx, frame);
+
+						if (ret < 0)
+						{
+							Frame.Av_Frame_Unref(frame);
+
+							return ret;
+						}
+					}
 
 					if (fdd.Post_Process != null)
 					{
@@ -1829,81 +1946,43 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static void Update_Frame_Props(AvCodecContext avCtx, AvFrame frame)
+		private static c_int Lcevc_Parse_Frame(AvCodecContext avCtx, DecodeContext dc, AvFrame frame)
 		{
-			AvCodecInternal avci = avCtx.Internal;
-			DecodeContext dc = Decode_Ctx(avci);
+			dc.Lcevc.Frame = (dc.Lcevc.Ctx != null) && (Frame.Av_Frame_Get_Side_Data(frame, AvFrameSideDataType.Lcevc) != null) ? 1 : 0;
 
-			dc.Lcevc_Frame = (dc.Lcevc != null) && (avCtx.Codec_Type == AvMediaType.Video) && (Frame.Av_Frame_Get_Side_Data(frame, AvFrameSideDataType.Lcevc) != null) ? 1 : 0;
+			if (dc.Lcevc.Frame == 0)
+				return 0;
 
-			if (dc.Lcevc_Frame != 0)
+			c_int ret = LcevcDec.FF_Lcevc_Parse_Frame(dc.Lcevc.Ctx, frame, out dc.Lcevc.Format, out dc.Lcevc.Base_Format, out dc.Lcevc.Width, out dc.Lcevc.Height);
+			bool enhance = (ret == 0) && (dc.Lcevc.Width != 0) && (dc.Lcevc.Height != 0) && (frame.Format.Pixel == dc.Lcevc.Base_Format);
+
+			if (enhance)
 			{
-				dc.Width = frame.Width;
-				dc.Height = frame.Height;
-
-				frame.Width = frame.Width * 2 / Macros.FFMax(frame.Sample_Aspect_Ratio.Den, 1);
-				frame.Height = frame.Height * 2 / Macros.FFMax(frame.Sample_Aspect_Ratio.Num, 1);
-			}
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// 
-		/// </summary>
-		/********************************************************************/
-		private static c_int Attach_Post_Process_Data(AvCodecContext avCtx, AvFrame frame)
-		{
-			AvCodecInternal avci = avCtx.Internal;
-			DecodeContext dc = Decode_Ctx(avci);
-
-			if (dc.Lcevc_Frame != 0)
-			{
-				FrameDecodeData fdd = (FrameDecodeData)frame.Private_Refs;
-
-				FFLcevcFrame frame_Ctx = Mem.Av_MAlloczObj<FFLcevcFrame>();
-
-				if (frame_Ctx == null)
-					return Error.ENOMEM;
-
-				frame_Ctx.Frame = Frame.Av_Frame_Alloc();
-
-				if (frame_Ctx.Frame == null)
-				{
-					Mem.Av_Free(frame_Ctx);
-
-					return Error.ENOMEM;
-				}
-
-				frame_Ctx.Lcevc = RefStruct.Av_RefStruct_Ref(dc.Lcevc);
-				frame_Ctx.Frame.Width = frame.Width;
-				frame_Ctx.Frame.Height = frame.Height;
-				frame_Ctx.Frame.Format = frame.Format;
-
-				frame.Width = dc.Width;
-				frame.Height = dc.Height;
-
-				c_int ret = avCtx.Get_Buffer2(avCtx, frame_Ctx.Frame, 0);
+				ret = ImgUtils.Av_Image_Check_Size2((c_uint)Macros.FFMax(frame.Width, dc.Lcevc.Width), (c_uint)Macros.FFMax(frame.Height, dc.Lcevc.Height), avCtx.Max_Pixels, AvPixelFormat.None, 0, avCtx);
 
 				if (ret < 0)
 				{
-					LcevcDec.FF_Lcevc_Unref(frame_Ctx);
-
-					return ret;
+					dc.Lcevc.Width = dc.Lcevc.Height = 0;
+					enhance = false;
 				}
-
-				Validate_AvFrame_Allocation(avCtx, frame_Ctx.Frame);
-
-				fdd.Post_Process_Opaque = frame_Ctx;
-				fdd.Post_Process_Opaque_Free = LcevcDec.FF_Lcevc_Unref;
-				fdd.Post_Process = LcevcDec.FF_Lcevc_Process;
 			}
 
-			dc.Lcevc_Frame = 0;
+			if ((ret < 0) && ((avCtx.Err_Recognition & AvEf.Explode) != 0))
+				return ret;
+
+			if (!enhance)
+			{
+				dc.Lcevc.Frame = 0;
+
+				return 0;
+			}
+
+			dc.Lcevc.Base_Width = frame.Width;
+			dc.Lcevc.Base_Height = frame.Height;
 
 			return 0;
 		}
+
 
 
 

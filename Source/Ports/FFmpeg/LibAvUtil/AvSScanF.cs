@@ -713,9 +713,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			for (y = i = 0; i < Ld_B1B_Dig; i++)
 			{
 				if ((a + i & Mask) == z)
-					x[(z = (z + 1 & Mask)) - 1] = 0;
+					x[(z = (z + 1 & Mask)) - 1 & Mask] = 0;
 
-				y = 1000000000.0 * y + x[a + 1 & Mask];
+				y = 1000000000.0 * y + x[a + i & Mask];
 			}
 
 			y *= sign;

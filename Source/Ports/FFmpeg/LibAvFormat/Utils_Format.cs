@@ -4,6 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using Polycode.NostalgicPlayer.Kit.C;
+using Polycode.NostalgicPlayer.Kit.C.Containers;
 using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec;
 using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers;
 using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers;
@@ -165,6 +166,31 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			CMemory.memset<uint8_t>(data + size, 0, Defs.Av_Input_Buffer_Padding_Size);
 
 			return 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Set a dictionary value to an ISO-8601 compliant timestamp string
+		/// </summary>
+		/********************************************************************/
+		internal static c_int FF_Dict_Set_Timestamp(ref AvDictionary dict, string key, int64_t timestamp)
+		{
+			c_int microSecs = (c_int)(timestamp % 1000000);
+			time_t seconds = timestamp / 1000000 - (microSecs < 0 ? 1 : 0);
+
+			// gmtime_r() cannot fail in this port, so the NULL check from the original is not needed
+			tm ptm = CTime.gmtime_r(seconds, out tm _);
+
+			CPointer<char> buf = new CPointer<char>(32);
+
+			if (CTime.strftime(buf, (size_t)buf.Length, "%Y-%m-%dT%H:%M:%S", ptm) == 0)
+				return Error.External;
+
+			AvString.Av_Strlcatf(buf, (size_t)buf.Length, ".%06dZ", microSecs + (microSecs < 0 ? 1 : 0) * 1000000);
+
+			return Dict.Av_Dict_Set(ref dict, key, buf, AvDict.None);
 		}
 
 		#region Private methods

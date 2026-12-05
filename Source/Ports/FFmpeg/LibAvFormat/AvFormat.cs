@@ -73,6 +73,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 				return;
 
 			Mem.Av_FreeP(ref stg.Streams);
+
+			for (c_int i = 0; i < stg.Nb_Entries; i++)
+				Mem.Av_FreeP(ref stg.Entries[i]);
+
+			Mem.Av_FreeP(ref stg.Entries);
+			Packet.Av_Packet_Side_Data_Free(ref stg.Coded_Side_Data, ref stg.Nb_Coded_Side_Data);
+
 			Dict.Av_Dict_Free(ref stg.Metadata);
 			Mem.Av_FreeP(ref stg.Priv_Data);
 
@@ -103,7 +110,17 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 					break;
 				}
 
+				case AvStreamGroupParamsType.Tref:
+				{
+					Opt.Av_Opt_Free(stg.Params);
+					Mem.Av_FreeP(ref stg.Params);
+					break;
+				}
+
 				case AvStreamGroupParamsType.Lcevc:
+				case AvStreamGroupParamsType.Dolby_Vision:
+				case AvStreamGroupParamsType.Gain_Map:
+				case AvStreamGroupParamsType.Alpha:
 				{
 					Opt.Av_Opt_Free(stg.Params);
 					Mem.Av_FreeP(ref stg.Params);
@@ -139,9 +156,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			FormatContextInternal fci = AvFormatInternal.FF_FC_Internal(s);
 			FFFormatContext si = fci.Fc;
 
-			Packet.AvPriv_Packet_List_Free(fci.Demuxing.Parse_Queue);
-			Packet.AvPriv_Packet_List_Free(si.Packet_Buffer);
-			Packet.AvPriv_Packet_List_Free(fci.Demuxing.Raw_Packet_Buffer);
+			Packet_List.FF_Packet_List_Free(fci.Demuxing.Parse_Queue);
+			Packet_List.FF_Packet_List_Free(si.Packet_Buffer);
+			Packet_List.FF_Packet_List_Free(fci.Demuxing.Raw_Packet_Buffer);
 
 			fci.Demuxing.Raw_Packet_Buffer_Size = 0;
 		}
@@ -204,7 +221,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			Dict.Av_Dict_Free(ref si.Id3v2_Meta);
 			Packet.Av_Packet_Free(ref si.Pkt);
 			Packet.Av_Packet_Free(ref si.Parse_Pkt);
-			Packet.AvPriv_Packet_List_Free(si.Packet_Buffer);
+			Packet_List.FF_Packet_List_Free(si.Packet_Buffer);
 			Mem.Av_FreeP(ref s.Streams);
 			Mem.Av_FreeP(ref s.Stream_Groups);
 
@@ -335,8 +352,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 				c_int real_Stream_Index = (c_int)(program.IsNotNull ? program[i] : i);
 				AvStream st = ic.Streams[real_Stream_Index];
 				AvCodecParameters par = st.CodecPar;
+				AvCodecDescriptor desc = Codec_Desc.AvCodec_Descriptor_Get(par.Codec_Id);
 
 				if (par.Codec_Type != type)
+					continue;
+
+				if ((desc != null) && ((desc.Props & AvCodecProp.Enhancement) != 0))
 					continue;
 
 				if ((wanted_Stream_Nb >= 0) && (real_Stream_Index != wanted_Stream_Nb))

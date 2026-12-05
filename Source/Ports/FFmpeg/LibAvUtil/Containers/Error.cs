@@ -39,6 +39,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		public static readonly c_int Exit = FFErrTag('E', 'X', 'I', 'T');
 
 		/// <summary>
+		/// Generic error in an external library
+		/// </summary>
+		public static readonly c_int External = FFErrTag('E', 'X', 'T', ' ');
+
+		/// <summary>
 		/// Invalid data found when processing input
 		/// </summary>
 		public static readonly c_int InvalidData = FFErrTag('I', 'N', 'D', 'A');
@@ -122,6 +127,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		public const c_int ENOSYS = -38;
 
 		/// <summary>
+		/// Not supported
+		/// </summary>
+		public const c_int ENOTSUP = -129;
+
+		/// <summary>
 		/// 
 		/// </summary>
 		public const c_int Max_String_Size = 64;
@@ -152,6 +162,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 			new Error_Entry(Decoder_Not_Found, "Decoder not found"),
 			new Error_Entry(EOF, "End of file"),
 			new Error_Entry(Exit, "Immediate exit requested"),
+			new Error_Entry(External, "Generic error in an external library"),
 			new Error_Entry(InvalidData, "Invalid data found when processing input"),
 			new Error_Entry(Option_Not_Found, "Option not found"),
 			new Error_Entry(PatchWelcome, "Not yet implemented in FFmpeg, patches welcome"),
@@ -166,6 +177,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 			new Error_Entry(ENOMEM, "Cannot allocate memory"),
 			new Error_Entry(EEXIST, "File exists"),
 			new Error_Entry(ENOSYS, "Function not implemented"),
+			new Error_Entry(ENOTSUP, "Not supported"),
 			new Error_Entry(EPIPE, "Broken pipe"),
 			new Error_Entry(ERANGE, "Result too large")
 		];

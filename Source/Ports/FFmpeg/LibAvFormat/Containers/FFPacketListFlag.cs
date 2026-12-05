@@ -5,7 +5,7 @@
 /******************************************************************************/
 using System;
 
-namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
+namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 {
 	/// <summary>
 	/// 

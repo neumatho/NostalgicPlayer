@@ -100,7 +100,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 						continue;
 					}
 
-					c_int ret = Packet.AvPriv_Packet_List_Put(fci.Demuxing.Raw_Packet_Buffer, s.Streams[i].Attached_Pic, Packet.Av_Packet_Ref, FFPacketListFlag.None);
+					c_int ret = Packet_List.FF_Packet_List_Put(fci.Demuxing.Raw_Packet_Buffer, s.Streams[i].Attached_Pic, Packet.Av_Packet_Ref, FFPacketListFlag.None);
 
 					if (ret < 0)
 						return ret;

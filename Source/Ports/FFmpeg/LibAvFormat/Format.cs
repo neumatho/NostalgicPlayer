@@ -53,6 +53,152 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static AvInputFormat Av_Probe_Input_Format3(AvProbeData pd, bool is_Opened, out c_int score_Ret)
 		{
+			return Probe_Input_Format_Internal(pd, is_Opened, out score_Ret, null);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Guess the file format
+		/// </summary>
+		/********************************************************************/
+		public static AvInputFormat Av_Probe_Input_Format2(AvProbeData pd, bool is_Opened, ref c_int score_Max)
+		{
+			AvInputFormat fmt = Probe_Input_Format_Internal(pd, is_Opened, out c_int score_Ret, null);
+
+			if (score_Ret > score_Max)
+			{
+				score_Max = score_Ret;
+
+				return fmt;
+			}
+			else
+				return null;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Probe a bytestream to determine the input format. Each time a
+		/// probe returns with a score that is too low, the probe buffer size
+		/// is increased and another attempt is made. When the maximum probe
+		/// size is reached, the input format with the highest score is
+		/// returned
+		/// </summary>
+		/********************************************************************/
+		public static c_int Av_Probe_Input_Buffer2(AvIoContext pb, out AvInputFormat fmt, CPointer<char> fileName, IClass logCtx, c_uint offset, c_uint max_Probe_Size)
+		{
+			fmt = null;
+
+			AvProbeData pd = new AvProbeData { FileName = fileName };
+			CPointer<uint8_t> buf = null;
+			c_int ret = 0, buf_Offset = 0;
+			c_int score = 0;
+			c_int eof = 0;
+
+			if (max_Probe_Size == 0)
+				max_Probe_Size = Internal.Probe_Buf_Max;
+			else if (max_Probe_Size < Internal.Probe_Buf_Min)
+			{
+				Log.Av_Log(logCtx, Log.Av_Log_Error, "Specified probe size value %u cannot be < %u\n", max_Probe_Size, Internal.Probe_Buf_Min);
+
+				return Error.EINVAL;
+			}
+
+			if (offset >= max_Probe_Size)
+				return Error.EINVAL;
+
+			if (pb.Av_Class != null)
+			{
+				Opt.Av_Opt_Get(pb, "mime_type".ToCharPointer(), AvOptSearch.Search_Children, out CPointer<char> mime_Type_Opt);
+				pd.Mime_Type = mime_Type_Opt;
+
+				CPointer<char> semi = pd.Mime_Type.IsNotNull ? CString.strchr(mime_Type_Opt, ';') : null;
+				if (semi.IsNotNull)
+					semi[0] = '\0';
+			}
+
+			for (c_int probe_Size = Internal.Probe_Buf_Min; (probe_Size <= max_Probe_Size) && (fmt == null) && (eof == 0); probe_Size = (c_int)Macros.FFMin(probe_Size << 1, Macros.FFMax(max_Probe_Size, probe_Size + 1U)))
+			{
+				score = probe_Size < max_Probe_Size ? AvProbe.Score_Retry : 0;
+
+				// Read probe data
+				ret = Mem.Av_ReallocP(ref buf, (size_t)probe_Size + AvProbe.Padding_Size);
+
+				if (ret < 0)
+					goto Fail;
+
+				ret = AvIoBuf.AvIo_Read(pb, buf + buf_Offset, probe_Size - buf_Offset);
+
+				if (ret < 0)
+				{
+					// Fail if error was not end of file, otherwise, lower score
+					if (ret != Error.EOF)
+						goto Fail;
+
+					score = 0;
+					ret = 0;		// Error was end of file, nothing read
+					eof = 1;
+				}
+
+				buf_Offset += ret;
+
+				if (buf_Offset < offset)
+					continue;
+
+				pd.Buf_Size = (c_int)(buf_Offset - offset);
+				pd.Buf = buf + offset;
+
+				CMemory.memset<c_uchar>(pd.Buf + pd.Buf_Size, 0, AvProbe.Padding_Size);
+
+				// Guess file format
+				CPointer<c_int> undecided = new CPointer<c_int>(1);
+				AvInputFormat fmt_New = Probe_Input_Format_Internal(pd, true, out c_int score_New, undecided);
+
+				// Retry undecided formats as long as we have more data to feed
+				if ((undecided[0] != 0) && (probe_Size < max_Probe_Size) && (eof == 0))
+					continue;
+				else if (score_New > score)
+				{
+					score = score_New;
+					fmt = fmt_New;
+				}
+
+				if (fmt != null)
+				{
+					// This can only be true in the last iteration
+					if (score <= AvProbe.Score_Retry)
+						Log.Av_Log(logCtx, Log.Av_Log_Warning, "Format %s detected only with low score of %d, misdetection possible!\n", fmt.Name, score);
+					else
+						Log.Av_Log(logCtx, Log.Av_Log_Debug, "Format %s probed with size=%d and score=%d\n", fmt.Name, probe_Size, score);
+				}
+			}
+
+			if (fmt == null)
+				ret = Error.InvalidData;
+
+			Fail:
+			// Rewind. Reuse probe buffer to avoid seeking
+			c_int ret2 = AvIoBuf.FFIo_Rewind_With_Probe_Data(pb, ref buf, buf_Offset);
+
+			if (ret >= 0)
+				ret = ret2;
+
+			Mem.Av_FreeP(ref pd.Mime_Type);
+
+			return ret < 0 ? ret : score;
+		}
+
+		#region Private methods
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		private static AvInputFormat Probe_Input_Format_Internal(AvProbeData pd, bool is_Opened, out c_int score_Ret, CPointer<c_int> undecided)
+		{
 			AvProbeData lPd = pd;
 			AvInputFormat fmt = null;
 			c_int score_Max = 0;
@@ -96,11 +242,20 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 				c_int score = 0;
 
-				if (Demux.FFIFmt(fmt1).Read_Header != null)
+				if (Demux.FFIFmt(fmt1).Read_Probe != null)
 				{
 					score = Demux.FFIFmt(fmt1).Read_Probe(lPd);
 
-					if (score != 0)
+					if (score == Error.EAGAIN)
+					{
+						Log.Av_Log(null, Log.Av_Log_Trace, "Probing %s score:undecided size:%d\n", fmt1.Name, lPd.Buf_Size);
+
+						if (undecided.IsNotNull)
+							undecided[0] = 1;
+
+						score = 0;
+					}
+					else if (score != 0)
 						Log.Av_Log(null, Log.Av_Log_Trace, "Probing %s score:%d size:%d\n", fmt1.Name, score, lPd.Buf_Size);
 
 					if (fmt1.Extensions.IsNotNull && (Av_Match_Ext(lPd.FileName, fmt1.Extensions) != 0))
@@ -161,130 +316,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 			return fmt;
 		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Guess the file format
-		/// </summary>
-		/********************************************************************/
-		public static AvInputFormat Av_Probe_Input_Format2(AvProbeData pd, bool is_Opened, ref c_int score_Max)
-		{
-			AvInputFormat fmt = Av_Probe_Input_Format3(pd, is_Opened, out c_int score_Ret);
-
-			if (score_Ret > score_Max)
-			{
-				score_Max = score_Ret;
-
-				return fmt;
-			}
-			else
-				return null;
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Probe a bytestream to determine the input format. Each time a
-		/// probe returns with a score that is too low, the probe buffer size
-		/// is increased and another attempt is made. When the maximum probe
-		/// size is reached, the input format with the highest score is
-		/// returned
-		/// </summary>
-		/********************************************************************/
-		public static c_int Av_Probe_Input_Buffer2(AvIoContext pb, out AvInputFormat fmt, CPointer<char> fileName, IClass logCtx, c_uint offset, c_uint max_Probe_Size)
-		{
-			fmt = null;
-
-			AvProbeData pd = new AvProbeData { FileName = fileName };
-			CPointer<uint8_t> buf = null;
-			c_int ret = 0, buf_Offset = 0;
-			c_int score = 0;
-			c_int eof = 0;
-
-			if (max_Probe_Size == 0)
-				max_Probe_Size = Internal.Probe_Buf_Max;
-			else if (max_Probe_Size < Internal.Probe_Buf_Min)
-			{
-				Log.Av_Log(logCtx, Log.Av_Log_Error, "Specified probe size value %u cannot be < %u\n", max_Probe_Size, Internal.Probe_Buf_Min);
-
-				return Error.EINVAL;
-			}
-
-			if (offset >= max_Probe_Size)
-				return Error.EINVAL;
-
-			if (pb.Av_Class != null)
-			{
-				Opt.Av_Opt_Get(pb, "mime_type".ToCharPointer(), AvOptSearch.Search_Children, out CPointer<char> mime_Type_Opt);
-				pd.Mime_Type = mime_Type_Opt;
-
-				CPointer<char> semi = pd.Mime_Type.IsNotNull ? CString.strchr(pd.Mime_Type, ';') : null;
-				if (semi.IsNotNull)
-					semi[0] = '\0';
-			}
-
-			for (c_int probe_Size = Internal.Probe_Buf_Min; (probe_Size <= max_Probe_Size) && (fmt == null) && (eof == 0); probe_Size = (c_int)Macros.FFMin(probe_Size << 1, Macros.FFMax(max_Probe_Size, probe_Size + 1U)))
-			{
-				score = probe_Size < max_Probe_Size ? AvProbe.Score_Retry : 0;
-
-				// Read probe data
-				ret = Mem.Av_ReallocP(ref buf, (size_t)probe_Size + AvProbe.Padding_Size);
-
-				if (ret < 0)
-					goto Fail;
-
-				ret = AvIoBuf.AvIo_Read(pb, buf + buf_Offset, probe_Size - buf_Offset);
-
-				if (ret < 0)
-				{
-					// Fail if error was not end of file, otherwise, lower score
-					if (ret != Error.EOF)
-						goto Fail;
-
-					score = 0;
-					ret = 0;		// Error was end of file, nothing read
-					eof = 1;
-				}
-
-				buf_Offset += ret;
-
-				if (buf_Offset < offset)
-					continue;
-
-				pd.Buf_Size = (c_int)(buf_Offset - offset);
-				pd.Buf = buf + offset;
-
-				CMemory.memset<c_uchar>(pd.Buf + pd.Buf_Size, 0, AvProbe.Padding_Size);
-
-				// Guess file format
-				fmt = Av_Probe_Input_Format2(pd, true, ref score);
-
-				if (fmt != null)
-				{
-					// This can only be true in the last iteration
-					if (score <= AvProbe.Score_Retry)
-						Log.Av_Log(logCtx, Log.Av_Log_Warning, "Format %s detected only with low score of %d, misdetection possible!\n", fmt.Name, score);
-					else
-						Log.Av_Log(logCtx, Log.Av_Log_Debug, "Format %s probed with size=%d and score=%d\n", fmt.Name, probe_Size, score);
-				}
-			}
-
-			if (fmt == null)
-				ret = Error.InvalidData;
-
-			Fail:
-			// Rewind. Reuse probe buffer to avoid seeking
-			c_int ret2 = AvIoBuf.FFIo_Rewind_With_Probe_Data(pb, ref buf, buf_Offset);
-
-			if (ret >= 0)
-				ret = ret2;
-
-			Mem.Av_FreeP(ref pd.Mime_Type);
-
-			return ret < 0 ? ret : score;
-		}
+		#endregion
 	}
 }

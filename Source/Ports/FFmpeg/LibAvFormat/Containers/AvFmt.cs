@@ -99,6 +99,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		Ts_Negative = 0x40000,
 
 		/// <summary>
+		/// Format wants AVCodecParameters.frame_size "fixed size audio frames"
+		/// </summary>
+		Fixed_FrameSize = 0x80000,
+
+		/// <summary>
 		/// Seeking is based on PTS
 		/// </summary>
 		Seek_To_Pts = 0x4000000

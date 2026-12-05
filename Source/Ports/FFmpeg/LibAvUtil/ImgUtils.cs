@@ -370,7 +370,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			c_int lineSize = max_Step * shifted_W;
 
 			if ((desc.Flags & AvPixelFormatFlag.Bitstream) != 0)
-				lineSize = (lineSize + 7) >> 3;
+				lineSize = (lineSize >> 3) + ((lineSize & 7) != 0 ? 1 : 0);
 
 			return lineSize;
 		}

@@ -519,7 +519,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		public static c_int Av_Frame_Apply_Cropping(AvFrame frame, AvFrameCrop flags)
 		{
-			CPointer<size_t> offsets = new CPointer<size_t>(4);
+			CPointer<ptrdiff_t> offsets = new CPointer<ptrdiff_t>(4);
 
 			if (!((frame.Width > 0) && (frame.Height > 0)))
 				return Error.EINVAL;
@@ -562,15 +562,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 				for (c_int i = 0; frame.Data[i].IsNotNull; i++)
 				{
-					c_int log2_Align = offsets[i] != 0 ? IntMath.FF_Ctz((c_int)offsets[i]) : c_int.MaxValue;
+					c_int log2_Align = offsets[i] != 0 ? IntMath.FF_Ctzll(offsets[i]) : c_int.MaxValue;
 					min_Log2_Align = Macros.FFMin(log2_Align, min_Log2_Align);
 				}
 
-				// We assume, and it should always be true, that the data alignment is
-				// related to the cropping alignment by a constant power-of-2 factor
-				if (log2_Crop_Align < min_Log2_Align)
-					return Error.Bug;
-
+				// The data alignment is the cropping alignment scaled by a power of 2,
+				// up for multi-byte pixels and down for subsampled planes
 				if ((min_Log2_Align < 5) && (log2_Crop_Align != c_int.MaxValue))
 				{
 					frame.Crop_Left &= (size_t)~((1 << (5 + log2_Crop_Align - min_Log2_Align)) - 1);
@@ -938,7 +935,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Calc_Cropping_Offsets(CPointer<size_t> offsets, AvFrame frame, AVPixFmtDescriptor desc)
+		private static c_int Calc_Cropping_Offsets(CPointer<ptrdiff_t> offsets, AvFrame frame, AVPixFmtDescriptor desc)
 		{
 			for (c_int i = 0; frame.Data[i].IsNotNull; i++)
 			{
@@ -956,7 +953,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				// Find any component descriptor for this plane
 				for (c_int j = 0; j < desc.Nb_Components; j++)
 				{
-					if (desc.Comp[j].Plane == 1)
+					if (desc.Comp[j].Plane == i)
 					{
 						comp = desc.Comp[j];
 						break;
@@ -966,7 +963,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				if (comp == null)
 					return Error.Bug;
 
-				offsets[i] = ((frame.Crop_Top >> shift_Y) * (size_t)frame.LineSize[i]) + ((frame.Crop_Left >> shift_X) * (size_t)comp.Step);
+				offsets[i] = ((ptrdiff_t)(frame.Crop_Top >> shift_Y) * frame.LineSize[i]) + ((ptrdiff_t)(frame.Crop_Left >> shift_X) * comp.Step);
 			}
 
 			return 0;

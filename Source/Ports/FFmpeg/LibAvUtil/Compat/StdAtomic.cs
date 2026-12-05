@@ -72,6 +72,19 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Compat
 		/// </summary>
 		/********************************************************************/
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static void Atomic_Store(ref ulong @object, ulong desired)
+		{
+			Volatile.Write(ref @object, desired);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static T Atomic_Load<T>(ref T @object) where T : Enum
 		{
 			c_int value = Volatile.Read(ref Unsafe.As<T, c_int>(ref @object));
@@ -154,6 +167,24 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Compat
 		public static c_uint Atomic_Fetch_Sub(ref c_uint @object, c_int operand)
 		{
 			return Interlocked.Add(ref @object, (c_uint)(-operand)) + (c_uint)operand;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static bool Atomic_Compare_Exchange_Strong(ref c_int @object, ref c_int expected, c_int desired)
+		{
+			c_int original = Interlocked.CompareExchange(ref @object, desired, expected);
+			if (original == expected)
+				return true;
+
+			expected = original;
+			return false;
 		}
 	}
 }

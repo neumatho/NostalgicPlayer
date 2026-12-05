@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
 using Polycode.NostalgicPlayer.Kit.C;
 using Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers;
 
@@ -40,6 +41,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			arr[(c_int)AvSampleFormat.S64P] = new SampleFmtInfo("s64p", 64, 1, AvSampleFormat.S64);
 			arr[(c_int)AvSampleFormat.FltP] = new SampleFmtInfo("fltp", 32, 1, AvSampleFormat.Flt);
 			arr[(c_int)AvSampleFormat.DblP] = new SampleFmtInfo("dblp", 64, 1, AvSampleFormat.Dbl);
+			arr[(c_int)AvSampleFormat.Dsd] = new SampleFmtInfo("dsd", 8, 0, AvSampleFormat.Dsd);
 
 			return arr;
 		}
@@ -82,6 +84,27 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 		/********************************************************************/
 		/// <summary>
+		/// Return the planar‹-›packed alternative form of the given sample
+		/// format, or AV_SAMPLE_FMT_NONE on error. If the passed sample_fmt
+		/// is already in the requested planar/packed format, the format
+		/// returned is the same as the input
+		/// </summary>
+		/********************************************************************/
+		public static AvSampleFormat Av_Get_Alt_Sample_Fmt(AvSampleFormat sample_Fmt, c_int planar)
+		{
+			if ((sample_Fmt < 0) || (sample_Fmt >= AvSampleFormat.Nb))
+				return AvSampleFormat.None;
+
+			if (sample_Fmt_Info[(c_int)sample_Fmt].Planar == planar)
+				return sample_Fmt;
+
+			return sample_Fmt_Info[(c_int)sample_Fmt].AltForm;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Get the packed alternative form of the given sample format.
 		///
 		/// If the passed sample_fmt is already in packed format, the format
@@ -118,6 +141,28 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				return sample_Fmt;
 
 			return sample_Fmt_Info[(int)sample_Fmt].AltForm;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Generate a string corresponding to the sample format with
+		/// sample_fmt, or a header if sample_fmt is negative
+		/// </summary>
+		/********************************************************************/
+		public static CPointer<char> Av_Get_Sample_Fmt_String(CPointer<char> buf, c_int buf_Size, AvSampleFormat sample_Fmt)
+		{
+			// Print header
+			if (sample_Fmt < 0)
+				CString.snprintf(buf, (size_t)buf_Size, "name   depth");
+			else if (sample_Fmt < AvSampleFormat.Nb)
+			{
+				SampleFmtInfo info = sample_Fmt_Info[(c_int)sample_Fmt];
+				CString.snprintf(buf, (size_t)buf_Size, "%-6s   %2d ", info.Name, info.Bits);
+			}
+
+			return buf;
 		}
 
 
@@ -189,6 +234,100 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 
 		/********************************************************************/
 		/// <summary>
+		/// Fill plane data pointers and linesize for samples with sample
+		/// format sample_fmt
+		/// </summary>
+		/********************************************************************/
+		public static c_int Av_Samples_Fill_Arrays(CPointer<CPointer<uint8_t>> audio_Data, CPointer<c_int> lineSize, CPointer<uint8_t> buf, c_int nb_Channels, c_int nb_Samples, AvSampleFormat sample_Fmt, c_int align)
+		{
+			CPointer<c_int> line_Size = new CPointer<c_int>(1);
+
+			c_int planar = Av_Sample_Fmt_Is_Planar(sample_Fmt);
+			c_int buf_Size = Av_Samples_Get_Buffer_Size(line_Size, nb_Channels, nb_Samples, sample_Fmt, align);
+
+			if (buf_Size < 0)
+				return buf_Size;
+
+			if (lineSize.IsNotNull)
+				lineSize[0] = line_Size[0];
+
+			for (c_int ch = 0; ch < (planar != 0 ? nb_Channels : 1); ch++)
+				audio_Data[ch].SetToNull();
+
+			if (buf.IsNull)
+				return buf_Size;
+
+			audio_Data[0] = buf;
+
+			for (c_int ch = 1; (planar != 0) && (ch < nb_Channels); ch++)
+				audio_Data[ch] = audio_Data[ch - 1] + line_Size[0];
+
+			return buf_Size;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Allocate a samples buffer for nb_samples samples, and fill data
+		/// pointers and linesize accordingly
+		/// </summary>
+		/********************************************************************/
+		public static c_int Av_Samples_Alloc(CPointer<CPointer<uint8_t>> audio_Data, CPointer<c_int> lineSize, c_int nb_Channels, c_int nb_Samples, AvSampleFormat sample_Fmt, c_int align)
+		{
+			c_int size = Av_Samples_Get_Buffer_Size(null, nb_Channels, nb_Samples, sample_Fmt, align);
+
+			if (size < 0)
+				return size;
+
+			CPointer<uint8_t> buf = Mem.Av_MAlloc<uint8_t>((size_t)size);
+
+			if (buf.IsNull)
+				return Error.ENOMEM;
+
+			size = Av_Samples_Fill_Arrays(audio_Data, lineSize, buf, nb_Channels, nb_Samples, sample_Fmt, align);
+
+			if (size < 0)
+			{
+				Mem.Av_Free(buf);
+
+				return size;
+			}
+
+			Av_Samples_Set_Silence(audio_Data, 0, nb_Samples, nb_Channels, sample_Fmt);
+
+			return size;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Allocate a data pointers array, samples buffer for nb_samples
+		/// samples, and fill data pointers and linesize accordingly
+		/// </summary>
+		/********************************************************************/
+		public static c_int Av_Samples_Alloc_Array_And_Samples(out CPointer<CPointer<uint8_t>> audio_Data, CPointer<c_int> lineSize, c_int nb_Channels, c_int nb_Samples, AvSampleFormat sample_Fmt, c_int align)
+		{
+			c_int nb_Planes = Av_Sample_Fmt_Is_Planar(sample_Fmt) != 0 ? nb_Channels : 1;
+
+			audio_Data = Mem.Av_CAlloc<CPointer<uint8_t>>((size_t)nb_Planes);
+
+			if (audio_Data.IsNull)
+				return Error.ENOMEM;
+
+			c_int ret = Av_Samples_Alloc(audio_Data, lineSize, nb_Channels, nb_Samples, sample_Fmt, align);
+
+			if (ret < 0)
+				Mem.Av_FreeP(ref audio_Data);
+
+			return ret;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Copy samples from src to dst
 		/// </summary>
 		/********************************************************************/
@@ -202,7 +341,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			dst_Offset *= block_Align;
 			src_Offset *= block_Align;
 
-			if ((dst[0] < src[0] ? src[0] - dst[0] : dst[0] - src[0]) >= data_Size)
+			// Pointers into different buffers cannot be subtracted in this port,
+			// but such buffers never overlap, so they are handled as being far apart
+			if (!dst[0].AsSpan().Overlaps(src[0].AsSpan()) || ((dst[0] < src[0] ? src[0] - dst[0] : dst[0] - src[0]) >= data_Size))
 			{
 				for (c_int i = 0; i < planes; i++)
 					CMemory.memcpy(dst[i] + dst_Offset, src[i] + src_Offset, (size_t)data_Size);
@@ -212,6 +353,36 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				for (c_int i = 0; i < planes; i++)
 					CMemory.memmove(dst[i] + dst_Offset, src[i] + src_Offset, (size_t)data_Size);
 			}
+
+			return 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Fill an audio buffer with silence
+		/// </summary>
+		/********************************************************************/
+		public static c_int Av_Samples_Set_Silence(CPointer<CPointer<uint8_t>> audio_Data, c_int offset, c_int nb_Samples, c_int nb_Channels, AvSampleFormat sample_Fmt)
+		{
+			c_int planar = Av_Sample_Fmt_Is_Planar(sample_Fmt);
+			c_int planes = planar != 0 ? nb_Channels : 1;
+			c_int block_Align = Av_Get_Bytes_Per_Sample(sample_Fmt) * (planar != 0 ? 1 : nb_Channels);
+			c_int data_Size = nb_Samples * block_Align;
+			c_int fill_Char;
+
+			if ((sample_Fmt == AvSampleFormat.U8) || (sample_Fmt == AvSampleFormat.U8P))
+				fill_Char = 0x80;
+			else if (sample_Fmt == AvSampleFormat.Dsd)
+				fill_Char = 0x69;	// Only ultrasonic tones, filtered out on playback
+			else
+				fill_Char = 0x00;
+
+			offset *= block_Align;
+
+			for (c_int i = 0; i < planes; i++)
+				CMemory.memset<uint8_t>(audio_Data[i] + offset, (uint8_t)fill_Char, (size_t)data_Size);
 
 			return 0;
 		}

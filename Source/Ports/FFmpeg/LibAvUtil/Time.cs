@@ -4,6 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
+using System.Diagnostics;
 
 namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 {
@@ -40,7 +41,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		public static int64_t Av_GetTime_Relative()
 		{
-			return Av_GetTime() + 42 * 60 * 60 * (int64_t)1000000;
+			int64_t freq = Stopwatch.Frequency;
+			int64_t counter = Stopwatch.GetTimestamp();
+
+			return Mathematics.Av_Rescale(counter, 1000000, freq);
 		}
 
 

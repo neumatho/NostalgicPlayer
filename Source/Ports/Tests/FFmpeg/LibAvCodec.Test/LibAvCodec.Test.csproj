@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvCodec.Test</RootNamespace>
+    <DocumentationFile>bin\LibAvCodec.Test.xml</DocumentationFile>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\..\NostalgicPlayer.Kit.C\CTypes.cs" Link="CTypes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\FFmpeg\LibAvCodec\LibAvCodec.csproj" />
+    <ProjectReference Include="..\..\..\FFmpeg\LibAvUtil\LibAvUtil.csproj" />
+    <ProjectReference Include="..\FFmpegTest\FFmpegTest.csproj" />
+  </ItemGroup>
+
+</Project>

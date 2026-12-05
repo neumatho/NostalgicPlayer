@@ -262,6 +262,28 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		Exif,
 
 		/// <summary>
+		/// HDR dynamic metadata associated with a video frame. The payload is an
+		/// AVDynamicHDRSmpte2094App5 type and contains information for color volume
+		/// transform as specified in the SMPTE 2094-50 standard
+		/// </summary>
+		Dynamic_Hdr_Smpte_2094_App5,
+
+		/// <summary>
+		/// Dolby Vision enhancement-layer HEVC decoder configuration.
+		/// Parsed from the hvcE box in ISOM-based containers or the
+		/// corresponding BlockAdditionMapping in Matroska. The data is a raw
+		/// HEVCDecoderConfigurationRecord as defined in ISO 14496-15
+		/// </summary>
+		Hevc_Conf,
+
+		/// <summary>
+		/// Parameters describing how to combine this gain map with its base image
+		/// to form an alternate rendition. The payload is the AVGainMapParams
+		/// struct defined in libavutil/gain_map.h
+		/// </summary>
+		Gain_Map_Params,
+
+		/// <summary>
 		/// Number of side data types (must remain last; may change when new types are added).
 		/// </summary>
 		Nb

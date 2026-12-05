@@ -254,6 +254,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				m.Elems[m.Count].Key = copy_Key;
 				m.Elems[m.Count].Value = copy_Value;
 				m.Count++;
+
+				if ((flags & (AvDict.Match_Case | AvDict.Ignore_Suffix | AvDict.MultiKey)) != 0)
+					m.Duplicate_Keys = 1;
 			}
 			else
 			{
@@ -403,6 +406,37 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		/********************************************************************/
 		public static c_int Av_Dict_Copy(ref AvDictionary dst, AvDictionary src, AvDict flags)
 		{
+			if ((dst == null) && (src != null) && (src.Count != 0) && (src.Duplicate_Keys == 0) && ((flags & AvDict.Ignore_Suffix) == 0))
+			{
+				AvDictionary m = Mem.Av_MAlloczObj<AvDictionary>();
+				if (m == null)
+					return Error.ENOMEM;
+
+				m.Elems = Mem.Av_CAllocObj<AvDictionaryEntry>((size_t)src.Count);
+				if (m.Elems.IsNull)
+				{
+					Mem.Av_Free(m);
+					return Error.ENOMEM;
+				}
+
+				dst = m;
+
+				for (c_int i = 0; i < src.Count; i++)
+				{
+					m.Elems[i].Key = Mem.Av_StrDup(src.Elems[i].Key);
+					m.Elems[i].Value = Mem.Av_StrDup(src.Elems[i].Value);
+					m.Count++;
+
+					if (m.Elems[i].Key.IsNull || m.Elems[i].Value.IsNull)
+					{
+						Av_Dict_Free(ref dst);
+						return Error.ENOMEM;
+					}
+				}
+
+				return 0;
+			}
+
 			foreach (AvDictionaryEntry t in Av_Dict_Iterate(src))
 			{
 				c_int ret = Av_Dict_Set(ref dst, t.Key, t.Value, flags);

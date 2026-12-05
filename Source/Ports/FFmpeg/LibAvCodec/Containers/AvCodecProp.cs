@@ -48,6 +48,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		Fields = 1 << 4,
 
 		/// <summary>
+		/// Video codec contains enhancement information meant to be applied to other
+		/// existing frames, and can't generate usable image data on its own.
+		/// A standalone decoder is unlikely to be available for it and should not
+		/// be expected
+		/// </summary>
+		Enhancement = 1 << 5,
+
+		/// <summary>
 		/// Subtitle codec is bitmap based
 		/// Decoded AVSubtitle data can be read from the AVSubtitleRect->pict field
 		/// </summary>

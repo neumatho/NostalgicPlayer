@@ -16,6 +16,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibSwResample
 	{
 		/********************************************************************/
 		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		public static c_int Swri_Rematrix_Build(SwrContext s)
+		{
+			throw new NotImplementedException();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// 
 		/// </summary>
 		/********************************************************************/

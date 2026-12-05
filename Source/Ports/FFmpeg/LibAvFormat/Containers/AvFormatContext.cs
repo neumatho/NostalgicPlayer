@@ -616,5 +616,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		/// See skip_estimate_duration_from_pts
 		/// </summary>
 		public int64_t Duration_ProbeSize;
+
+		/// <summary>
+		/// Depth recursion limit,
+		///
+		/// The maximum recursion depth that a Demuxer can open a Demuxer within itself.
+		///
+		/// - demuxing: Set by user
+		/// </summary>
+		public c_int Recursion_Limit;
 	}
 }

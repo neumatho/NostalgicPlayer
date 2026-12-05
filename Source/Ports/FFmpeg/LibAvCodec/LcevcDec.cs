@@ -44,7 +44,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/// 
 		/// </summary>
 		/********************************************************************/
-		public static c_int FF_Lcevc_Alloc(out FFLcevcContext pLcevc)
+		public static c_int FF_Lcevc_Alloc(out FFLcevcContext pLcevc, ref AvDictionary options, c_int logLevel)
 		{
 			FFLcevcContext lcevc = null;
 
@@ -58,6 +58,24 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 		/********************************************************************/
 		/// <summary>
 		/// 
+		/// </summary>
+		/********************************************************************/
+		public static c_int FF_Lcevc_Parse_Frame(FFLcevcContext lcevc, AvFrame frame, out AvPixelFormat format, out AvPixelFormat base_Format, out c_int width, out c_int height)
+		{
+			// liblcevc is not available, so nothing is enhanced
+			format = AvPixelFormat.None;
+			base_Format = AvPixelFormat.None;
+			width = 0;
+			height = 0;
+
+			return 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Port specific. The original returns the frame context to its pool
 		/// </summary>
 		/********************************************************************/
 		public static void FF_Lcevc_Unref(IOpaque opaque)

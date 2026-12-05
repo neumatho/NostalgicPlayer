@@ -33,6 +33,26 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		Lcevc
+		Lcevc,
+
+		/// <summary>
+		/// 
+		/// </summary>
+		Tref,
+
+		/// <summary>
+		/// 
+		/// </summary>
+		Dolby_Vision,
+
+		/// <summary>
+		/// 
+		/// </summary>
+		Gain_Map,
+
+		/// <summary>
+		/// 
+		/// </summary>
+		Alpha
 	}
 }

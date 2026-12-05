@@ -367,18 +367,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 			if (cd != null)
 				return cd.Name;
 
-			Log.Av_Log(null, Log.Av_Log_Warning, "Codec 0x%x is not in the full list.\n", id);
-
-			AvCodec codec = AllCodec.AvCodec_Find_Decoder(id);
-
-			if (codec != null)
-				return codec.Name;
-
-			codec = AllCodec.AvCodec_Find_Encoder(id);
-
-			if (codec != null)
-				return codec.Name;
-
 			return "unknown_codec".ToCharPointer();
 		}
 
@@ -439,6 +427,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				case AvCodecId.Adpcm_G722:
 				case AvCodecId.Adpcm_Yamaha:
 				case AvCodecId.Adpcm_Aica:
+				case AvCodecId.Adpcm_Rhetorex:
 					return 4;
 
 				case AvCodecId.Dsd_Lsbf:
@@ -511,6 +500,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 				case AvCodecId.Dfpwm:
 					return 1;
 
+				case AvCodecId.Adpcm_Ima_Citrix:
 				case AvCodecId.Adpcm_SbPro_2:
 				case AvCodecId.G728:
 					return 2;
@@ -944,6 +934,15 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec
 							case AvCodecId.Adpcm_Xmd:
 							{
 								tmp = blocks * 32;
+								break;
+							}
+
+							case AvCodecId.Adpcm_Ima_Citrix:
+							{
+								if ((bps != 2) || (ch > 2) || (ba < (4 * ch)) || ((ch == 2) && ((ba % 8) != 0)))
+									return 0;
+
+								tmp = blocks * (1L + (ba / ch - 4) * 4L);
 								break;
 							}
 						}

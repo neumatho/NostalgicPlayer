@@ -24,15 +24,17 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			"0123456789+-.";
 
 		private const c_int Io_Buffer_Size = 32768;
+		private const c_int Network_Io_Buffer_Size = 262144;
 
 		private const AvOptFlag E = AvOptFlag.Encoding_Param;
 		private const AvOptFlag D = AvOptFlag.Decoding_Param;
 
-		private static readonly AvOption[] _options =
+		private static readonly AvOption[] urlContext_Options =
 		[
-			new AvOption("protocol whitelist", "List of protocols that are allowed to be used", nameof(UrlContext.Protocol_Whitelist), AvOptionType.String, new AvOption.DefaultValueUnion { Str = null }, 0, 0, D),
-			new AvOption("protocol blacklist", "List of protocols that are not allowed to be used", nameof(UrlContext.Protocol_Blacklist), AvOptionType.String, new AvOption.DefaultValueUnion { Str = null }, 0, 0, D),
+			new AvOption("protocol_whitelist", "List of protocols that are allowed to be used", nameof(UrlContext.Protocol_Whitelist), AvOptionType.String, new AvOption.DefaultValueUnion { Str = null }, 0, 0, D),
+			new AvOption("protocol_blacklist", "List of protocols that are not allowed to be used", nameof(UrlContext.Protocol_Blacklist), AvOptionType.String, new AvOption.DefaultValueUnion { Str = null }, 0, 0, D),
 			new AvOption("rw_timeout", "Timeout for IO operations (in microseconds)", nameof(UrlContext.Rw_Timeout), AvOptionType.Int64, new AvOption.DefaultValueUnion { I64 = 0 }, 0, int64_t.MaxValue, E | D),
+			new AvOption("prefer_libcurl", "use the libcurl protocol for http(s) URLs when available", nameof(UrlContext.Prefer_Libcurl), AvOptionType.Bool, new AvOption.DefaultValueUnion { I64 = 0 }, 0, 1, D),
 			new AvOption()
 		];
 
@@ -40,7 +42,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		{
 			Class_Name = "URLContext".ToCharPointer(),
 			Item_Name = UrlContext_To_Name,
-			Option = _options,
+			Option = urlContext_Options,
 			Version = Version.Version_Int,
 			Child_Next = UrlContext_Child_Next,
 			Child_Class_Iterate = Protocols.FF_UrlContext_Child_Class_Iterate
@@ -142,43 +144,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/********************************************************************/
 		public static c_int FFUrl_Open_Whitelist(out UrlContext puc, CPointer<char> fileName, AvIoFlag flags, AvIoInterruptCb int_Cb, ref AvDictionary options, CPointer<char> whitelist, CPointer<char> blacklist, UrlContext parent)
 		{
-			c_int ret = FFUrl_Alloc(out puc, fileName, flags, int_Cb);
-			if (ret < 0)
-				return ret;
-
-			if (parent != null)
-			{
-				ret = Opt.Av_Opt_Copy(puc, parent);
-				if (ret < 0)
-					goto Fail;
-			}
-
-			if ((options != null) && ((ret = Opt.Av_Opt_Set_Dict(puc, ref options)) < 0))
-				goto Fail;
-
-			if ((options != null) && (puc.Prot.Priv_Data_Class != null) && ((ret = Opt.Av_Opt_Set_Dict(puc.Priv_Data, ref options)) < 0))
-				goto Fail;
-
-			ret = Dict.Av_Dict_Set(ref options, "protocol_whitelist", whitelist, AvDict.None);
-			if (ret < 0)
-				goto Fail;
-
-			ret = Dict.Av_Dict_Set(ref options, "protocol_blacklist", blacklist, AvDict.None);
-			if (ret < 0)
-				goto Fail;
-
-			ret = Opt.Av_Opt_Set_Dict(puc, ref options);
-			if (ret < 0)
-				goto Fail;
-
-			ret = FFUrl_Connect(puc, ref options);
-			if (ret == 0)
-				return 0;
-
-			Fail:
-			FFUrl_CloseP(ref puc);
-
-			return ret;
+			return Url_Open_Whitelist(out puc, fileName, flags, int_Cb, ref options, whitelist, blacklist, parent, null);
 		}
 
 
@@ -201,6 +167,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 
 			if (max_Packet_Size != 0)
 				buffer_Size = max_Packet_Size;	// No need to bufferize more than one packet
+			else if (h.Uses_Network && ((h.Flags & AvIoFlag.Write) == 0))
+				buffer_Size = Network_Io_Buffer_Size;
 			else
 				buffer_Size = Io_Buffer_Size;
 
@@ -280,11 +248,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// 
 		/// </summary>
 		/********************************************************************/
-		internal static c_int FFIo_Open_Whitelist(out AvIoContext s, CPointer<char> fileName, AvIoFlag flags, AvIoInterruptCb int_Cb, ref AvDictionary options, CPointer<char> whitelist, CPointer<char> blacklist)
+		internal static c_int FFIo_Open_Whitelist2(out AvIoContext s, CPointer<char> fileName, AvIoFlag flags, AvIoInterruptCb int_Cb, ref AvDictionary options, CPointer<char> whitelist, CPointer<char> blacklist, AvFormatContext avFc)
 		{
 			s = null;
 
-			c_int err = FFUrl_Open_Whitelist(out UrlContext h, fileName, flags, int_Cb, ref options, whitelist, blacklist, null);
+			c_int err = Url_Open_Whitelist(out UrlContext h, fileName, flags, int_Cb, ref options, whitelist, blacklist, null, avFc);
 			if (err < 0)
 				return err;
 
@@ -296,6 +264,18 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			}
 
 			return 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		internal static c_int FFIo_Open_Whitelist(out AvIoContext s, CPointer<char> fileName, AvIoFlag flags, AvIoInterruptCb int_Cb, ref AvDictionary options, CPointer<char> whitelist, CPointer<char> blacklist)
+		{
+			return FFIo_Open_Whitelist2(out s, fileName, flags, int_Cb, ref options, whitelist, blacklist, null);
 		}
 
 
@@ -571,6 +551,62 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		/// 
 		/// </summary>
 		/********************************************************************/
+		private static c_int Url_Open_Whitelist(out UrlContext puc, CPointer<char> fileName, AvIoFlag flags, AvIoInterruptCb int_Cb, ref AvDictionary options, CPointer<char> whitelist, CPointer<char> blacklist, UrlContext parent, AvFormatContext avFc)
+		{
+			c_int ret = FFUrl_Alloc(out puc, fileName, flags, int_Cb);
+			if (ret < 0)
+				return ret;
+
+			puc.AvFc = avFc;
+
+
+			if (parent != null)
+			{
+				ret = Opt.Av_Opt_Copy(puc, parent);
+				if (ret < 0)
+					goto Fail;
+			}
+
+			if ((options != null) && ((ret = Opt.Av_Opt_Set_Dict(puc, ref options)) < 0))
+				goto Fail;
+
+			if ((options != null) && (puc.Prot.Priv_Data_Class != null) && ((ret = Opt.Av_Opt_Set_Dict(puc.Priv_Data, ref options)) < 0))
+				goto Fail;
+
+			ret = Dict.Av_Dict_Set(ref options, "protocol_whitelist", whitelist, AvDict.None);
+			if (ret < 0)
+				goto Fail;
+
+			ret = Dict.Av_Dict_Set(ref options, "protocol_blacklist", blacklist, AvDict.None);
+			if (ret < 0)
+				goto Fail;
+
+			ret = Opt.Av_Opt_Set_Dict(puc, ref options);
+			if (ret < 0)
+				goto Fail;
+
+			ret = FFUrl_Connect(puc, ref options);
+			if (ret == 0)
+			{
+				if (parent != null)
+					parent.Uses_Network |= puc.Uses_Network;
+
+				return 0;
+			}
+
+			Fail:
+			FFUrl_CloseP(ref puc);
+
+			return ret;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
 		private static c_int Url_Alloc_For_Protocol(out UrlContext pUc, UrlProtocol up, CPointer<char> fileName, AvIoFlag flags, AvIoInterruptCb int_Cb)
 		{
 			pUc = null;
@@ -596,6 +632,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 			uc.Prot = up;
 			uc.Flags = flags;
 			uc.Is_Streamed = false;		// Default: not streamed
+			uc.Uses_Network = (up.Flags & UrlProtocolFlag.Network) != 0;
 			uc.Max_Packet_Size = 0;		// Default: stream file
 
 			if (up.Priv_Data_Allocator != null)

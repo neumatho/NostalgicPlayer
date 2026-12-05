@@ -32,6 +32,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 			new AvMetadataConv("WM/Language", "language"),
 			new AvMetadataConv("WM/OriginalFilename", "filename"),
 			new AvMetadataConv("WM/PartOfSet", "disc"),
+			// SetSubTitle can be found in this mapping:
+			// https://learn.microsoft.com/en-gb/windows/win32/wmformat/id3-tag-support
+			new AvMetadataConv("WM/SetSubTitle", "disc_subtitle"),
 			new AvMetadataConv("WM/Publisher", "publisher"),
 			new AvMetadataConv("WM/Tool", "encoder"),
 			new AvMetadataConv("WM/TrackNumber", "track"),
@@ -52,6 +55,30 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 				return Get_Id3_Tag(s, val_Len);
 
 			return 1;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Convert from av time to windows filetime
+		/// </summary>
+		/********************************************************************/
+		public static int64_t FF_Asf_AvTime_To_FileTime(int64_t avTime)
+		{
+			return avTime * 10 + 116444736000000000;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Convert from windows filetime to av time
+		/// </summary>
+		/********************************************************************/
+		public static int64_t FF_Asf_FileTime_To_AvTime(int64_t fileTime)
+		{
+			return fileTime / 10 - 11644473600000000;
 		}
 
 		#region Private methods

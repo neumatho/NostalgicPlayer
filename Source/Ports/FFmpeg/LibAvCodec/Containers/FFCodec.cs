@@ -47,6 +47,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		// </summary>
 //		public CPointer<AvAlphaMode> Alpha_Modes;
 
+		// <summary>
+		// This field determines the chroma sample locations supported by an
+		// encoder, terminated by AVCHROMA_LOC_UNSPECIFIED. Only needs to be set
+		// by encoders whose format defines the chroma siting, a NULL list means
+		// the encoder accepts whatever it is given
+		// </summary>
+//		public CPointer<AvChromaLocation> Chroma_Locations;
+
 		/// <summary>
 		/// 
 		/// </summary>
@@ -152,5 +160,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvCodec.Containers
 		/// always be set to a valid pointer
 		/// </summary>
 		public readonly CodecFunc.Get_Supported_Config_Delegate Get_Supported_Config = null;
+
+		// Video-only fields
+//		public CPointer<AvRational> Supported_FrameRates;
+//		public CPointer<AvPixelFormat> Pix_Fmts;
+
+		// Audio-only fields
+//		public CPointer<AvChannelLayout> Ch_Layouts;
+//		public CPointer<c_int> Supported_SampleRates;
+//		public CPointer<AvSampleFormat> Sample_Fmts;
 	}
 }

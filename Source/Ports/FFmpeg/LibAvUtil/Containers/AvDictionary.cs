@@ -21,5 +21,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		/// 
 		/// </summary>
 		public CPointer<AvDictionaryEntry> Elems;
+
+		/// <summary>
+		///
+		/// </summary>
+		public c_int Duplicate_Keys;
 	}
 }

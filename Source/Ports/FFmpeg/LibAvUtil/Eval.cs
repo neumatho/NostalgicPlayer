@@ -515,7 +515,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 					if (CMath.isnan(min) || CMath.isnan(max) || CMath.isnan(x) || (min > max))
 						return c_double.NaN;
 
-					return e.Value * Common.Av_ClipD(Eval_Expr(p, e.Param[0]), min, max);
+					return e.Value * Common.Av_ClipD(x, min, max);
 				}
 
 				case AvExpr.ExprType.Between:

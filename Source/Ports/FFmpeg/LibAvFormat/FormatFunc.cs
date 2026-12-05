@@ -133,7 +133,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat
 		public delegate c_int Url_Move_Delegate(UrlContext h_Src, UrlContext h_Dst);
 
 		/// <summary></summary>
-		internal delegate void Id3v2_Read_Delegate(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, bool isV34);
+		internal delegate void Id3v2_Read_Delegate(AvFormatContext s, AvIoContext pb, c_int tagLen, CPointer<char> tag, ref ExtraMetaList extra_Meta, c_int version);
 		/// <summary></summary>
 		internal delegate void Id3v2_Free_Delegate(IExtraMetadata obj);
 		/// <summary></summary>

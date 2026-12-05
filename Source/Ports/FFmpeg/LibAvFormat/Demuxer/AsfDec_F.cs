@@ -26,7 +26,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 	internal static class AsfDec_F
 	{
 		private const c_int Len = 22;
-		private const c_int Asf_Max_Streams = 127;
 		private const c_int Frame_Header_Size = 6;
 
 		private static readonly AvOption[] options =
@@ -54,6 +53,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 			Flags = AvFmt.NoBinSearch | AvFmt.NoGenSearch,
 			Priv_Class = asf_Class,
 			Priv_Data_Alloc = Alloc_Priv_Data,
+			Flags_Internal = FFInFmtFlag.Init_Cleanup,
 			Read_Probe = Asf_Probe,
 			Read_Header = Asf_Read_Header,
 			Read_Packet = Asf_Read_Packet,
@@ -104,29 +104,27 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 
 		/********************************************************************/
 		/// <summary>
-		/// Size of type 2 (BOOL) is 32bit for
-		/// "Extended Content Description Object" but 16 bit for
-		/// "Metadata Object" and "Metadata Library Object"
+		/// 
 		/// </summary>
 		/********************************************************************/
-		private static c_int Get_Value(AvIoContext pb, AsfDataType type, c_int type2_Size)
+		private static uint64_t Get_Value(AvIoContext pb, AsfDataType type)
 		{
 			switch (type)
 			{
 				case AsfDataType.Bool:
-					return (type2_Size == 32) ? (c_int)AvIoBuf.AvIo_RL32(pb) : (c_int)AvIoBuf.AvIo_RL16(pb);
+					return AvIoBuf.AvIo_RL16(pb);
 
 				case AsfDataType.DWord:
-					return (c_int)AvIoBuf.AvIo_RL32(pb);
+					return AvIoBuf.AvIo_RL32(pb);
 
 				case AsfDataType.QWord:
-					return (c_int)AvIoBuf.AvIo_RL64(pb);
+					return AvIoBuf.AvIo_RL64(pb);
 
 				case AsfDataType.Word:
-					return (c_int)AvIoBuf.AvIo_RL16(pb);
+					return AvIoBuf.AvIo_RL16(pb);
 
 				default:
-					return c_int.MinValue;
+					return 0;
 			}
 		}
 
@@ -137,7 +135,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private static void Get_Tag(AvFormatContext s, CPointer<char> key, AsfDataType type, c_int len, c_int type2_Size)
+		private static void Get_Tag(AvFormatContext s, ref AvDictionary metadata, CPointer<char> key, AsfDataType type, c_int len)
 		{
 			AsfContext asf = (AsfContext)s.Priv_Data;
 			CPointer<char> value = null;
@@ -189,7 +187,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 				case AsfDataType.QWord:
 				case AsfDataType.Word:
 				{
-					uint64_t num = (uint64_t)Get_Value(s.Pb, type, type2_Size);
+					uint64_t num = Get_Value(s.Pb, type);
 					CString.snprintf(value, Len, "%lld", num);
 					break;
 				}
@@ -202,7 +200,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 			}
 
 			if (value[0] != '\0')
-				Dict.Av_Dict_Set(ref s.Metadata, key, value, AvDict.None);
+				Dict.Av_Dict_Set(ref metadata, key, value, AvDict.None);
 
 			Finish:
 			Mem.Av_FreeP(ref value);
@@ -240,6 +238,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 
 			s.Packet_Size = asf.Hdr.Max_PktSize;
 
+			Utils_Format.FF_Dict_Set_Timestamp(ref s.Metadata, "creation_time", Asf.FF_Asf_FileTime_To_AvTime((int64_t)asf.Hdr.Create_Time));
+
 			return 0;
 		}
 
@@ -258,13 +258,6 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 			AvMediaType type;
 			bool is_Dvr_Ms_Audio = false;
 			int64_t pos2;
-
-			if (s.Nb_Streams == Asf_Max_Streams)
-			{
-				Log.Av_Log(s, Log.Av_Log_Error, "too many streams\n");
-
-				return Error.EINVAL;
-			}
 
 			int64_t pos1 = AvIoBuf.AvIo_Tell(pb);
 
@@ -557,10 +550,10 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 			c_int len4 = (c_int)AvIoBuf.AvIo_RL16(pb);
 			c_int len5 = (c_int)AvIoBuf.AvIo_RL16(pb);
 
-			Get_Tag(s, "title".ToCharPointer(), AsfDataType.Unicode, len1, 32);
-			Get_Tag(s, "author".ToCharPointer(), AsfDataType.Unicode, len2, 32);
-			Get_Tag(s, "copyright".ToCharPointer(), AsfDataType.Unicode, len3, 32);
-			Get_Tag(s, "comment".ToCharPointer(), AsfDataType.Unicode, len4, 32);
+			Get_Tag(s, ref s.Metadata, "title".ToCharPointer(), AsfDataType.Unicode, len1);
+			Get_Tag(s, ref s.Metadata, "author".ToCharPointer(), AsfDataType.Unicode, len2);
+			Get_Tag(s, ref s.Metadata, "copyright".ToCharPointer(), AsfDataType.Unicode, len3);
+			Get_Tag(s, ref s.Metadata, "comment".ToCharPointer(), AsfDataType.Unicode, len4);
 			AvIoBuf.AvIo_Skip(pb, len5);
 
 			return 0;
@@ -600,15 +593,20 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 				if ((value_Type == AsfDataType.Unicode) && ((value_Len % 2) != 0))
 					value_Len += 1;
 
+				// Size of type 2 (BOOL) is 32bit for "Extended Content Description Object"
+				// but 16 bit for "Metadata Object" and "Metadata Library Object"
+				if (value_Type == AsfDataType.Bool)
+					value_Type = AsfDataType.DWord;
+
 				// My sample has that stream set to 0 maybe that mean the container.
 				// ASF stream count starts at 1. I am using 0 to the container value
 				// since it's unused
 				if (CString.strcmp(name, "AspectRatioX") == 0)
-					asf.Dar[0].Num = Get_Value(s.Pb, value_Type, 32);
+					asf.Dar[0].Num = (c_int)Get_Value(s.Pb, value_Type);
 				else if (CString.strcmp(name, "AspectRatioY") == 0)
-					asf.Dar[0].Den = Get_Value(s.Pb, value_Type, 32);
+					asf.Dar[0].Den = (c_int)Get_Value(s.Pb, value_Type);
 				else
-					Get_Tag(s, name, value_Type, value_Len, 32);
+					Get_Tag(s, ref s.Metadata, name, value_Type, value_Len);
 			}
 
 			return 0;
@@ -686,20 +684,25 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 
 				if ((CString.strcmp(name, "AspectRatioX") == 0))
 				{
-					c_int aspect_X = Get_Value(s.Pb, value_Type, 16);
+					c_int aspect_X = (c_int)Get_Value(s.Pb, value_Type);
 
 					if (stream_Num < 128)
 						asf.Dar[stream_Num].Num = aspect_X;
 				}
 				else if ((CString.strcmp(name, "AspectRatioY") == 0))
 				{
-					c_int aspect_Y = Get_Value(s.Pb, value_Type, 16);
+					c_int aspect_Y = (c_int)Get_Value(s.Pb, value_Type);
 
 					if (stream_Num < 128)
 						asf.Dar[stream_Num].Den = aspect_Y;
 				}
 				else
-					Get_Tag(s, name, value_Type, (c_int)value_Len, 16);
+				{
+					if ((stream_Num > 0) && (stream_Num < 128))
+						Get_Tag(s, ref asf.Streams[stream_Num].Metadata, name, value_Type, (c_int)value_Len);
+					else
+						Get_Tag(s, ref s.Metadata, name, value_Type, (c_int)value_Len);
+				}
 
 				Mem.Av_FreeP(ref name);
 			}
@@ -865,21 +868,21 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 							if (len > uint16_t.MaxValue)
 								return Error.InvalidData;
 
-							Get_Tag(s, "ASF_Protection_Type".ToCharPointer(), AsfDataType.Ascii, (c_int)len, 32);
+							Get_Tag(s, ref s.Metadata, "ASF_Protection_Type".ToCharPointer(), AsfDataType.Ascii, (c_int)len);
 
 							len = AvIoBuf.AvIo_RL32(pb);
 
 							if (len > uint16_t.MaxValue)
 								return Error.InvalidData;
 
-							Get_Tag(s, "ASF_Key_ID".ToCharPointer(), AsfDataType.Ascii, (c_int)len, 32);
+							Get_Tag(s, ref s.Metadata, "ASF_Key_ID".ToCharPointer(), AsfDataType.Ascii, (c_int)len);
 
 							len = AvIoBuf.AvIo_RL32(pb);
 
 							if (len > uint16_t.MaxValue)
 								return Error.InvalidData;
 
-							Get_Tag(s, "ASF_License_URL".ToCharPointer(), AsfDataType.Ascii, (c_int)len, 32);
+							Get_Tag(s, ref s.Metadata, "ASF_License_URL".ToCharPointer(), AsfDataType.Ascii, (c_int)len);
 						}
 						else if (RiffDec.FF_GuidCmp(g, Asf_Tags.FF_Asf_Ext_Content_Encryption) == 0)
 						{
@@ -919,6 +922,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 				if (stream_Num >= 0)
 				{
 					AvStream st = s.Streams[stream_Num];
+
+					c_int ret = Dict.Av_Dict_Copy(ref st.Metadata, asf.Streams[i].Metadata, AvDict.None);
+
+					if (ret < 0)
+						return ret;
+
+					Metadata.FF_Metadata_Conv(ref st.Metadata, null, Asf.FF_Asf_Metadata_Conv);
 
 					if (st.CodecPar.Bit_Rate == 0)
 						st.CodecPar.Bit_Rate = asf.Stream_BitRates[i];
@@ -1347,14 +1357,14 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 
 			for (;;)
 			{
-				c_int ret;
+				c_int read;
 
 				if (AvIoBuf.AvIo_FEof(pb) != 0)
 					return Error.EOF;
 
 				if ((asf.Packet_Size_Left < Frame_Header_Size) || (asf.Packet_Segments < 1) && (asf.Packet_Time_Start == 0))
 				{
-					ret = asf.Packet_Size_Left + asf.Packet_PadSize;
+					c_int ret = asf.Packet_Size_Left + asf.Packet_PadSize;
 
 					if ((asf.Packet_Size_Left != 0) && (asf.Packet_Size_Left < Frame_Header_Size))
 						Log.Av_Log(s, Log.Av_Log_Warning, "Skip due to FRAME_HEADER_SIZE\n");
@@ -1448,7 +1458,7 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 					}
 
 					// New packet
-					ret = Packet.Av_New_Packet(asf_St.Pkt, asf_St.Packet_Obj_Size);
+					c_int ret = Packet.Av_New_Packet(asf_St.Pkt, asf_St.Packet_Obj_Size);
 
 					if (ret < 0)
 						return ret;
@@ -1511,33 +1521,33 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 					asf_St.Pkt_Clean = 1;
 				}
 
-				ret = AvIoBuf.AvIo_Read(pb, asf_St.Pkt.Data + asf.Packet_Frag_Offset, (c_int)asf.Packet_Frag_Size);
+				read = AvIoBuf.AvIo_Read(pb, asf_St.Pkt.Data + asf.Packet_Frag_Offset, (c_int)asf.Packet_Frag_Size);
 
-				if (ret != asf.Packet_Frag_Size)
+				if (read != asf.Packet_Frag_Size)
 				{
-					if ((ret < 0) || ((asf.Packet_Frag_Size + ret) == 0))
-						return ret < 0 ? ret : Error.EOF;
+					if ((read < 0) || ((asf.Packet_Frag_Offset + read) == 0))
+						return read < 0 ? read : Error.EOF;
 
 					if (asf_St.Ds_Span > 1)
 					{
 						// Scrambling, we can either drop it completely or fill the remainder
 						// TODO: should we fill the whole packet instead of just the current
 						// fragment?
-						CMemory.memset<uint8_t>(asf_St.Pkt.Data + asf.Packet_Frag_Offset + ret, 0, (size_t)(asf.Packet_Frag_Size - ret));
+						CMemory.memset<uint8_t>(asf_St.Pkt.Data + asf.Packet_Frag_Offset + read, 0, (size_t)(asf.Packet_Frag_Size - read));
 
-						ret = (c_int)asf.Packet_Frag_Size;
+						read = (c_int)asf.Packet_Frag_Size;
 					}
 					else
 					{
 						// No scrambling, so we can return partial packets
-						Packet.Av_Shrink_Packet(asf_St.Pkt, (c_int)asf.Packet_Frag_Offset + ret);
+						Packet.Av_Shrink_Packet(asf_St.Pkt, (c_int)asf.Packet_Frag_Offset + read);
 					}
 				}
 
 				if (s.Key.Ptr.IsNotNull && (s.Key.Len == 20))
-					AsfCrypt.FF_AsfCrypt_Dec(s.Key.Ptr, asf_St.Pkt.Data + asf.Packet_Frag_Offset, ret);
+					AsfCrypt.FF_AsfCrypt_Dec(s.Key.Ptr, asf_St.Pkt.Data + asf.Packet_Frag_Offset, read);
 
-				asf_St.Frag_Offset += ret;
+				asf_St.Frag_Offset += read;
 
 				// Test if whole packet is read
 				if (asf_St.Frag_Offset == asf_St.Pkt.Size)
@@ -1718,7 +1728,12 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 		/********************************************************************/
 		private static c_int Asf_Read_Close(AvFormatContext s)
 		{
+			AsfContext asf = (AsfContext)s.Priv_Data;
+
 			Asf_Reset_Header(s);
+
+			for (c_int i = 0; i < 128; i++)
+				Dict.Av_Dict_Free(ref asf.Streams[i].Metadata);
 
 			return 0;
 		}
@@ -1738,9 +1753,9 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 			AvPacket pkt = pkt1;
 			int64_t pts;
 			int64_t pos = pPos;
-			int64_t[] start_Pos = new int64_t[Asf_Max_Streams];
+			int64_t[] start_Pos = new int64_t[asf.Streams.Length];
 
-			for (c_int i = 0; i < s.Nb_Streams; i++)
+			for (c_int i = 0; i < start_Pos.Length; i++)
 				start_Pos[i] = pos;
 
 			if (s.Packet_Size > 0)
@@ -1767,14 +1782,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 
 				if ((pkt.Flags & AvPktFlag.Key) != 0)
 				{
-					c_int i = pkt.Stream_Index;
+					AvStream st = s.Streams[pkt.Stream_Index];
 
-					AsfStream asf_St = asf.Streams[s.Streams[i].Id];
-
-					pos = asf_St.Packet_Pos;
-
-					Seek.Av_Add_Index_Entry(s.Streams[i], pos, pts, pkt.Size, (c_int)(pos - start_Pos[i] + 1), AvIndex.KeyFrame);
-					start_Pos[i] = asf_St.Packet_Pos + 1;
+					pos = pkt.Pos;
+					Seek.Av_Add_Index_Entry(st, pos, pts, pkt.Size, (c_int)(pos - start_Pos[st.Id] + 1), AvIndex.KeyFrame);
+					start_Pos[st.Id] = pos + 1;
 
 					if (pkt.Stream_Index == stream_Index)
 					{
@@ -1899,13 +1911,13 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvFormat.Demuxer
 			// Try using the protocol's read_seek if available
 			if (s.Pb != null)
 			{
-				int64_t ret1 = AvIoBuf.AvIo_Seek_Time(s.Pb, stream_Index, pts, flags);
+				int64_t ret64 = AvIoBuf.AvIo_Seek_Time(s.Pb, stream_Index, pts, flags);
 
-				if (ret1 >= 0)
+				if (ret64 >= 0)
 					Asf_Reset_Header(s);
 
-				if (ret1 != Error.ENOSYS)
-					return (c_int)ret1;
+				if (ret64 != Error.ENOSYS)
+					return (c_int)ret64;
 			}
 
 			// Explicitly handle the case of seeking to 0

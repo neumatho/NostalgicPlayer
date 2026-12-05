@@ -230,9 +230,61 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil.Containers
 		_3D_Reference_Displays,
 
 		/// <summary>
-		/// Extensible image file format metadata. The payload is a buffer containing
-		/// EXIF metadata, starting with either 49 49 2a 00, or 4d 4d 00 2a
+		/// Exchangeable image file format metadata. The payload is a buffer containing
+		/// EXIF metadata, starting with either 49 49 2a 00, or 4d 4d 00 2a. These four
+		/// bytes signify the endianness, and occur as the first part of the TIFF header
 		/// </summary>
-		Exif
+		Exif,
+
+		/// <summary>
+		/// HDR dynamic metadata associated with a video frame. The payload is
+		/// an AVDynamicHDRSmpte2094App5 type and contains information for color
+		/// volume transform as specified in the SMPTE 2094-50 standard
+		/// </summary>
+		Dynamic_Hdr_Smpte_2094_App5,
+
+		/// <summary>
+		/// IAMF Mix Gain Parameter Data associated with the audio frame. This metadata
+		/// is in the form of the AVIAMFParamDefinition struct and contains information
+		/// defined in sections 3.6.1 and 3.8.1 of the Immersive Audio Model and
+		/// Formats standard
+		/// </summary>
+		Iamf_Mix_Gain_Param,
+
+		/// <summary>
+		/// IAMF Demixing Info Parameter Data associated with the audio frame. This
+		/// metadata is in the form of the AVIAMFParamDefinition struct and contains
+		/// information defined in sections 3.6.1 and 3.8.2 of the Immersive Audio Model
+		/// and Formats standard
+		/// </summary>
+		Iamf_Demixing_Info_Param,
+
+		/// <summary>
+		/// IAMF Recon Gain Info Parameter Data associated with the audio frame. This
+		/// metadata is in the form of the AVIAMFParamDefinition struct and contains
+		/// information defined in sections 3.6.1 and 3.8.3 of the Immersive Audio Model
+		/// and Formats standard
+		/// </summary>
+		Iamf_Recon_Gain_Info_Param,
+
+		/// <summary>
+		/// Color information from a RAW camera codecs, needed to correctly process
+		/// the video data. The payload is an AVRawColorParams struct defined in
+		/// libavutil/raw_color_params.h
+		/// </summary>
+		Raw_Color_Params,
+
+		/// <summary>
+		/// Metadata relevant to a downmix procedure in the form of a remixig matrix.
+		/// The data is the AVDownmixMatrix struct defined in libavutil/downmix_info.h
+		/// </summary>
+		Downmix_Matrix,
+
+		/// <summary>
+		/// Parameters describing how to combine this gain map with its base image
+		/// to form an alternate rendition. The payload is the AVGainMapParams
+		/// struct defined in libavutil/gain_map.h
+		/// </summary>
+		Gain_Map_Params
 	}
 }

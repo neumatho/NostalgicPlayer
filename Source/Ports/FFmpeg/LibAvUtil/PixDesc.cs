@@ -2392,6 +2392,34 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 				],
 				Flags = AvPixelFormatFlag.Xyz | AvPixelFormatFlag.Be
 			};
+			arr[(c_int)AvPixelFormat.XYZP12LE] = new AVPixFmtDescriptor
+			{
+				Name = "xyzp12le".ToCharPointer(),
+				Nb_Components = 3,
+				Log2_Chroma_W = 0,
+				Log2_Chroma_H = 0,
+				Comp =
+				[
+					new AvComponentDescriptor(0, 2, 0, 4, 12),	// X
+					new AvComponentDescriptor(1, 2, 0, 4, 12),	// Y
+					new AvComponentDescriptor(2, 2, 0, 4, 12)	// Z
+				],
+				Flags = AvPixelFormatFlag.Planar | AvPixelFormatFlag.Xyz
+			};
+			arr[(c_int)AvPixelFormat.XYZP12BE] = new AVPixFmtDescriptor
+			{
+				Name = "xyzp12be".ToCharPointer(),
+				Nb_Components = 3,
+				Log2_Chroma_W = 0,
+				Log2_Chroma_H = 0,
+				Comp =
+				[
+					new AvComponentDescriptor(0, 2, 0, 4, 12),	// X
+					new AvComponentDescriptor(1, 2, 0, 4, 12),	// Y
+					new AvComponentDescriptor(2, 2, 0, 4, 12)	// Z
+				],
+				Flags = AvPixelFormatFlag.Planar | AvPixelFormatFlag.Xyz | AvPixelFormatFlag.Be
+			};
 			arr[(c_int)AvPixelFormat.BAYER_BGGR8] = new AVPixFmtDescriptor
 			{
 				Name = "bayer_bggr8".ToCharPointer(),
@@ -2620,6 +2648,11 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 			arr[(c_int)AvPixelFormat.CUDA] = new AVPixFmtDescriptor
 			{
 				Name = "cuda".ToCharPointer(),
+				Flags = AvPixelFormatFlag.HwAccel
+			};
+			arr[(c_int)AvPixelFormat.CUARRAY] = new AVPixFmtDescriptor
+			{
+				Name = "cuarray".ToCharPointer(),
 				Flags = AvPixelFormatFlag.HwAccel
 			};
 			arr[(c_int)AvPixelFormat.AMF_SURFACE] = new AVPixFmtDescriptor

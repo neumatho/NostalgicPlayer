@@ -151,8 +151,8 @@ namespace Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil
 		public delegate void Tx_Uninit_Delegate(AvTxContext s);
 
 		/// <summary></summary>
-		public delegate void Thread_Worker_Func_Delegate(IOpaque priv, c_int jobNr, c_int threadNr, c_int nb_Jobs, c_int nb_Threads);
+		public delegate c_int Thread_Worker_Func_Delegate(IOpaque priv, c_int jobNr, c_int threadNr, c_int nb_Jobs, c_int nb_Threads);
 		/// <summary></summary>
-		public delegate void Thread_Main_Func_Delegate(IOpaque priv);
+		public delegate c_int Thread_Main_Func_Delegate(IOpaque priv);
 	}
 }
