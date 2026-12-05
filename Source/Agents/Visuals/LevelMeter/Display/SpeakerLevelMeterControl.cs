@@ -6,6 +6,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
@@ -13,7 +14,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 	/// <summary>
 	/// This control shows the volume level for a single speaker
 	/// </summary>
-	internal partial class SpeakerLevelMeterControl : UserControl
+	internal partial class SpeakerLevelMeterControl : UserControl, IDependencyInjectionControl
 	{
 		private const int RefreshRate = 50;
 		private const int HoldMax = RefreshRate * 2;
