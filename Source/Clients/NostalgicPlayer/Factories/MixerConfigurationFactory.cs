@@ -42,7 +42,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Factories
 				SwapSpeakers = soundSettings.SwapSpeakers,
 				EnableAmigaFilter = soundSettings.AmigaFilter,
 				EnableEqualizer = soundSettings.EnableEqualizer,
-				EqualizerBands = soundSettings.EqualizerBands,
+				EqualizerBands = soundSettings.GetEqualizerBands(),
 				EqualizerPreAmp = soundSettings.EqualizerPreAmp
 			};
 		}

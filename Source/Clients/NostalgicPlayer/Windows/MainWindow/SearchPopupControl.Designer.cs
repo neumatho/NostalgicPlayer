@@ -6,8 +6,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/// Required designer variable.
 		/// </summary>
 		private System.ComponentModel.IContainer components = null;
-		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox searchTextBox;
-		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicModuleList resultsList;
 
 		/// <summary>
 		/// Clean up any resources being used.
@@ -63,5 +61,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		}
 
 		#endregion
+
+		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox searchTextBox;
+		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicModuleList resultsList;
 	}
 }

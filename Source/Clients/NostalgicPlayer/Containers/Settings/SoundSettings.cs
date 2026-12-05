@@ -172,50 +172,56 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
 
 		/********************************************************************/
 		/// <summary>
-		/// Equalizer band values in dB (-12 to +12 dB)
+		/// Return a new array with the equalizer band values in dB
+		/// (-12 to +12 dB).
 		/// 10 bands: 60, 170, 310, 600, 1k, 3k, 6k, 12k, 14k, 16k Hz
 		/// </summary>
 		/********************************************************************/
-		public double[] EqualizerBands
+		public double[] GetEqualizerBands()
 		{
-			get
+			string value = settings.GetStringEntry("Sound", "EqualizerBands");
+			if (string.IsNullOrEmpty(value))
+				return new double[10]; // Flat response (0 dB on all bands)
+
+			try
 			{
-				string value = settings.GetStringEntry("Sound", "EqualizerBands");
-				if (string.IsNullOrEmpty(value))
-					return new double[10]; // Flat response (0 dB on all bands)
-
-				try
-				{
-					string[] parts = value.Split(',');
-					if (parts.Length != 10)
-						return new double[10];
-
-					double[] result = new double[10];
-					for (int i = 0; i < 10; i++)
-					{
-						if (!double.TryParse(parts[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out result[i]))
-							return new double[10];
-					}
-
-					return result;
-				}
-				catch
-				{
+				string[] parts = value.Split(',');
+				if (parts.Length != 10)
 					return new double[10];
-				}
-			}
 
-			set
-			{
-				if ((value == null) || (value.Length != 10))
-					return;
-
-				string[] parts = new string[10];
+				double[] result = new double[10];
 				for (int i = 0; i < 10; i++)
-					parts[i] = value[i].ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+				{
+					if (!double.TryParse(parts[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out result[i]))
+						return new double[10];
+				}
 
-				settings.SetStringEntry("Sound", "EqualizerBands", string.Join(",", parts));
+				return result;
 			}
+			catch
+			{
+				return new double[10];
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Store the equalizer band values in dB (-12 to +12 dB).
+		/// 10 bands: 60, 170, 310, 600, 1k, 3k, 6k, 12k, 14k, 16k Hz
+		/// </summary>
+		/********************************************************************/
+		public void SetEqualizerBands(double[] bands)
+		{
+			if ((bands == null) || (bands.Length != 10))
+				return;
+
+			string[] parts = new string[10];
+			for (int i = 0; i < 10; i++)
+				parts[i] = bands[i].ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+
+			settings.SetStringEntry("Sound", "EqualizerBands", string.Join(",", parts));
 		}
 
 

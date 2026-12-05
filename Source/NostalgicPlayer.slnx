@@ -101,7 +101,7 @@
     <Project Path="Agents/Visuals/SpinningSquares/SpinningSquares.csproj" />
   </Folder>
   <Folder Name="/Clients/">
-    <Project Path="Clients/NostalgicPlayer/NostalgicPlayer.csproj">
+    <Project Path="Clients/NostalgicPlayer/NostalgicPlayer.csproj" DefaultStartup="true">
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />

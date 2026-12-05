@@ -81,7 +81,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.EqualizerWindow
 		private void LoadEqualizerSettings()
 		{
 			equalizerControl.IsEqualizerEnabled = soundSettings.EnableEqualizer;
-			equalizerControl.SetBandValues(soundSettings.EqualizerBands);
+			equalizerControl.SetBandValues(soundSettings.GetEqualizerBands());
 			equalizerControl.PreAmpGain = soundSettings.EqualizerPreAmp;
 		}
 
@@ -96,7 +96,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.EqualizerWindow
 		{
 			// Save to settings (in memory, not to disk)
 			soundSettings.EnableEqualizer = equalizerControl.IsEqualizerEnabled;
-			soundSettings.EqualizerBands = equalizerControl.GetBandValues();
+			soundSettings.SetEqualizerBands(equalizerControl.GetBandValues());
 			soundSettings.EqualizerPreAmp = equalizerControl.PreAmpGain;
 
 			// Apply to mixer immediately (for live preview)
@@ -151,7 +151,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.EqualizerWindow
 		{
 			// Save equalizer settings to persistent storage
 			soundSettings.EnableEqualizer = equalizerControl.IsEqualizerEnabled;
-			soundSettings.EqualizerBands = equalizerControl.GetBandValues();
+			soundSettings.SetEqualizerBands(equalizerControl.GetBandValues());
 			soundSettings.EqualizerPreAmp = equalizerControl.PreAmpGain;
 		}
 		#endregion
