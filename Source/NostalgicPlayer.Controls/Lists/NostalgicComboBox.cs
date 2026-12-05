@@ -179,10 +179,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		/********************************************************************/
 		protected override void OnMouseMove(MouseEventArgs e)
 		{
-			bool wasButtonHovered = isButtonHovered;
-			isButtonHovered = GetDropDownButtonRect(ClientRectangle).Contains(e.Location);
-
-			if (wasButtonHovered != isButtonHovered)
+			if (UpdateHoverState(e.Location))
 				Invalidate();
 
 			base.OnMouseMove(e);
@@ -317,6 +314,11 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		/********************************************************************/
 		protected override void OnDropDownClosed(EventArgs e)
 		{
+			// While the list is dropped down, the combo box has the mouse
+			// captured, so no MouseLeave is raised if the mouse is moved
+			// away and an item is selected. Recalculate the hover state
+			// from the current mouse position
+			UpdateHoverState(PointToClient(Cursor.Position));
 			Invalidate();
 
 			base.OnDropDownClosed(e);
@@ -332,6 +334,14 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		protected override void OnDrawItem(DrawItemEventArgs e)
 		{
 			if (e.Index < 0)
+				return;
+
+			// The native combo box draws the selection area directly (e.g. when
+			// it gets or loses focus) by asking for the item with the
+			// ComboBoxEdit state. That area is drawn in OnPaint, so ignore it
+			// here, else the item is shortly drawn with the selected dropdown
+			// colors before OnPaint overwrites it
+			if ((e.State & DrawItemState.ComboBoxEdit) != 0)
 				return;
 
 			Font font = GetFont();
@@ -375,6 +385,26 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 		private void UpdateFont()
 		{
 			Font = fontConfiguration?.Font ?? fonts.RegularFont;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Update the hover flags based on the given mouse position in
+		/// client coordinates
+		/// </summary>
+		/// <returns>True if any of the flags changed</returns>
+		/********************************************************************/
+		private bool UpdateHoverState(Point mousePosition)
+		{
+			bool wasHovered = isHovered;
+			bool wasButtonHovered = isButtonHovered;
+
+			isHovered = ClientRectangle.Contains(mousePosition);
+			isButtonHovered = isHovered && GetDropDownButtonRect(ClientRectangle).Contains(mousePosition);
+
+			return (wasHovered != isHovered) || (wasButtonHovered != isButtonHovered);
 		}
 
 
