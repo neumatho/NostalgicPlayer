@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using System.Runtime.InteropServices;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
@@ -20,6 +21,18 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares
 	public class SpinningSquares : AgentBase
 	{
 		private static readonly Guid agent1Id = Guid.Parse("1888A07F-6416-4AB3-85A6-501505D249E0");
+
+		private readonly IControlCreatorService controlCreatorService;
+
+		/********************************************************************/
+		/// <summary>
+		/// Constructor
+		/// </summary>
+		/********************************************************************/
+		public SpinningSquares(IControlCreatorService controlCreatorService)
+		{
+			this.controlCreatorService = controlCreatorService;
+		}
 
 		#region IAgent implementation
 		/********************************************************************/
@@ -50,7 +63,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares
 		/********************************************************************/
 		public override IAgentWorker CreateInstance(Guid typeId)
 		{
-			return new SpinningSquaresWorker();
+			return new SpinningSquaresWorker(controlCreatorService);
 		}
 		#endregion
 	}

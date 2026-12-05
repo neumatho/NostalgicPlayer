@@ -7,7 +7,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Gui.Windows;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Library.Agent;
 
@@ -64,7 +64,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 					UserControl userControl = settingsControl.GetUserControl();
 					userControl.Dock = DockStyle.Fill;
 
-					settingsGroup.Panel.Controls.Add(userControl);
+					settingsGroup.Controls.Add(userControl);
 
 					// Calculate the minimum size of the window
 					Size minSize = userControl.MinimumSize;

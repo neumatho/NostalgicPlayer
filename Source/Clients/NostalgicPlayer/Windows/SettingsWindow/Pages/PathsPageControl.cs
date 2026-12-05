@@ -6,6 +6,7 @@
 using System;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
@@ -73,9 +74,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		public void ReadSettings()
 		{
 			startScanTextBox.Text = pathSettings.StartScan;
-			moduleTextBox.Text = pathSettings.Modules;
-			listTextBox.Text = pathSettings.ModuleList;
+			modulesTextBox.Text = pathSettings.Modules;
+			listsTextBox.Text = pathSettings.ModuleList;
 			modLibraryTextBox.Text = pathSettings.ModLibrary;
+			themesTextBox.Text = pathSettings.Themes;
 		}
 
 
@@ -100,9 +102,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		public void WriteSettings()
 		{
 			pathSettings.StartScan = startScanTextBox.Text;
-			pathSettings.Modules = moduleTextBox.Text;
-			pathSettings.ModuleList = listTextBox.Text;
+			pathSettings.Modules = modulesTextBox.Text;
+			pathSettings.ModuleList = listsTextBox.Text;
 			pathSettings.ModLibrary = modLibraryTextBox.Text;
+			pathSettings.Themes = themesTextBox.Text;
 		}
 
 
@@ -156,28 +159,28 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 
 		/********************************************************************/
 		/// <summary>
-		/// Is called when the user clicked the module button
+		/// Is called when the user clicked the modules button
 		/// </summary>
 		/********************************************************************/
-		private void ModuleButton_Click(object sender, EventArgs e)
+		private void ModulesButton_Click(object sender, EventArgs e)
 		{
-			string newDirectory = SelectDirectory(moduleTextBox.Text);
+			string newDirectory = SelectDirectory(modulesTextBox.Text);
 			if (!string.IsNullOrEmpty(newDirectory))
-				moduleTextBox.Text = newDirectory;
+				modulesTextBox.Text = newDirectory;
 		}
 
 
 
 		/********************************************************************/
 		/// <summary>
-		/// Is called when the user clicked the list module button
+		/// Is called when the user clicked the lists button
 		/// </summary>
 		/********************************************************************/
-		private void ListButton_Click(object sender, EventArgs e)
+		private void ListsButton_Click(object sender, EventArgs e)
 		{
-			string newDirectory = SelectDirectory(listTextBox.Text);
+			string newDirectory = SelectDirectory(listsTextBox.Text);
 			if (!string.IsNullOrEmpty(newDirectory))
-				listTextBox.Text = newDirectory;
+				listsTextBox.Text = newDirectory;
 		}
 
 
@@ -192,6 +195,20 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			string newDirectory = SelectDirectory(modLibraryTextBox.Text);
 			if (!string.IsNullOrEmpty(newDirectory))
 				modLibraryTextBox.Text = newDirectory;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Is called when the user clicked the theme button
+		/// </summary>
+		/********************************************************************/
+		private void Themes_Click(object sender, EventArgs e)
+		{
+			string newDirectory = SelectDirectory(themesTextBox.Text);
+			if (!string.IsNullOrEmpty(newDirectory))
+				themesTextBox.Text = newDirectory;
 		}
 		#endregion
 

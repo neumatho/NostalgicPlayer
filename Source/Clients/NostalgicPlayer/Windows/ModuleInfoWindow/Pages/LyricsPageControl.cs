@@ -4,7 +4,8 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Windows.Forms;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
+using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Library.Containers;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pages
@@ -12,8 +13,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 	/// <summary>
 	/// 
 	/// </summary>
-	public partial class LyricsPageControl : UserControl
+	public partial class LyricsPageControl : UserControl, IDependencyInjectionControl
 	{
+		private IThemeManager themeManager;
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -28,6 +31,20 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 
 		/********************************************************************/
 		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(IThemeManager themeManager)
+		{
+			this.themeManager = themeManager;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Will refresh the control with new data
 		/// </summary>
 		/********************************************************************/
@@ -35,7 +52,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 		{
 			bool visible = false;
 
-			moduleInfoLyricsReadOnlyTextBox.Lines = null;
+			lyricsText.Lines = null;
 
 			// Check to see if there are any module loaded at the moment
 			if (isPlaying)
@@ -46,10 +63,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 					visible = true;
 
 					// Switch font
-					moduleInfoLyricsReadOnlyTextBox.Font = staticInfo.LyricsFont ?? FontPalette.GetMonospaceFont();
+					lyricsText.Font = staticInfo.LyricsFont ?? themeManager.CurrentTheme.StandardFonts.MonospaceFont;
 
 					// Set text
-					moduleInfoLyricsReadOnlyTextBox.Lines = staticInfo.Lyrics;
+					lyricsText.Lines = staticInfo.Lyrics;
 				}
 			}
 

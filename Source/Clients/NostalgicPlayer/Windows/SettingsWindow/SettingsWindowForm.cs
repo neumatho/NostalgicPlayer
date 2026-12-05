@@ -4,12 +4,12 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
-using Krypton.Navigator;
-using Krypton.Toolkit;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
+using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 {
@@ -27,7 +27,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		private const int Page_Modules = 1;
 		private const int Page_Paths = 2;
 		private const int Page_Mixer = 3;
-		private const int Page_Agents = 4;
+		private const int Page_Themes = 4;
+		private const int Page_Agents = 5;
 
 		/********************************************************************/
 		/// <summary>
@@ -54,12 +55,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			this.mainWindowApi = mainWindowApi;
 			this.settingsService = settingsService;
 
-			// Some controls need to be initialized here, since the
-			// designer remove the properties
-			navigator.Panel.PanelBackStyle = PaletteBackStyle.TabLowProfile;
-			navigator.Button.CloseButtonDisplay = ButtonDisplay.Hide;
-			navigator.Button.ContextButtonDisplay = ButtonDisplay.Hide;
-
 			// Load window settings
 			windowSettings = new SettingsWindowSettings(allWindowSettings);
 
@@ -67,11 +62,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			Text = Resources.IDS_SETTINGS_TITLE;
 
 			// Set the string resources on each string per tab
-			navigator.Pages[Page_Options].Text = Resources.IDS_SETTINGS_TAB_OPTIONS;
-			navigator.Pages[Page_Modules].Text = Resources.IDS_SETTINGS_TAB_MODULES;
-			navigator.Pages[Page_Paths].Text = Resources.IDS_SETTINGS_TAB_PATHS;
-			navigator.Pages[Page_Mixer].Text = Resources.IDS_SETTINGS_TAB_MIXER;
-			navigator.Pages[Page_Agents].Text = Resources.IDS_SETTINGS_TAB_AGENTS;
+			tabControl.Pages[Page_Options].Text = Resources.IDS_SETTINGS_TAB_OPTIONS;
+			tabControl.Pages[Page_Modules].Text = Resources.IDS_SETTINGS_TAB_MODULES;
+			tabControl.Pages[Page_Paths].Text = Resources.IDS_SETTINGS_TAB_PATHS;
+			tabControl.Pages[Page_Mixer].Text = Resources.IDS_SETTINGS_TAB_MIXER;
+			tabControl.Pages[Page_Themes].Text = Resources.IDS_SETTINGS_TAB_THEMES;
+			tabControl.Pages[Page_Agents].Text = Resources.IDS_SETTINGS_TAB_AGENTS;
 
 			// Initialize the pages
 			InitSettings();
@@ -92,6 +88,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 				modulesPageControl.RefreshWindow();
 				pathsPageControl.RefreshWindow();
 				mixerPageControl.RefreshWindow();
+				themesPageControl.RefreshWindow();
 				agentsPageControl.RefreshWindow();
 			}
 		}
@@ -115,7 +112,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		{
 			get
 			{
-				switch (navigator.SelectedIndex)
+				switch (tabControl.SelectedIndex)
 				{
 					case Page_Options:
 						return "settings.html#options";
@@ -129,6 +126,9 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 					case Page_Mixer:
 						return "settings.html#mixer";
 
+					case Page_Themes:
+						return "settings.html#themes";
+
 					case Page_Agents:
 						return "settings.html#agents";
 
@@ -137,7 +137,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 				}
 			}
 		}
-
 		#endregion
 
 		#region Event handlers
@@ -156,12 +155,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 				CancelSettings();
 
 				// Save any specific window settings
-				windowSettings.ActiveTab = navigator.SelectedIndex;
+				windowSettings.ActiveTab = tabControl.SelectedIndex;
 
 				optionsPageControl.WriteWindowSettings();
 				modulesPageControl.WriteWindowSettings();
 				pathsPageControl.WriteWindowSettings();
 				mixerPageControl.WriteWindowSettings();
+				themesPageControl.WriteWindowSettings();
 				agentsPageControl.WriteWindowSettings();
 
 				// Cleanup
@@ -215,25 +215,37 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		#region Private methods
 		/********************************************************************/
 		/// <summary>
+		/// Return all setting pages
+		/// </summary>
+		/********************************************************************/
+		private IEnumerable<ISettingsPage> GetPages()
+		{
+			yield return optionsPageControl;
+			yield return modulesPageControl;
+			yield return pathsPageControl;
+			yield return mixerPageControl;
+			yield return themesPageControl;
+			yield return agentsPageControl;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Will initialize all the pages, so they show the current settings
 		/// </summary>
 		/********************************************************************/
 		private void InitSettings()
 		{
 			// Initialize the tab pages
-			optionsPageControl.InitSettings(allWindowSettings);
-			modulesPageControl.InitSettings(allWindowSettings);
-			pathsPageControl.InitSettings(allWindowSettings);
-			mixerPageControl.InitSettings(allWindowSettings);
-			agentsPageControl.InitSettings(allWindowSettings);
+			foreach (ISettingsPage page in GetPages())
+			{
+				page.InitSettings(allWindowSettings);
 
-			// Make a backup of the settings. This is used for real-time
-			// settings, that can be restored back when clicking cancel
-			optionsPageControl.MakeBackup();
-			modulesPageControl.MakeBackup();
-			pathsPageControl.MakeBackup();
-			mixerPageControl.MakeBackup();
-			agentsPageControl.MakeBackup();
+				// Make a backup of the settings. This is used for real-time
+				// settings, that can be restored back when clicking cancel
+				page.MakeBackup();
+			}
 
 			// Then load all the settings
 			LoadSettings();
@@ -242,7 +254,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 			RefreshWindow();
 
 			// Select the last selected tab page
-			navigator.SelectedIndex = windowSettings.ActiveTab;
+			tabControl.SelectedIndex = windowSettings.ActiveTab;
 		}
 
 
@@ -254,19 +266,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		/********************************************************************/
 		private void LoadSettings()
 		{
-			// Load all the window settings
-			optionsPageControl.ReadWindowSettings();
-			modulesPageControl.ReadWindowSettings();
-			pathsPageControl.ReadWindowSettings();
-			mixerPageControl.ReadWindowSettings();
-			agentsPageControl.ReadWindowSettings();
-
 			// Load all the settings
-			optionsPageControl.ReadSettings();
-			modulesPageControl.ReadSettings();
-			pathsPageControl.ReadSettings();
-			mixerPageControl.ReadSettings();
-			agentsPageControl.ReadSettings();
+			foreach (ISettingsPage page in GetPages())
+			{
+				page.ReadWindowSettings();
+				page.ReadSettings();
+			}
 		}
 
 
@@ -279,11 +284,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		private void SaveSettings()
 		{
 			// Save all the settings
-			optionsPageControl.WriteSettings();
-			modulesPageControl.WriteSettings();
-			pathsPageControl.WriteSettings();
-			mixerPageControl.WriteSettings();
-			agentsPageControl.WriteSettings();
+			foreach (ISettingsPage page in GetPages())
+			{
+				page.WriteSettings();
+				page.MakeBackup();
+			}
 
 			// Save the settings to disk
 			settingsService.SaveSettings();
@@ -302,11 +307,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow
 		private void CancelSettings()
 		{
 			// Cancel all the settings
-			optionsPageControl.CancelSettings();
-			modulesPageControl.CancelSettings();
-			pathsPageControl.CancelSettings();
-			mixerPageControl.CancelSettings();
-			agentsPageControl.CancelSettings();
+			foreach (ISettingsPage page in GetPages())
+				page.CancelSettings();
 		}
 		#endregion
 	}

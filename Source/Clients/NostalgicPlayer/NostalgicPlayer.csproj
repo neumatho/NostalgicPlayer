@@ -70,8 +70,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Krypton.Navigator" Version="85.24.10.288" />
-    <PackageReference Include="Krypton.Toolkit" Version="85.24.10.288" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
 
@@ -152,7 +150,8 @@
     <ProjectReference Include="..\..\Agents\Visuals\SpectrumAnalyzer\SpectrumAnalyzer.csproj" />
     <ProjectReference Include="..\..\Agents\Visuals\SpinningSquares\SpinningSquares.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.External\NostalgicPlayer.External.csproj" />
-    <ProjectReference Include="..\..\NostalgicPlayer.Kit.Gui\NostalgicPlayer.Kit.Gui.csproj" />
+    <ProjectReference Include="..\..\NostalgicPlayer.Controls\NostalgicPlayer.Controls.csproj" />
+    <ProjectReference Include="..\..\NostalgicPlayer.Kit.Gui.Windows\NostalgicPlayer.Kit.Gui.Windows.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.Kit\NostalgicPlayer.Kit.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.Library\NostalgicPlayer.Library.csproj" />
     <ProjectReference Include="..\..\NostalgicPlayer.Logic\NostalgicPlayer.Logic.csproj" />

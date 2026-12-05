@@ -5,9 +5,10 @@
 /******************************************************************************/
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
-using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Gui.Windows;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter
@@ -17,7 +18,19 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter
 	/// </summary>
 	internal class LevelMeterWorker : ISampleDataVisualAgent, IAgentGuiDisplay
 	{
+		private readonly IControlCreatorService controlCreatorService;
+
 		private LevelMeterControl userControl;
+
+		/********************************************************************/
+		/// <summary>
+		/// Constructor
+		/// </summary>
+		/********************************************************************/
+		public LevelMeterWorker(IControlCreatorService controlCreatorService)
+		{
+			this.controlCreatorService = controlCreatorService;
+		}
 
 		#region IAgentDisplay implementation
 		/********************************************************************/
@@ -36,7 +49,8 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter
 		/********************************************************************/
 		public UserControl GetUserControl()
 		{
-			userControl = new LevelMeterControl();
+			userControl = controlCreatorService.GetInstance<LevelMeterControl>();
+
 			return userControl;
 		}
 

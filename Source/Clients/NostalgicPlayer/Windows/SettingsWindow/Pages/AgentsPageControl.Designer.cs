@@ -29,229 +29,131 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/// </summary>
 		private void InitializeComponent()
 		{
-			this.components = new System.ComponentModel.Container();
-			this.navigator = new Krypton.Navigator.KryptonNavigator();
-			this.navigatorFormatsPage = new Krypton.Navigator.KryptonPage();
-			this.formatsListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.FormatsListUserControl();
-			this.navigatorPlayersPage = new Krypton.Navigator.KryptonPage();
-			this.playersListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.PlayersListUserControl();
-			this.navigatorOutputPage = new Krypton.Navigator.KryptonPage();
-			this.outputListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.OutputListUserControl();
-			this.navigatorSampleConvertersPage = new Krypton.Navigator.KryptonPage();
-			this.sampleConvertersListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.SampleConvertersListUserControl();
-			this.navigatorVisualsPage = new Krypton.Navigator.KryptonPage();
-			this.visualsListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.VisualsListUserControl();
-			this.navigatorDecrunchersPage = new Krypton.Navigator.KryptonPage();
-			this.decrunchersListUserControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.DecrunchersListUserControl();
-			this.fontPalette = new Polycode.NostalgicPlayer.Kit.Gui.Components.FontPalette(this.components);
-			((System.ComponentModel.ISupportInitialize)(this.navigator)).BeginInit();
-			((System.ComponentModel.ISupportInitialize)(this.navigatorFormatsPage)).BeginInit();
-			this.navigatorFormatsPage.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.navigatorPlayersPage)).BeginInit();
-			this.navigatorPlayersPage.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.navigatorOutputPage)).BeginInit();
-			this.navigatorOutputPage.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.navigatorSampleConvertersPage)).BeginInit();
-			this.navigatorSampleConvertersPage.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.navigatorVisualsPage)).BeginInit();
-			this.navigatorVisualsPage.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.navigatorDecrunchersPage)).BeginInit();
-			this.navigatorDecrunchersPage.SuspendLayout();
-			this.SuspendLayout();
+			tabControl = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTab();
+			navigatorFormatsPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
+			formatsListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.FormatsListUserControl();
+			navigatorPlayersPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
+			playersListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.PlayersListUserControl();
+			navigatorOutputPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
+			outputListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.OutputListUserControl();
+			navigatorSampleConvertersPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
+			sampleConvertersListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.SampleConvertersListUserControl();
+			navigatorVisualsPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
+			visualsListControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.VisualsListUserControl();
+			navigatorDecrunchersPage = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage();
+			decrunchersListUserControl = new Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.DecrunchersListUserControl();
+			((System.ComponentModel.ISupportInitialize)tabControl).BeginInit();
+			tabControl.SuspendLayout();
+			navigatorFormatsPage.SuspendLayout();
+			navigatorPlayersPage.SuspendLayout();
+			navigatorOutputPage.SuspendLayout();
+			navigatorSampleConvertersPage.SuspendLayout();
+			navigatorVisualsPage.SuspendLayout();
+			navigatorDecrunchersPage.SuspendLayout();
+			SuspendLayout();
 			// 
-			// navigator
+			// tabControl
 			// 
-			this.navigator.AllowPageReorder = false;
-			this.navigator.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.navigator.Bar.BarOrientation = Krypton.Toolkit.VisualOrientation.Bottom;
-			this.navigator.Bar.ItemAlignment = Krypton.Toolkit.RelativePositionAlign.Center;
-			this.navigator.Location = new System.Drawing.Point(8, 8);
-			this.navigator.Name = "navigator";
-			this.navigator.Pages.AddRange(new Krypton.Navigator.KryptonPage[] {
-            this.navigatorFormatsPage,
-            this.navigatorPlayersPage,
-            this.navigatorOutputPage,
-            this.navigatorSampleConvertersPage,
-            this.navigatorVisualsPage,
-            this.navigatorDecrunchersPage});
-			this.navigator.Palette = this.fontPalette;
-			this.navigator.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			this.navigator.SelectedIndex = 0;
-			this.navigator.Size = new System.Drawing.Size(592, 340);
-			this.navigator.TabIndex = 0;
+			tabControl.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			tabControl.Controls.Add(navigatorFormatsPage);
+			tabControl.Controls.Add(navigatorPlayersPage);
+			tabControl.Controls.Add(navigatorOutputPage);
+			tabControl.Controls.Add(navigatorSampleConvertersPage);
+			tabControl.Controls.Add(navigatorVisualsPage);
+			tabControl.Controls.Add(navigatorDecrunchersPage);
+			tabControl.Location = new System.Drawing.Point(8, 8);
+			tabControl.Name = "tabControl";
+			tabControl.SelectedIndex = 0;
+			tabControl.Size = new System.Drawing.Size(592, 340);
+			tabControl.TabIndex = 0;
+			tabControl.TabPlacement = NostalgicPlayer.Controls.Types.TabPlacement.BottomCenter;
 			// 
 			// navigatorFormatsPage
 			// 
-			this.navigatorFormatsPage.AutoHiddenSlideSize = new System.Drawing.Size(200, 200);
-			this.navigatorFormatsPage.Controls.Add(this.formatsListControl);
-			this.navigatorFormatsPage.Flags = 65534;
-			this.navigatorFormatsPage.LastVisibleSet = true;
-			this.navigatorFormatsPage.MinimumSize = new System.Drawing.Size(50, 50);
-			this.navigatorFormatsPage.Name = "navigatorFormatsPage";
-			this.navigatorFormatsPage.Size = new System.Drawing.Size(590, 314);
-			this.navigatorFormatsPage.Text = "";
-			this.navigatorFormatsPage.ToolTipTitle = "Page ToolTip";
-			this.navigatorFormatsPage.UniqueName = "347f870bce2446e39084856a59b61717";
-			// 
-			// formatsListControl
-			// 
-			this.formatsListControl.BackColor = System.Drawing.Color.Transparent;
-			this.formatsListControl.Location = new System.Drawing.Point(0, 0);
-			this.formatsListControl.Name = "formatsListControl";
-			this.formatsListControl.Size = new System.Drawing.Size(590, 315);
-			this.formatsListControl.TabIndex = 0;
+			navigatorFormatsPage.Controls.Add(formatsListControl);
+			navigatorFormatsPage.Location = new System.Drawing.Point(1, 3);
+			navigatorFormatsPage.MinimumSize = new System.Drawing.Size(50, 50);
+			navigatorFormatsPage.Name = "navigatorFormatsPage";
+			navigatorFormatsPage.Size = new System.Drawing.Size(590, 313);
+			navigatorFormatsPage.TabIndex = 0;
 			// 
 			// navigatorPlayersPage
 			// 
-			this.navigatorPlayersPage.AutoHiddenSlideSize = new System.Drawing.Size(200, 200);
-			this.navigatorPlayersPage.Controls.Add(this.playersListControl);
-			this.navigatorPlayersPage.Flags = 65534;
-			this.navigatorPlayersPage.LastVisibleSet = true;
-			this.navigatorPlayersPage.MinimumSize = new System.Drawing.Size(50, 50);
-			this.navigatorPlayersPage.Name = "navigatorPlayersPage";
-			this.navigatorPlayersPage.Size = new System.Drawing.Size(590, 307);
-			this.navigatorPlayersPage.Text = "";
-			this.navigatorPlayersPage.ToolTipTitle = "Page ToolTip";
-			this.navigatorPlayersPage.UniqueName = "0c5b0509367e444183bfe52fd16df5cc";
-			// 
-			// playersListControl
-			// 
-			this.playersListControl.BackColor = System.Drawing.Color.Transparent;
-			this.playersListControl.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.playersListControl.Location = new System.Drawing.Point(0, 0);
-			this.playersListControl.Name = "playersListControl";
-			this.playersListControl.Size = new System.Drawing.Size(590, 307);
-			this.playersListControl.TabIndex = 0;
+			navigatorPlayersPage.Controls.Add(playersListControl);
+			navigatorPlayersPage.Location = new System.Drawing.Point(1, 3);
+			navigatorPlayersPage.MinimumSize = new System.Drawing.Size(50, 50);
+			navigatorPlayersPage.Name = "navigatorPlayersPage";
+			navigatorPlayersPage.Size = new System.Drawing.Size(590, 313);
+			navigatorPlayersPage.TabIndex = 1;
 			// 
 			// navigatorOutputPage
 			// 
-			this.navigatorOutputPage.AutoHiddenSlideSize = new System.Drawing.Size(200, 200);
-			this.navigatorOutputPage.Controls.Add(this.outputListControl);
-			this.navigatorOutputPage.Flags = 65534;
-			this.navigatorOutputPage.LastVisibleSet = true;
-			this.navigatorOutputPage.MinimumSize = new System.Drawing.Size(50, 50);
-			this.navigatorOutputPage.Name = "navigatorOutputPage";
-			this.navigatorOutputPage.Size = new System.Drawing.Size(100, 100);
-			this.navigatorOutputPage.Text = "";
-			this.navigatorOutputPage.ToolTipTitle = "Page ToolTip";
-			this.navigatorOutputPage.UniqueName = "c9a5bb69346c46ad86650b9049d61d44";
-			// 
-			// outputListControl
-			// 
-			this.outputListControl.BackColor = System.Drawing.Color.Transparent;
-			this.outputListControl.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.outputListControl.Location = new System.Drawing.Point(0, 0);
-			this.outputListControl.Name = "outputListControl";
-			this.outputListControl.Size = new System.Drawing.Size(100, 100);
-			this.outputListControl.TabIndex = 0;
+			navigatorOutputPage.Controls.Add(outputListControl);
+			navigatorOutputPage.Location = new System.Drawing.Point(1, 3);
+			navigatorOutputPage.MinimumSize = new System.Drawing.Size(50, 50);
+			navigatorOutputPage.Name = "navigatorOutputPage";
+			navigatorOutputPage.Size = new System.Drawing.Size(590, 313);
+			navigatorOutputPage.TabIndex = 2;
 			// 
 			// navigatorSampleConvertersPage
 			// 
-			this.navigatorSampleConvertersPage.AutoHiddenSlideSize = new System.Drawing.Size(200, 200);
-			this.navigatorSampleConvertersPage.Controls.Add(this.sampleConvertersListControl);
-			this.navigatorSampleConvertersPage.Flags = 65534;
-			this.navigatorSampleConvertersPage.LastVisibleSet = true;
-			this.navigatorSampleConvertersPage.MinimumSize = new System.Drawing.Size(50, 50);
-			this.navigatorSampleConvertersPage.Name = "navigatorSampleConvertersPage";
-			this.navigatorSampleConvertersPage.Size = new System.Drawing.Size(100, 100);
-			this.navigatorSampleConvertersPage.Text = "";
-			this.navigatorSampleConvertersPage.ToolTipTitle = "Page ToolTip";
-			this.navigatorSampleConvertersPage.UniqueName = "2d2e33220f4349f8b63cdee8e9fe571f";
-			// 
-			// sampleConvertersListControl
-			// 
-			this.sampleConvertersListControl.BackColor = System.Drawing.Color.Transparent;
-			this.sampleConvertersListControl.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.sampleConvertersListControl.EnableCheckColumn = false;
-			this.sampleConvertersListControl.Location = new System.Drawing.Point(0, 0);
-			this.sampleConvertersListControl.Name = "sampleConvertersListControl";
-			this.sampleConvertersListControl.Size = new System.Drawing.Size(100, 100);
-			this.sampleConvertersListControl.TabIndex = 0;
+			navigatorSampleConvertersPage.Controls.Add(sampleConvertersListControl);
+			navigatorSampleConvertersPage.Location = new System.Drawing.Point(1, 3);
+			navigatorSampleConvertersPage.MinimumSize = new System.Drawing.Size(50, 50);
+			navigatorSampleConvertersPage.Name = "navigatorSampleConvertersPage";
+			navigatorSampleConvertersPage.Size = new System.Drawing.Size(590, 313);
+			navigatorSampleConvertersPage.TabIndex = 3;
 			// 
 			// navigatorVisualsPage
 			// 
-			this.navigatorVisualsPage.AutoHiddenSlideSize = new System.Drawing.Size(200, 200);
-			this.navigatorVisualsPage.Controls.Add(this.visualsListControl);
-			this.navigatorVisualsPage.Flags = 65534;
-			this.navigatorVisualsPage.LastVisibleSet = true;
-			this.navigatorVisualsPage.MinimumSize = new System.Drawing.Size(50, 50);
-			this.navigatorVisualsPage.Name = "navigatorVisualsPage";
-			this.navigatorVisualsPage.Size = new System.Drawing.Size(100, 100);
-			this.navigatorVisualsPage.Text = "";
-			this.navigatorVisualsPage.ToolTipTitle = "Page ToolTip";
-			this.navigatorVisualsPage.UniqueName = "bdf89da9d454418ca56b12f0cefd7e3d";
-			// 
-			// visualsListControl
-			// 
-			this.visualsListControl.BackColor = System.Drawing.Color.Transparent;
-			this.visualsListControl.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.visualsListControl.Location = new System.Drawing.Point(0, 0);
-			this.visualsListControl.Name = "visualsListControl";
-			this.visualsListControl.Size = new System.Drawing.Size(100, 100);
-			this.visualsListControl.TabIndex = 0;
+			navigatorVisualsPage.Controls.Add(visualsListControl);
+			navigatorVisualsPage.Location = new System.Drawing.Point(1, 3);
+			navigatorVisualsPage.MinimumSize = new System.Drawing.Size(50, 50);
+			navigatorVisualsPage.Name = "navigatorVisualsPage";
+			navigatorVisualsPage.Size = new System.Drawing.Size(590, 313);
+			navigatorVisualsPage.TabIndex = 4;
 			// 
 			// navigatorDecrunchersPage
 			// 
-			this.navigatorDecrunchersPage.AutoHiddenSlideSize = new System.Drawing.Size(200, 200);
-			this.navigatorDecrunchersPage.Controls.Add(this.decrunchersListUserControl);
-			this.navigatorDecrunchersPage.Flags = 65534;
-			this.navigatorDecrunchersPage.LastVisibleSet = true;
-			this.navigatorDecrunchersPage.MinimumSize = new System.Drawing.Size(50, 50);
-			this.navigatorDecrunchersPage.Name = "navigatorDecrunchersPage";
-			this.navigatorDecrunchersPage.Size = new System.Drawing.Size(590, 307);
-			this.navigatorDecrunchersPage.Text = "";
-			this.navigatorDecrunchersPage.ToolTipTitle = "Page ToolTip";
-			this.navigatorDecrunchersPage.UniqueName = "2fb9a7d48cd04dbc8acae36b8f5f1a08";
-			// 
-			// decrunchersListUserControl
-			// 
-			this.decrunchersListUserControl.BackColor = System.Drawing.Color.Transparent;
-			this.decrunchersListUserControl.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.decrunchersListUserControl.Location = new System.Drawing.Point(0, 0);
-			this.decrunchersListUserControl.Name = "decrunchersListUserControl";
-			this.decrunchersListUserControl.Size = new System.Drawing.Size(590, 307);
-			this.decrunchersListUserControl.TabIndex = 0;
+			navigatorDecrunchersPage.Controls.Add(decrunchersListUserControl);
+			navigatorDecrunchersPage.Location = new System.Drawing.Point(1, 3);
+			navigatorDecrunchersPage.MinimumSize = new System.Drawing.Size(50, 50);
+			navigatorDecrunchersPage.Name = "navigatorDecrunchersPage";
+			navigatorDecrunchersPage.Size = new System.Drawing.Size(590, 313);
+			navigatorDecrunchersPage.TabIndex = 5;
 			// 
 			// AgentsPageControl
 			// 
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
-			this.BackColor = System.Drawing.Color.Transparent;
-			this.Controls.Add(this.navigator);
-			this.Name = "AgentsPageControl";
-			this.Size = new System.Drawing.Size(608, 356);
-			((System.ComponentModel.ISupportInitialize)(this.navigator)).EndInit();
-			((System.ComponentModel.ISupportInitialize)(this.navigatorFormatsPage)).EndInit();
-			this.navigatorFormatsPage.ResumeLayout(false);
-			((System.ComponentModel.ISupportInitialize)(this.navigatorPlayersPage)).EndInit();
-			this.navigatorPlayersPage.ResumeLayout(false);
-			((System.ComponentModel.ISupportInitialize)(this.navigatorOutputPage)).EndInit();
-			this.navigatorOutputPage.ResumeLayout(false);
-			((System.ComponentModel.ISupportInitialize)(this.navigatorSampleConvertersPage)).EndInit();
-			this.navigatorSampleConvertersPage.ResumeLayout(false);
-			((System.ComponentModel.ISupportInitialize)(this.navigatorVisualsPage)).EndInit();
-			this.navigatorVisualsPage.ResumeLayout(false);
-			((System.ComponentModel.ISupportInitialize)(this.navigatorDecrunchersPage)).EndInit();
-			this.navigatorDecrunchersPage.ResumeLayout(false);
-			this.ResumeLayout(false);
+			AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+			BackColor = System.Drawing.Color.Transparent;
+			Controls.Add(tabControl);
+			Name = "AgentsPageControl";
+			Size = new System.Drawing.Size(608, 356);
+			((System.ComponentModel.ISupportInitialize)tabControl).EndInit();
+			tabControl.ResumeLayout(false);
+			navigatorFormatsPage.ResumeLayout(false);
+			navigatorPlayersPage.ResumeLayout(false);
+			navigatorOutputPage.ResumeLayout(false);
+			navigatorSampleConvertersPage.ResumeLayout(false);
+			navigatorVisualsPage.ResumeLayout(false);
+			navigatorDecrunchersPage.ResumeLayout(false);
+			ResumeLayout(false);
 
 		}
 
 		#endregion
-		private Krypton.Navigator.KryptonNavigator navigator;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTab tabControl;
 		private Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.PlayersListUserControl playersListControl;
 		private Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.OutputListUserControl outputListControl;
-		private Krypton.Navigator.KryptonPage navigatorPlayersPage;
-		private Krypton.Navigator.KryptonPage navigatorOutputPage;
-		private Krypton.Navigator.KryptonPage navigatorSampleConvertersPage;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage navigatorPlayersPage;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage navigatorOutputPage;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage navigatorSampleConvertersPage;
 		private Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.SampleConvertersListUserControl sampleConvertersListControl;
-		private Krypton.Navigator.KryptonPage navigatorVisualsPage;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage navigatorVisualsPage;
 		private Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.VisualsListUserControl visualsListControl;
-		private Krypton.Navigator.KryptonPage navigatorFormatsPage;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage navigatorFormatsPage;
 		private Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages.AgentLists.FormatsListUserControl formatsListControl;
-		private Krypton.Navigator.KryptonPage navigatorDecrunchersPage;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicTabPage navigatorDecrunchersPage;
 		private AgentLists.DecrunchersListUserControl decrunchersListUserControl;
-		private Kit.Gui.Components.FontPalette fontPalette;
 	}
 }

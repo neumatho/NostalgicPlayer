@@ -3,18 +3,17 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-using Krypton.Toolkit;
+using Polycode.NostalgicPlayer.Controls.Forms;
 using Polycode.NostalgicPlayer.External.Homepage;
 using Polycode.NostalgicPlayer.External.Homepage.Interfaces;
 using Polycode.NostalgicPlayer.External.Homepage.Models.VersionHistory;
-using Polycode.NostalgicPlayer.Kit.Gui.Components;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 {
 	/// <summary>
 	/// This shows the help documentation
 	/// </summary>
-	public partial class NewVersionWindowForm : KryptonForm
+	public partial class NewVersionWindowForm : NostalgicForm
 	{
 		private IHomepageClientFactory clientFactory;
 
@@ -80,9 +79,9 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.NewVersionWindow
 		/********************************************************************/
 		private void AddHistory(HistoryModel history)
 		{
-			historyRichTextBox.SelectionFont = FontPalette.GetRegularFont(12.0f);
+			historyRichTextBox.SelectionFont = extraBigFontConfiguration.Font;
 			historyRichTextBox.SelectedText = history.Version + "\n";
-			historyRichTextBox.SelectionFont = FontPalette.GetRegularFont(9.0f);
+			historyRichTextBox.SelectionFont = bigFontConfiguration.Font;
 			historyRichTextBox.SelectedText = "\n";
 
 			AddHistoryBullets(history.Bullets, 0);

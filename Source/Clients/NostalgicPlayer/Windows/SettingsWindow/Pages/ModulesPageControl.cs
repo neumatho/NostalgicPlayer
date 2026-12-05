@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
@@ -129,30 +130,39 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 				{ ModuleSettings.ModuleInfoTab.Pictures, Resources.IDS_SETTINGS_MODULES_SHOWING_MODULEINFO_TAB_PICTURES }
 			};
 
-			moduleInfoOrderListBox.Items.Clear();
+			moduleInfoOrderListBox.BeginUpdate();
 
-			foreach (ModuleSettings.ModuleInfoTab tab in moduleSettings.ModuleInfoActivateTabOrder)
+			try
 			{
-				if (moduleInfoTabs.TryGetValue(tab, out string name))
-				{
-					moduleInfoOrderListBox.Items.Add(new ModuleInfoOrderListBoxItem
-					{
-						Name = name,
-						Tab = tab
-					});
+				moduleInfoOrderListBox.Items.Clear();
 
-					moduleInfoTabs.Remove(tab);
+				foreach (ModuleSettings.ModuleInfoTab tab in moduleSettings.ModuleInfoActivateTabOrder)
+				{
+					if (moduleInfoTabs.TryGetValue(tab, out string name))
+					{
+						moduleInfoOrderListBox.Items.Add(new ModuleInfoOrderListBoxItem
+						{
+							Name = name,
+							Tab = tab
+						});
+
+						moduleInfoTabs.Remove(tab);
+					}
+				}
+
+				// If any items left in the dictionary, it means that new tabs has been added
+				foreach (KeyValuePair<ModuleSettings.ModuleInfoTab, string> pair in moduleInfoTabs)
+				{
+					moduleInfoOrderListBox.Items.Insert(0, new ModuleInfoOrderListBoxItem
+					{
+						Name = pair.Value,
+						Tab = pair.Key
+					});
 				}
 			}
-
-			// If any items left in the dictionary, it means that new tabs has been added
-			foreach (KeyValuePair<ModuleSettings.ModuleInfoTab, string> pair in moduleInfoTabs)
+			finally
 			{
-				moduleInfoOrderListBox.Items.Insert(0, new ModuleInfoOrderListBoxItem
-				{
-					Name = pair.Value,
-					Tab = pair.Key
-				});
+				moduleInfoOrderListBox.EndUpdate();
 			}
 		}
 

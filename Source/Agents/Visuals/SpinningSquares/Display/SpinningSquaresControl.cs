@@ -6,6 +6,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Containers;
 
 namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display
@@ -13,9 +14,11 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display
 	/// <summary>
 	/// The user control holding the squares
 	/// </summary>
-	internal partial class SpinningSquaresControl : UserControl
+	internal partial class SpinningSquaresControl : UserControl, IDependencyInjectionControl
 	{
 		private const int PanelMargin = 4;
+
+		private IControlCreatorService controlCreatorService;
 
 		private int channelsInUse = 0;
 
@@ -27,6 +30,20 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display
 		public SpinningSquaresControl()
 		{
 			InitializeComponent();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Initialize control.
+		///
+		/// Called from ControlFactory
+		/// </summary>
+		/********************************************************************/
+		public void InitializeControl(IControlCreatorService controlCreatorService)
+		{
+			this.controlCreatorService = controlCreatorService;
 		}
 
 
@@ -150,7 +167,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares.Display
 				Control ctrl;
 
 				if (i < channelsInUse)
-					ctrl = new SingleSpinningSquareControl(i + 1);
+					ctrl = controlCreatorService.GetInstance<SingleSpinningSquareControl>(i + 1);
 				else
 				{
 					ctrl = new Panel();

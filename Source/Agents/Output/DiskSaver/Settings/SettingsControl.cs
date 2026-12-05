@@ -5,10 +5,11 @@
 /******************************************************************************/
 using System;
 using System.Windows.Forms;
-using Krypton.Toolkit;
+using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Controls.Lists;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
-using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Gui.Windows;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
@@ -17,7 +18,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 	/// <summary>
 	/// The disk saver settings
 	/// </summary>
-	internal partial class SettingsControl : UserControl, ISettingsControl
+	internal partial class SettingsControl : UserControl, IDependencyInjectionControl, ISettingsControl
 	{
 		private static readonly int[] frequencyTable = [ 8268, 11025, 22050, 33075, 44100, 48000 ];
 
@@ -39,7 +40,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 		/// <summary>
 		/// Initialize control.
 		///
-		/// Called from ControlFactory
+		/// Called from ControlCreatorService
 		/// </summary>
 		/********************************************************************/
 		public void InitializeControl(AgentInfo[] outputAgents, AgentInfo[] sampleConverterAgents, ISettingsFactory settingsFactory)
@@ -47,12 +48,12 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 			settings = new DiskSaverSettings(settingsFactory);
 
 			// Add "None" to pass through
-			passThroughComboBox.Items.Add(new KryptonListItem(Resources.IDS_SETTINGS_PASSTHROUGH_NONE));
+			passThroughComboBox.Items.Add(new NostalgicListItem(Resources.IDS_SETTINGS_PASSTHROUGH_NONE));
 
 			// Add the output agents to the pass through list
 			foreach (AgentInfo agentInfo in outputAgents)
 			{
-				KryptonListItem listItem = new KryptonListItem(agentInfo.TypeName);
+				NostalgicListItem listItem = new NostalgicListItem(agentInfo.TypeName);
 				listItem.Tag = agentInfo;
 
 				passThroughComboBox.Items.Add(listItem);
@@ -61,7 +62,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 			// Add the sample converters to the format list
 			foreach (AgentInfo agentInfo in sampleConverterAgents)
 			{
-				KryptonListItem listItem = new KryptonListItem(agentInfo.TypeName);
+				NostalgicListItem listItem = new NostalgicListItem(agentInfo.TypeName);
 				listItem.Tag = agentInfo;
 
 				formatComboBox.Items.Add(listItem);
@@ -151,7 +152,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 			Guid searchFor = settings.OutputFormat;
 			for (int i = 0, cnt = formatComboBox.Items.Count; i < cnt; i++)
 			{
-				KryptonListItem listItem = (KryptonListItem)formatComboBox.Items[i];
+				NostalgicListItem listItem = (NostalgicListItem)formatComboBox.Items[i];
 				if ((listItem.Tag is AgentInfo agentInfo) && (agentInfo.TypeId == searchFor))
 				{
 					formatComboBox.SelectedIndex = i;
@@ -162,7 +163,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 			searchFor = settings.OutputAgent;
 			for (int i = 0, cnt = passThroughComboBox.Items.Count; i < cnt; i++)
 			{
-				KryptonListItem listItem = (KryptonListItem)passThroughComboBox.Items[i];
+				NostalgicListItem listItem = (NostalgicListItem)passThroughComboBox.Items[i];
 				if ((listItem.Tag is AgentInfo agentInfo) && (agentInfo.TypeId == searchFor))
 				{
 					passThroughComboBox.SelectedIndex = i;
@@ -191,10 +192,10 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 			settings.OutputFrequency = frequencyTable[frequencyTrackBar.Value];
 
 			if (formatComboBox.SelectedIndex != -1)
-				settings.OutputFormat = ((AgentInfo)((KryptonListItem)formatComboBox.SelectedItem).Tag).TypeId;
+				settings.OutputFormat = ((AgentInfo)((NostalgicListItem)formatComboBox.SelectedItem).Tag).TypeId;
 
 			if (passThroughComboBox.SelectedIndex != -1)
-				settings.OutputAgent = passThroughComboBox.SelectedIndex == 0 ? Guid.Empty : ((AgentInfo)((KryptonListItem)passThroughComboBox.SelectedItem).Tag).TypeId;
+				settings.OutputAgent = passThroughComboBox.SelectedIndex == 0 ? Guid.Empty : ((AgentInfo)((NostalgicListItem)passThroughComboBox.SelectedItem).Tag).TypeId;
 
 			// Save the settings to disk
 			settings.Settings.SaveSettings();
@@ -234,7 +235,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 		/********************************************************************/
 		private void FormatComboBox_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			if (((KryptonListItem)formatComboBox.SelectedItem).Tag is AgentInfo agentInfo)
+			if (((NostalgicListItem)formatComboBox.SelectedItem).Tag is AgentInfo agentInfo)
 			{
 				ISampleSaverAgent saverAgent = (ISampleSaverAgent)agentInfo.Agent.CreateInstance(agentInfo.TypeId);
 				SampleSaverSupportFlag supportFlag = saverAgent.SaverSupportFlags;
@@ -287,7 +288,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver.Settings
 		/********************************************************************/
 		private void PassThroughComboBox_SelectedIndexChanged(object sender, EventArgs e)
 		{
-			if (((KryptonListItem)passThroughComboBox.SelectedItem).Tag != null)
+			if (((NostalgicListItem)passThroughComboBox.SelectedItem).Tag != null)
 			{
 				bitPanel.Enabled = false;
 				channelPanel.Enabled = false;

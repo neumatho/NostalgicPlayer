@@ -80,7 +80,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.SpectrumAnalyzer.Display
 								peak = fftResult[1 + b0].Y;
 						}
 
-						int y = (int)(Math.Sqrt(peak) * 3 * 255 - 4);
+						int y = (int)((Math.Sqrt(peak) * 3 * 255) - 4);
 						if (y > 255)
 							y = 255;
 						else if (y < 0)

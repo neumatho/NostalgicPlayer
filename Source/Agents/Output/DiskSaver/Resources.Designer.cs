@@ -61,40 +61,11 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap IDB_OPEN {
-            get {
-                object obj = ResourceManager.GetObject("IDB_OPEN", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap IDB_SETTINGS {
-            get {
-                object obj = ResourceManager.GetObject("IDB_SETTINGS", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No.
         /// </summary>
         internal static string IDS_BUT_NO {
             get {
                 return ResourceManager.GetString("IDS_BUT_NO", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ok.
-        /// </summary>
-        internal static string IDS_BUT_OK {
-            get {
-                return ResourceManager.GetString("IDS_BUT_OK", resourceCulture);
             }
         }
         

@@ -9,7 +9,7 @@ using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
-using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Gui.Windows;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Library.Agent;
 
@@ -66,10 +66,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 				Controls.Add(userControl);
 
 				// Calculate the minimum size of the window
-				Size minSize = userControl.MinimumSize;
+				Size minSize = SizeFromClientSize(userControl.MinimumSize);
 
-				int minWidth = minSize.Width + RealWindowBorders.Size.Width;
-				int minHeight = minSize.Height + RealWindowBorders.Size.Height;
+				int minWidth = minSize.Width;
+				int minHeight = minSize.Height;
 
 				int width = Math.Max(Width, minWidth);
 				int height = Math.Max(Height, minHeight);
@@ -78,7 +78,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AgentWindow
 
 				if ((guiDisplay.Flags & DisplayFlag.StaticWindow) != 0)
 				{
-					FormBorderStyle = FormBorderStyle.FixedSingle;
+					AllowResizing = false;
 					MaximizeBox = false;
 
 					Size = new Size(minWidth, minHeight);

@@ -29,33 +29,29 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 		/// </summary>
 		private void InitializeComponent()
 		{
-			components = new System.ComponentModel.Container();
-			controlResource = new Polycode.NostalgicPlayer.Kit.Gui.Designer.ControlResource();
-			generalGroupBox = new Krypton.Toolkit.KryptonGroupBox();
-			fontPalette = new Polycode.NostalgicPlayer.Kit.Gui.Components.FontPalette(components);
-			addJumpCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			addToListCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			rememberListCheckBox = new Krypton.Toolkit.KryptonCheckBox();
+			controlResource = new Polycode.NostalgicPlayer.Controls.Components.ControlResource();
+			generalGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			addJumpCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			addToListCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			rememberListCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			rememberListPanel = new System.Windows.Forms.Panel();
-			rememberModulePositionCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			rememberListPositionCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			tooltipsCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			showNameInTitleCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			showListNumberCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			showFullPathCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			separateWindowsCheckBox = new Krypton.Toolkit.KryptonCheckBox();
+			rememberModulePositionCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			rememberListPositionCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			tooltipsCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			showNameInTitleCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			showListNumberCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			showFullPathCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			separateWindowsCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			windowPanel = new System.Windows.Forms.Panel();
-			showWindowsInTaskBarCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			useMediaControlsCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			useDatabaseCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			scanFilesCheckBox = new Krypton.Toolkit.KryptonCheckBox();
+			showWindowsInTaskBarCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			useMediaControlsCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			useDatabaseCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			scanFilesCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			scanFilesPanel = new System.Windows.Forms.Panel();
-			extractPlayingTimeCheckBox = new Krypton.Toolkit.KryptonCheckBox();
-			removeUnknownCheckBox = new Krypton.Toolkit.KryptonCheckBox();
+			extractPlayingTimeCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
+			removeUnknownCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
-			((System.ComponentModel.ISupportInitialize)generalGroupBox).BeginInit();
-			((System.ComponentModel.ISupportInitialize)generalGroupBox.Panel).BeginInit();
-			generalGroupBox.Panel.SuspendLayout();
+			generalGroupBox.SuspendLayout();
 			rememberListPanel.SuspendLayout();
 			windowPanel.SuspendLayout();
 			scanFilesPanel.SuspendLayout();
@@ -68,72 +64,53 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// generalGroupBox
 			// 
 			generalGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-			generalGroupBox.GroupBackStyle = Krypton.Toolkit.PaletteBackStyle.TabLowProfile;
+			generalGroupBox.Controls.Add(addJumpCheckBox);
+			generalGroupBox.Controls.Add(addToListCheckBox);
+			generalGroupBox.Controls.Add(rememberListCheckBox);
+			generalGroupBox.Controls.Add(rememberListPanel);
+			generalGroupBox.Controls.Add(tooltipsCheckBox);
+			generalGroupBox.Controls.Add(showNameInTitleCheckBox);
+			generalGroupBox.Controls.Add(showListNumberCheckBox);
+			generalGroupBox.Controls.Add(showFullPathCheckBox);
+			generalGroupBox.Controls.Add(separateWindowsCheckBox);
+			generalGroupBox.Controls.Add(windowPanel);
+			generalGroupBox.Controls.Add(useMediaControlsCheckBox);
+			generalGroupBox.Controls.Add(useDatabaseCheckBox);
+			generalGroupBox.Controls.Add(scanFilesCheckBox);
+			generalGroupBox.Controls.Add(scanFilesPanel);
 			generalGroupBox.Location = new System.Drawing.Point(8, 4);
 			generalGroupBox.Name = "generalGroupBox";
-			generalGroupBox.Palette = fontPalette;
-			generalGroupBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
-			// 
-			// 
-			// 
-			generalGroupBox.Panel.Controls.Add(addJumpCheckBox);
-			generalGroupBox.Panel.Controls.Add(addToListCheckBox);
-			generalGroupBox.Panel.Controls.Add(rememberListCheckBox);
-			generalGroupBox.Panel.Controls.Add(rememberListPanel);
-			generalGroupBox.Panel.Controls.Add(tooltipsCheckBox);
-			generalGroupBox.Panel.Controls.Add(showNameInTitleCheckBox);
-			generalGroupBox.Panel.Controls.Add(showListNumberCheckBox);
-			generalGroupBox.Panel.Controls.Add(showFullPathCheckBox);
-			generalGroupBox.Panel.Controls.Add(separateWindowsCheckBox);
-			generalGroupBox.Panel.Controls.Add(windowPanel);
-			generalGroupBox.Panel.Controls.Add(useMediaControlsCheckBox);
-			generalGroupBox.Panel.Controls.Add(useDatabaseCheckBox);
-			generalGroupBox.Panel.Controls.Add(scanFilesCheckBox);
-			generalGroupBox.Panel.Controls.Add(scanFilesPanel);
 			controlResource.SetResourceKey(generalGroupBox, "IDS_SETTINGS_OPTIONS_GENERAL");
 			generalGroupBox.Size = new System.Drawing.Size(592, 175);
 			generalGroupBox.TabIndex = 0;
-			generalGroupBox.Values.Heading = "General";
-			// 
-			// fontPalette
-			// 
-			fontPalette.BaseFont = new System.Drawing.Font("Segoe UI", 9F);
-			fontPalette.BasePaletteType = Krypton.Toolkit.BasePaletteType.Custom;
-			fontPalette.ThemeName = "";
-			fontPalette.UseKryptonFileDialogs = true;
+			generalGroupBox.Text = "General";
 			// 
 			// addJumpCheckBox
 			// 
-			addJumpCheckBox.Location = new System.Drawing.Point(4, 5);
+			addJumpCheckBox.Location = new System.Drawing.Point(6, 23);
 			addJumpCheckBox.Name = "addJumpCheckBox";
-			addJumpCheckBox.Palette = fontPalette;
-			addJumpCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(addJumpCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_ADDJUMP");
 			addJumpCheckBox.Size = new System.Drawing.Size(134, 16);
 			addJumpCheckBox.TabIndex = 0;
-			addJumpCheckBox.Values.Text = "Jump to added module";
+			addJumpCheckBox.Text = "Jump to added module";
 			// 
 			// addToListCheckBox
 			// 
-			addToListCheckBox.Location = new System.Drawing.Point(4, 26);
+			addToListCheckBox.Location = new System.Drawing.Point(6, 44);
 			addToListCheckBox.Name = "addToListCheckBox";
-			addToListCheckBox.Palette = fontPalette;
-			addToListCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(addToListCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_ADDTOLIST");
 			addToListCheckBox.Size = new System.Drawing.Size(122, 16);
 			addToListCheckBox.TabIndex = 1;
-			addToListCheckBox.Values.Text = "Add to list as default";
+			addToListCheckBox.Text = "Add to list as default";
 			// 
 			// rememberListCheckBox
 			// 
-			rememberListCheckBox.Location = new System.Drawing.Point(4, 47);
+			rememberListCheckBox.Location = new System.Drawing.Point(6, 65);
 			rememberListCheckBox.Name = "rememberListCheckBox";
-			rememberListCheckBox.Palette = fontPalette;
-			rememberListCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(rememberListCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_REMEMBERLIST");
 			rememberListCheckBox.Size = new System.Drawing.Size(129, 16);
 			rememberListCheckBox.TabIndex = 2;
-			rememberListCheckBox.Values.Text = "Remember list on exit";
+			rememberListCheckBox.Text = "Remember list on exit";
 			rememberListCheckBox.CheckedChanged += RememberListCheckBox_CheckedChanged;
 			// 
 			// rememberListPanel
@@ -142,7 +119,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			rememberListPanel.Controls.Add(rememberModulePositionCheckBox);
 			rememberListPanel.Controls.Add(rememberListPositionCheckBox);
 			rememberListPanel.Enabled = false;
-			rememberListPanel.Location = new System.Drawing.Point(12, 68);
+			rememberListPanel.Location = new System.Drawing.Point(14, 86);
 			rememberListPanel.Name = "rememberListPanel";
 			rememberListPanel.Size = new System.Drawing.Size(170, 38);
 			rememberListPanel.TabIndex = 3;
@@ -151,79 +128,65 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			rememberModulePositionCheckBox.Location = new System.Drawing.Point(0, 21);
 			rememberModulePositionCheckBox.Name = "rememberModulePositionCheckBox";
-			rememberModulePositionCheckBox.Palette = fontPalette;
-			rememberModulePositionCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(rememberModulePositionCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_REMEMBERMODULEPOSITION");
 			rememberModulePositionCheckBox.Size = new System.Drawing.Size(157, 16);
 			rememberModulePositionCheckBox.TabIndex = 1;
-			rememberModulePositionCheckBox.Values.Text = "Remember module position";
+			rememberModulePositionCheckBox.Text = "Remember module position";
 			// 
 			// rememberListPositionCheckBox
 			// 
 			rememberListPositionCheckBox.Location = new System.Drawing.Point(0, 0);
 			rememberListPositionCheckBox.Name = "rememberListPositionCheckBox";
-			rememberListPositionCheckBox.Palette = fontPalette;
-			rememberListPositionCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(rememberListPositionCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_REMEMBERLISTPOSITION");
 			rememberListPositionCheckBox.Size = new System.Drawing.Size(154, 16);
 			rememberListPositionCheckBox.TabIndex = 0;
-			rememberListPositionCheckBox.Values.Text = "Remember playing module";
+			rememberListPositionCheckBox.Text = "Remember playing module";
 			rememberListPositionCheckBox.CheckedChanged += RememberListPositionCheckBox_CheckedChanged;
 			// 
 			// tooltipsCheckBox
 			// 
-			tooltipsCheckBox.Location = new System.Drawing.Point(200, 5);
+			tooltipsCheckBox.Location = new System.Drawing.Point(202, 23);
 			tooltipsCheckBox.Name = "tooltipsCheckBox";
-			tooltipsCheckBox.Palette = fontPalette;
-			tooltipsCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(tooltipsCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_TOOLTIPS");
 			tooltipsCheckBox.Size = new System.Drawing.Size(96, 16);
 			tooltipsCheckBox.TabIndex = 6;
-			tooltipsCheckBox.Values.Text = "Button tool tips";
+			tooltipsCheckBox.Text = "Button tool tips";
 			// 
 			// showNameInTitleCheckBox
 			// 
-			showNameInTitleCheckBox.Location = new System.Drawing.Point(200, 26);
+			showNameInTitleCheckBox.Location = new System.Drawing.Point(202, 44);
 			showNameInTitleCheckBox.Name = "showNameInTitleCheckBox";
-			showNameInTitleCheckBox.Palette = fontPalette;
-			showNameInTitleCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(showNameInTitleCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_SHOWNAME");
 			showNameInTitleCheckBox.Size = new System.Drawing.Size(167, 16);
 			showNameInTitleCheckBox.TabIndex = 7;
-			showNameInTitleCheckBox.Values.Text = "Show module name in titlebar";
+			showNameInTitleCheckBox.Text = "Show module name in titlebar";
 			// 
 			// showListNumberCheckBox
 			// 
-			showListNumberCheckBox.Location = new System.Drawing.Point(4, 110);
+			showListNumberCheckBox.Location = new System.Drawing.Point(6, 128);
 			showListNumberCheckBox.Name = "showListNumberCheckBox";
-			showListNumberCheckBox.Palette = fontPalette;
-			showListNumberCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(showListNumberCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_SHOWLISTNUMBER");
 			showListNumberCheckBox.Size = new System.Drawing.Size(142, 16);
 			showListNumberCheckBox.TabIndex = 4;
-			showListNumberCheckBox.Values.Text = "Show item number in list";
+			showListNumberCheckBox.Text = "Show item number in list";
 			// 
 			// showFullPathCheckBox
 			// 
-			showFullPathCheckBox.Location = new System.Drawing.Point(4, 131);
+			showFullPathCheckBox.Location = new System.Drawing.Point(6, 149);
 			showFullPathCheckBox.Name = "showFullPathCheckBox";
-			showFullPathCheckBox.Palette = fontPalette;
-			showFullPathCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(showFullPathCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_SHOWFULLPATH");
 			showFullPathCheckBox.Size = new System.Drawing.Size(120, 16);
 			showFullPathCheckBox.TabIndex = 5;
-			showFullPathCheckBox.Values.Text = "Show full path in list";
+			showFullPathCheckBox.Text = "Show full path in list";
 			// 
 			// separateWindowsCheckBox
 			// 
-			separateWindowsCheckBox.Location = new System.Drawing.Point(200, 47);
+			separateWindowsCheckBox.Location = new System.Drawing.Point(202, 65);
 			separateWindowsCheckBox.Name = "separateWindowsCheckBox";
-			separateWindowsCheckBox.Palette = fontPalette;
-			separateWindowsCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(separateWindowsCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_SEPARATEWINDOWS");
 			separateWindowsCheckBox.Size = new System.Drawing.Size(169, 28);
 			separateWindowsCheckBox.TabIndex = 8;
-			separateWindowsCheckBox.Values.Text = "Separate each window in task\r\nswitcher";
+			separateWindowsCheckBox.Text = "Separate each window in task\r\nswitcher";
 			separateWindowsCheckBox.CheckedChanged += SeparateWindows_CheckedChanged;
 			// 
 			// windowPanel
@@ -231,7 +194,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			windowPanel.BackColor = System.Drawing.Color.Transparent;
 			windowPanel.Controls.Add(showWindowsInTaskBarCheckBox);
 			windowPanel.Enabled = false;
-			windowPanel.Location = new System.Drawing.Point(208, 81);
+			windowPanel.Location = new System.Drawing.Point(210, 99);
 			windowPanel.Name = "windowPanel";
 			windowPanel.Size = new System.Drawing.Size(186, 17);
 			windowPanel.TabIndex = 9;
@@ -240,45 +203,37 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			// 
 			showWindowsInTaskBarCheckBox.Location = new System.Drawing.Point(0, 0);
 			showWindowsInTaskBarCheckBox.Name = "showWindowsInTaskBarCheckBox";
-			showWindowsInTaskBarCheckBox.Palette = fontPalette;
-			showWindowsInTaskBarCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(showWindowsInTaskBarCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_SHOWWINDOWSINTASKBAR");
 			showWindowsInTaskBarCheckBox.Size = new System.Drawing.Size(163, 16);
 			showWindowsInTaskBarCheckBox.TabIndex = 0;
-			showWindowsInTaskBarCheckBox.Values.Text = "Show all windows in task bar";
+			showWindowsInTaskBarCheckBox.Text = "Show all windows in task bar";
 			// 
 			// useMediaControlsCheckBox
 			// 
-			useMediaControlsCheckBox.Location = new System.Drawing.Point(200, 110);
+			useMediaControlsCheckBox.Location = new System.Drawing.Point(202, 128);
 			useMediaControlsCheckBox.Name = "useMediaControlsCheckBox";
-			useMediaControlsCheckBox.Palette = fontPalette;
-			useMediaControlsCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(useMediaControlsCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_USEMEDIACONTROLS");
 			useMediaControlsCheckBox.Size = new System.Drawing.Size(164, 16);
 			useMediaControlsCheckBox.TabIndex = 10;
-			useMediaControlsCheckBox.Values.Text = "Use Windows media controls";
+			useMediaControlsCheckBox.Text = "Use Windows media controls";
 			// 
 			// useDatabaseCheckBox
 			// 
-			useDatabaseCheckBox.Location = new System.Drawing.Point(400, 5);
+			useDatabaseCheckBox.Location = new System.Drawing.Point(402, 23);
 			useDatabaseCheckBox.Name = "useDatabaseCheckBox";
-			useDatabaseCheckBox.Palette = fontPalette;
-			useDatabaseCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(useDatabaseCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_USEDATABASE");
 			useDatabaseCheckBox.Size = new System.Drawing.Size(169, 28);
 			useDatabaseCheckBox.TabIndex = 11;
-			useDatabaseCheckBox.Values.Text = "Use database to store module\r\ninformation";
+			useDatabaseCheckBox.Text = "Use database to store module\r\ninformation";
 			// 
 			// scanFilesCheckBox
 			// 
-			scanFilesCheckBox.Location = new System.Drawing.Point(400, 38);
+			scanFilesCheckBox.Location = new System.Drawing.Point(402, 57);
 			scanFilesCheckBox.Name = "scanFilesCheckBox";
-			scanFilesCheckBox.Palette = fontPalette;
-			scanFilesCheckBox.PaletteMode = Krypton.Toolkit.PaletteMode.Custom;
 			controlResource.SetResourceKey(scanFilesCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_SCANFILES");
 			scanFilesCheckBox.Size = new System.Drawing.Size(104, 16);
 			scanFilesCheckBox.TabIndex = 12;
-			scanFilesCheckBox.Values.Text = "Scan added files";
+			scanFilesCheckBox.Text = "Scan added files";
 			scanFilesCheckBox.CheckedChanged += ScanFiles_CheckedChanged;
 			// 
 			// scanFilesPanel
@@ -286,7 +241,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			scanFilesPanel.Controls.Add(extractPlayingTimeCheckBox);
 			scanFilesPanel.Controls.Add(removeUnknownCheckBox);
 			scanFilesPanel.Enabled = false;
-			scanFilesPanel.Location = new System.Drawing.Point(408, 59);
+			scanFilesPanel.Location = new System.Drawing.Point(410, 78);
 			scanFilesPanel.Name = "scanFilesPanel";
 			scanFilesPanel.Size = new System.Drawing.Size(177, 38);
 			scanFilesPanel.TabIndex = 13;
@@ -298,7 +253,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			controlResource.SetResourceKey(extractPlayingTimeCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_EXTRACTPLAYINGTIME");
 			extractPlayingTimeCheckBox.Size = new System.Drawing.Size(131, 20);
 			extractPlayingTimeCheckBox.TabIndex = 1;
-			extractPlayingTimeCheckBox.Values.Text = "Extract playing time";
+			extractPlayingTimeCheckBox.Text = "Extract playing time";
 			// 
 			// removeUnknownCheckBox
 			// 
@@ -307,7 +262,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			controlResource.SetResourceKey(removeUnknownCheckBox, "IDS_SETTINGS_OPTIONS_GENERAL_REMOVEUNKNOWN");
 			removeUnknownCheckBox.Size = new System.Drawing.Size(172, 20);
 			removeUnknownCheckBox.TabIndex = 0;
-			removeUnknownCheckBox.Values.Text = "Remove unknown modules";
+			removeUnknownCheckBox.Text = "Remove unknown modules";
 			// 
 			// OptionsPageControl
 			// 
@@ -317,41 +272,34 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SettingsWindow.Pages
 			Name = "OptionsPageControl";
 			Size = new System.Drawing.Size(608, 356);
 			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
-			((System.ComponentModel.ISupportInitialize)generalGroupBox.Panel).EndInit();
-			generalGroupBox.Panel.ResumeLayout(false);
-			generalGroupBox.Panel.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)generalGroupBox).EndInit();
+			generalGroupBox.ResumeLayout(false);
 			rememberListPanel.ResumeLayout(false);
-			rememberListPanel.PerformLayout();
 			windowPanel.ResumeLayout(false);
-			windowPanel.PerformLayout();
 			scanFilesPanel.ResumeLayout(false);
-			scanFilesPanel.PerformLayout();
 			ResumeLayout(false);
 		}
 
 		#endregion
-		private Kit.Gui.Designer.ControlResource controlResource;
-		private Krypton.Toolkit.KryptonGroupBox generalGroupBox;
-		private Krypton.Toolkit.KryptonCheckBox addJumpCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox addToListCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox rememberListCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Components.ControlResource controlResource;
+		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox generalGroupBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox addJumpCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox addToListCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox rememberListCheckBox;
 		private System.Windows.Forms.Panel rememberListPanel;
-		private Krypton.Toolkit.KryptonCheckBox rememberModulePositionCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox rememberListPositionCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox tooltipsCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox showNameInTitleCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox showListNumberCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox scanFilesCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox useDatabaseCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox separateWindowsCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox showWindowsInTaskBarCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox rememberModulePositionCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox rememberListPositionCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox tooltipsCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox showNameInTitleCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox showListNumberCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox scanFilesCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox useDatabaseCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox separateWindowsCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox showWindowsInTaskBarCheckBox;
 		private System.Windows.Forms.Panel windowPanel;
-		private Kit.Gui.Components.FontPalette fontPalette;
 		private System.Windows.Forms.Panel scanFilesPanel;
-		private Krypton.Toolkit.KryptonCheckBox extractPlayingTimeCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox removeUnknownCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox showFullPathCheckBox;
-		private Krypton.Toolkit.KryptonCheckBox useMediaControlsCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox extractPlayingTimeCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox removeUnknownCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox showFullPathCheckBox;
+		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox useMediaControlsCheckBox;
 	}
 }

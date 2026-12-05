@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using System.Runtime.InteropServices;
+using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
@@ -20,6 +21,18 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter
 	public class LevelMeter : AgentBase
 	{
 		private static readonly Guid agent1Id = Guid.Parse("1E1894D8-076F-42FF-91DF-7F655BCCDC36");
+
+		private readonly IControlCreatorService controlCreatorService;
+
+		/********************************************************************/
+		/// <summary>
+		/// Constructor
+		/// </summary>
+		/********************************************************************/
+		public LevelMeter(IControlCreatorService controlCreatorService)
+		{
+			this.controlCreatorService = controlCreatorService;
+		}
 
 		#region IAgent implementation
 		/********************************************************************/
@@ -50,7 +63,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter
 		/********************************************************************/
 		public override IAgentWorker CreateInstance(Guid typeId)
 		{
-			return new LevelMeterWorker();
+			return new LevelMeterWorker(controlCreatorService);
 		}
 		#endregion
 	}

@@ -6,7 +6,8 @@
 using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using Polycode.NostalgicPlayer.Kit.Gui.Interfaces;
+using Polycode.NostalgicPlayer.Controls;
+using Polycode.NostalgicPlayer.Kit.Gui.Windows;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 // This is needed to uniquely identify this agent
@@ -19,16 +20,16 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 	/// </summary>
 	public class CoreAudioGuiSettings : IAgentGuiSettings
 	{
-		private readonly IControlFactory controlFactory;
+		private readonly IControlCreatorService controlCreatorService;
 
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public CoreAudioGuiSettings(IControlFactory controlFactory)
+		public CoreAudioGuiSettings(IControlCreatorService controlCreatorService)
 		{
-			this.controlFactory = controlFactory;
+			this.controlCreatorService = controlCreatorService;
 		}
 
 		#region IAgentGuiSettings implementation
@@ -58,7 +59,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.CoreAudioSettings
 		/********************************************************************/
 		public ISettingsControl GetSettingsControl()
 		{
-			return controlFactory.GetInstance<SettingsControl>();
+			return controlCreatorService.GetInstance<SettingsControl>();
 		}
 
 

@@ -110,15 +110,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Can&apos;t read the module header.
-        /// </summary>
-        internal static string IDS_MLE_ERR_LOADING_HEADER {
-            get {
-                return ResourceManager.GetString("IDS_MLE_ERR_LOADING_HEADER", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Can&apos;t read the information.
         /// </summary>
         internal static string IDS_MLE_ERR_LOADING_INFORMATION {
