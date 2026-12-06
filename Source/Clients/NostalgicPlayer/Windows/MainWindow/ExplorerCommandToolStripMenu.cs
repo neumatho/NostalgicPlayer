@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls.Menus;
 
@@ -114,6 +115,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			{
 				ToolStripItem item = MenuItem.DropDownItems[0];
 				MenuItem.DropDownItems.RemoveAt(0);
+
+				// The menu item owns the image taken from the Explorer command,
+				// but does not dispose it itself
+				Image image = item.Image;
+				item.Image = null;
+				image?.Dispose();
+
 				item.Dispose();
 			}
 

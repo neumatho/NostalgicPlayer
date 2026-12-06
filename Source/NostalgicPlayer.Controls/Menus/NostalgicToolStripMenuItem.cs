@@ -23,6 +23,7 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 	{
 		private ImageBankArea imageArea = ImageBankArea.None;
 		private string imageName = string.Empty;
+		private bool imageFromBank;
 
 		private INostalgicImageBank imageBank;
 
@@ -176,7 +177,21 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 		/********************************************************************/
 		private void RefreshImage()
 		{
+			// Items that do not use the image bank may have an image set
+			// directly (e.g. icons from shell extensions), so leave it alone
+			if (string.IsNullOrEmpty(imageName))
+			{
+				if (imageFromBank)
+				{
+					Image = null;
+					imageFromBank = false;
+				}
+
+				return;
+			}
+
 			Image = GetImage(Color.Black);
+			imageFromBank = true;
 		}
 		#endregion
 	}
