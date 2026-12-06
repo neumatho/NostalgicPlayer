@@ -64,7 +64,13 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123.Containers
 		/// </summary>
 		Force_Float = 0x400,
 		/// <summary>
-		/// 100000000000 Do not translate ID3 text data to UTF-8. ID3 strings will contain the raw text data, with the first byte containing the ID3 encoding code
+		/// 100000000000 Do not convert ID3 text data.
+		/// ID3 strings will contain the raw text data, with the first byte
+		/// containing the ID3 encoding code. The bytes appear as in the ID3 tag.
+		/// This means that there is no zero termination, no sanitation.
+		/// You need to explicitly process the data with the given buffer fill
+		/// and encoding value before handing it over to library routines expecting
+		/// zero-terminated byte strings, for example
 		/// </summary>
 		Plain_Id3Text = 0x800,
 		/// <summary>

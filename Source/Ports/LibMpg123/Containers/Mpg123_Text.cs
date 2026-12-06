@@ -30,6 +30,6 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123.Containers
 		/// <summary>
 		/// ...
 		/// </summary>
-		public readonly Mpg123_String Text = new Mpg123_String();
+		public Mpg123_String Text = new Mpg123_String();
 	}
 }

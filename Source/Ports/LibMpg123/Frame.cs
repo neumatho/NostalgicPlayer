@@ -728,6 +728,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			fr.IgnoreFrame = fr.FirstFrame - fr.P.PreFrames;
 			fr.Header_Change = 0;
 			fr.LastFrame = -1;
+			fr.DecFlags = Decoder_Flags.None;
 			fr.Fresh = true;
 			fr.New_Format = false;
 			fr.Bo = 1;				// The usual bo
@@ -761,6 +762,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			fr.RawBuffSS = 0;
 			fr.RawDecWin = null;
 			fr.RawDecWins = 0;
+			fr.LayerScratch = null;
 		}
 
 

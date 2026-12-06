@@ -4,7 +4,6 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Polycode.NostalgicPlayer.Ports.LibMpg123.Containers;
@@ -17,7 +16,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 	internal class Id3
 	{
 		// We know the usual text frames plus some specifics
-		private const int Known_Frames = 5;
+		private const int Known_Frames = 6;
 
 		private static readonly c_uchar[][] frame_Type = new c_uchar[Known_Frames][]
 		{
@@ -25,7 +24,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			new c_uchar[] { 0x54, 0x58, 0x58, 0x58 },	// TXXX
 			new c_uchar[] { 0x52, 0x56, 0x41, 0x32 },	// RVA2
 			new c_uchar[] { 0x55, 0x53, 0x4c, 0x54 },	// USLT
-			new c_uchar[] { 0x41, 0x50, 0x49, 0x43 }	// APIC
+			new c_uchar[] { 0x41, 0x50, 0x49, 0x43 },	// APIC
+			new c_uchar[] { 0x55, 0x46, 0x49, 0x44 }	// UFID
 		};
 
 		private enum Frame_Types
@@ -36,11 +36,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			Extra,
 			Rva2,
 			Uslt,
-			Picture
+			Picture,
+			Ufid
 		}
 
 		private static readonly c_uchar[][] oldTags =
-		{
+		[
 			new c_uchar[] { 0x43, 0x4f, 0x4d },			// COM
 			new c_uchar[] { 0x54, 0x41, 0x4c },			// TAL
 			new c_uchar[] { 0x54, 0x42, 0x50 },			// TBP
@@ -78,10 +79,10 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			new c_uchar[] { 0x54, 0x58, 0x54 },			// TXT
 			new c_uchar[] { 0x54, 0x58, 0x58 },			// TXX
 			new c_uchar[] { 0x54, 0x59, 0x45 }			// TYE
-		};
+		];
 
 		private static readonly c_uchar[][] newTags =
-		{
+		[
 			new c_uchar[] { 0x43, 0x4f, 0x4d, 0x4d },	// COMM
 			new c_uchar[] { 0x54, 0x41, 0x4c, 0x42 },	// TALB
 			new c_uchar[] { 0x54, 0x42, 0x50, 0x4d },	// TBPM
@@ -119,12 +120,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			new c_uchar[] { 0x54, 0x45, 0x58, 0x54 },	// TEXT
 			new c_uchar[] { 0x54, 0x58, 0x58, 0x58 },	// TXXX
 			new c_uchar[] { 0x54, 0x59, 0x45, 0x52 }	// TYER
-		};
+		];
 
 		private static readonly c_uint[] encoding_Widths =
-		{
+		[
 			1, 2, 2, 1
-		};
+		];
 
 		private delegate void Text_Converter(Mpg123_String sb, Span<c_uchar> source, size_t len);
 
@@ -381,6 +382,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			}
 			else
 			{
+				Null_Id3_Links(fr);
 				Span<c_uchar> tagData = fr.Id3V2_Raw.AsSpan(10);
 
 				// Try to interpret that beast
@@ -612,6 +614,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 											case Frame_Types.Extra:	// Perhaps foobar2000's work
 											{
 												Process_Extra(fr, realData, realSize, (c_int)Frame_Types.Extra + 1, id);
+												break;
+											}
+
+											case Frame_Types.Ufid:
+											{
+												Process_Ufid(fr, realData, realSize, id);
 												break;
 											}
 
@@ -902,9 +910,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 		/// </summary>
 		/********************************************************************/
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		private Mpg123_Text Add_Extra(Mpg123_Handle mh, Mpg123_String d)
+		private Mpg123_Text Add_Extra(Mpg123_Handle mh, c_uchar[] id, Mpg123_String d)
 		{
-			return Add_Id3_Text(ref mh.Id3V2.Extra, ref mh.Id3V2.Extras, null, null, d);
+			return Add_Id3_Text(ref mh.Id3V2.Extra, ref mh.Id3V2.Extras, id, null, d);
 		}
 
 
@@ -952,7 +960,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			}
 
 			// Nothing found, add new one
-			Mpg123_Text[] x = Memory.Int123_Safe_Realloc(list, size + 1);
+			Mpg123_Text[] x = size < size_t.MaxValue ? Memory.Int123_Safe_Reallocn(list, size + 1) : null;
 			if (x == null)
 				return null;	// Bad
 
@@ -988,7 +996,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			}
 
 			// Append a new one
-			Mpg123_Picture[] x = Memory.Int123_Safe_Realloc(list, size + 1);
+			Mpg123_Picture[] x = size < size_t.MaxValue ? Memory.Int123_Safe_Reallocn(list, size + 1) : null;
 			if (x == null)
 				return null;	// Bad
 
@@ -1380,7 +1388,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 				// The outside storage gets reencoded to UTF-8 only if not requested otherwise
 				Store_Id3_Text(description, encoding, descr, textOffset, (fr.P.Flags & Mpg123_Param_Flags.Plain_Id3Text) != 0);
 
-				xex = Add_Extra(fr, description);
+				xex = Add_Extra(fr, id, description);
 				if (xex != null)
 					lib.Mpg123_Move_String(description, ref xex.Description);
 				else
@@ -1446,6 +1454,65 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 			}
 
 			Free_Mpg123_Text(localEx);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Store the UFID frame as an extra entry with the identifier
+		/// converted to a hex string
+		/// </summary>
+		/********************************************************************/
+		private void Process_Ufid(Mpg123_Handle fr, Span<c_uchar> realData, size_t realSize, c_uchar[] id)
+		{
+			// Owner Identifier   <text> $00
+			// Identifier         <up to 64 bytes binary data>
+			// There is no text encoding. So assume ASCII (supposed to be URL or mail addresses)
+			Span<c_uchar> owner = realData;
+			Mpg123_String descr = new Mpg123_String();
+			Mpg123_String hexId = new Mpg123_String();
+
+			lib.Mpg123_Init_String(descr);
+			lib.Mpg123_Init_String(hexId);
+
+			Span<c_uchar> identifier = Next_Text(owner, Mpg123_Id3_Enc.Latin1, realSize, out size_t identifierOffset);
+			if (identifier == Span<c_uchar>.Empty)
+				goto Process_Ufid_End;
+
+			// No encoding information, be strict and enforce ASCII for owner
+			for (size_t oc = 0; oc < identifierOffset; ++oc)
+			{
+				if (owner[(int)oc] > 127)
+					goto Process_Ufid_End;
+			}
+
+			lib.Mpg123_Set_String(descr, owner);
+			size_t ufid_Bytes = realSize - identifierOffset;
+
+			if (lib.Mpg123_Resize_String(hexId, (2 * ufid_Bytes) + 1) == 0)
+				goto Process_Ufid_End;
+
+			// Try not to be efficient, but simple here
+			for (c_int bi = 0; bi < (c_int)ufid_Bytes; ++bi)
+			{
+				c_uchar[] hb = Encoding.ASCII.GetBytes(identifier[bi].ToString("X2"));
+
+				// Has to work
+				lib.Mpg123_Add_String(hexId, hb);
+			}
+
+			Mpg123_Text xex = Add_Extra(fr, id, descr);
+			if (xex != null)
+			{
+				Array.Copy(id, 0, xex.Id, 0, 4);
+				lib.Mpg123_Move_String(descr, ref xex.Description);
+				lib.Mpg123_Move_String(hexId, ref xex.Text);
+			}
+
+			Process_Ufid_End:
+			lib.Mpg123_Free_String(hexId);
+			lib.Mpg123_Free_String(descr);
 		}
 
 
@@ -1729,8 +1796,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 				}	// Ignore bigger ones (that are not possible here anyway)
 			}
 
-			sb.P[sb.Size - 1] = 0;	// Paranoia...
-			sb.Fill = sb.Size;
+			sb.P[length] = 0;
+			sb.Fill = length + 1;
 		}
 
 

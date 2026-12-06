@@ -102,7 +102,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 
 			if (sb.Size != new_)
 			{
-				c_uchar[] t = Memory.Int123_Safe_Realloc(sb.P, new_);
+				c_uchar[] t = Memory.Int123_Safe_Reallocn(sb.P, new_);
 				if (t != null)
 				{
 					sb.P = t;
@@ -149,6 +149,103 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 				to = from;
 
 			return (from != null) && (to != null) ? 1 : 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Set the content of a mpg123_string to a C-string
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Set_String(Mpg123_String sb, Span<c_uchar> stuff)
+		{
+			if (sb == null)
+				return 0;
+
+			sb.Fill = 0;
+
+			return Mpg123_Add_String(sb, stuff);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Append a C-String to an mpg123_string
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Add_String(Mpg123_String sb, Span<c_uchar> stuff)
+		{
+			if ((sb == null) || (stuff == Span<c_uchar>.Empty))
+				return 0;
+
+			int len = stuff.IndexOf((c_uchar)0);
+			if (len < 0)
+				len = stuff.Length;
+
+			return Mpg123_Add_Substring(sb, stuff, 0, (size_t)len);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Append a C-substring to an mpg123 string
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Add_Substring(Mpg123_String sb, Span<c_uchar> stuff, size_t from, size_t count)
+		{
+			if ((sb == null) || (stuff == Span<c_uchar>.Empty))
+				return 0;
+
+			if (sb.Fill != 0)
+			{
+				// Overflow checks...
+				if (count > size_t.MaxValue - sb.Fill)
+					return 0;
+
+				if ((sb.Fill + count) > sb.Size)
+				{
+					if (lib.Mpg123_Grow_String(sb, sb.Fill + count) == 0)
+						return 0;
+				}
+
+				stuff.Slice((int)from, (int)count).CopyTo(sb.P.AsSpan((int)sb.Fill - 1));
+				sb.Fill += count;
+				sb.P[sb.Fill - 1] = 0;	// Terminate!
+			}
+			else
+			{
+				if (count == size_t.MaxValue)
+					return 0;
+
+				if (lib.Mpg123_Grow_String(sb, count + 1) == 0)
+					return 0;	// Fail if growing fails
+
+				stuff.Slice((int)from, (int)count).CopyTo(sb.P);
+				sb.Fill = count + 1;
+				sb.P[sb.Fill - 1] = 0;	// Terminate!
+			}
+
+			return 1;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Set the contents of a mpg123_string to a C-substring
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Set_Substring(Mpg123_String sb, Span<c_uchar> stuff, size_t from, size_t count)
+		{
+			if (sb == null)
+				return 0;
+
+			sb.Fill = 0;
+
+			return Mpg123_Add_Substring(sb, stuff, from, count);
 		}
 
 

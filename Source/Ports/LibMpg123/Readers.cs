@@ -741,6 +741,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 
 				if ((fr.Id3Buf[0] == 0x54) && (fr.Id3Buf[1] == 0x41) && (fr.Id3Buf[2] == 0x47))		// TAG
 					len -= 128;
+				else
+					Array.Clear(fr.Id3Buf, 0, 128);
 			}
 
 			if (FdSeek(fr, 0, SeekOrigin.Begin) < 0)

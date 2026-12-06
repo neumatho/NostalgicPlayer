@@ -1148,6 +1148,54 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 
 		/********************************************************************/
 		/// <summary>
+		/// Set the content of a mpg123_string to a C-string
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Set_String(Mpg123_String sb, Span<c_uchar> stuff)
+		{
+			return stringBuf.Mpg123_Set_String(sb, stuff);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Append a C-String to an mpg123_string
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Add_String(Mpg123_String sb, Span<c_uchar> stuff)
+		{
+			return stringBuf.Mpg123_Add_String(sb, stuff);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Append a C-substring to an mpg123 string
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Add_Substring(Mpg123_String sb, Span<c_uchar> stuff, size_t from, size_t count)
+		{
+			return stringBuf.Mpg123_Add_Substring(sb, stuff, from, count);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Set the contents of a mpg123_string to a C-substring
+		/// </summary>
+		/********************************************************************/
+		public c_int Mpg123_Set_Substring(Mpg123_String sb, Span<c_uchar> stuff, size_t from, size_t count)
+		{
+			return stringBuf.Mpg123_Set_Substring(sb, stuff, from, count);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Determine if two strings contain the same data.
 		/// This only returns 1 if both given handles are non-NULL and if
 		/// they are filled with the same bytes
@@ -1663,6 +1711,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 				// Decode & discard some frame(s) before beginning
 				if (mh.To_Ignore && (mh.Num < mh.FirstFrame) && (mh.Num >= mh.IgnoreFrame))
 				{
+					if (mh.Buffer.Size < mh.OutBlock)
+						return (c_int)Mpg123_Errors.No_Space;
+
 					// Decoder structure must be current! INT123_decode_update has been called before...
 					mh.Do_Layer(mh);
 					mh.Buffer.Fill = 0;

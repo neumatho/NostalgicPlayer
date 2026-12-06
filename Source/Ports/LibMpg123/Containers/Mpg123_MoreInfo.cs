@@ -3,6 +3,9 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
+using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
+
 namespace Polycode.NostalgicPlayer.Ports.LibMpg123.Containers
 {
 	/// <summary>
@@ -12,7 +15,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123.Containers
 	/// just follows what was used there before. You know what the fields mean
 	/// if you want use this structure
 	/// </summary>
-	public class Mpg123_MoreInfo
+	public class Mpg123_MoreInfo : IClearable
 	{
 		/// <summary>
 		/// Internal data
@@ -74,5 +77,30 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123.Containers
 		/// Internal data
 		/// </summary>
 		public c_int Padding;
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public void Clear()
+		{
+			Array.Clear(Xr);
+			Array.Clear(Sfb);
+			Array.Clear(Sfb_S);
+			Array.Clear(Qss);
+			Array.Clear(Big_Values);
+			Array.Clear(Sub_Gain);
+			Array.Clear(ScaleFac_Scale);
+			Array.Clear(PreFlag);
+			Array.Clear(BlockType);
+			Array.Clear(Mixed);
+			Array.Clear(MainBits);
+			Array.Clear(SfBits);
+			Array.Clear(Scfsi);
+
+			MainData = 0;
+			Padding = 0;
+		}
 	}
 }

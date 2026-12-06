@@ -51,6 +51,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 				return -1;
 			}
 
+			if (fr.NToM_Step < 1)
+			{
+				fr.Err = Mpg123_Errors.Bad_Rate;
+				return -1;
+			}
+
 			fr.Int123_NToM_Val[0] = fr.Int123_NToM_Val[1] = Int123_NToM_Val(fr, fr.Num);
 
 			return 0;

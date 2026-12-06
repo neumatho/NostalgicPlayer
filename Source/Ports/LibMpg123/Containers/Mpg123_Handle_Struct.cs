@@ -13,6 +13,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123.Containers
 	/// </summary>
 	internal class Mpg123_Handle_Struct
 	{
+		public Decoder_Flags DecFlags;	// Decoder flags, to subsume some of the below
 		public bool Fresh;				// To be moved into flags
 		public bool New_Format;
 		public readonly Real[][][] Hybrid_Block = ArrayHelper.Initialize3Arrays<Real>(2, 2, Constant.SBLimit * Constant.SSLimit);
@@ -37,7 +38,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123.Containers
 		// Layer 3
 		public readonly c_int[,] LongLimit = new c_int[9, 23];
 		public readonly c_int[,] ShortLimit = new c_int[9, 14];
-		public readonly Real[] GainPow2 = new Real[256 + 118 + 4];	// Not really dynamic, just different for mmx
+		public readonly Real[] GainPow2 = new Real[256 + 118 + 4 + 1];	// Not really dynamic, just different for mmx
 
 		// Layer 2
 		public Real[][] Muls = ArrayHelper.Initialize2Arrays<Real>(27, 64);	// Also used by layer 1

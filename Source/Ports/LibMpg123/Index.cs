@@ -58,7 +58,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibMpg123
 					Fi_Shrink(fi);
 			}
 
-			int64_t[] newData = Memory.Int123_Safe_Realloc(fi.Data, newSize);
+			int64_t[] newData = Memory.Int123_Safe_Reallocn(fi.Data, newSize);
 			if ((newSize == 0) || (newData != null))
 			{
 				fi.Data = newData;
