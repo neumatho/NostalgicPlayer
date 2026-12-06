@@ -53,6 +53,6 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// <summary>
 		/// Holds the duration of the module this item has
 		/// </summary>
-		public TimeSpan Duration { get; }
+		TimeSpan Duration { get; }
 	}
 }
