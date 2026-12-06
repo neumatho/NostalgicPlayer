@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls.Events;
+using Polycode.NostalgicPlayer.Controls.Theme.Bubblegum;
 using Polycode.NostalgicPlayer.Controls.Theme.Dark;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.Purple;
@@ -26,6 +27,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		[
 			new StandardTheme(),
 			new PurpleTheme(),
+			new BubblegumTheme(),
 			new DarkTheme()
 		];
 

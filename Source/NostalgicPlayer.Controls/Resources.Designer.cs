@@ -151,6 +151,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A sweet, light theme in pastel pink with mint and baby blue accents..
+        /// </summary>
+        internal static string IDS_THEME_BUBBLEGUM_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_BUBBLEGUM_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Bubblegum.
+        /// </summary>
+        internal static string IDS_THEME_BUBBLEGUM_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_BUBBLEGUM_NAME", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
         /// </summary>
         internal static string IDS_THEME_DARK_DESCRIPTION {
