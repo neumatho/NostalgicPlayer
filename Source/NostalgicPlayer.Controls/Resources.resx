@@ -144,6 +144,12 @@
   <data name="IDS_THEME_DESERT_DESCRIPTION" xml:space="preserve">
     <value>A warm, light theme in sand and dune colors with terracotta, sky blue and sage accents.</value>
   </data>
+  <data name="IDS_THEME_MIDNIGHTSTEEL_NAME" xml:space="preserve">
+    <value>Midnight Steel</value>
+  </data>
+  <data name="IDS_THEME_MIDNIGHTSTEEL_DESCRIPTION" xml:space="preserve">
+    <value>A dark gunmetal theme with brushed blue steel tones and icy cyan accents.</value>
+  </data>
   <data name="IDS_THEME_DARK_NAME" xml:space="preserve">
     <value>Dark</value>
   </data>

@@ -187,6 +187,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A dark gunmetal theme with brushed blue steel tones and icy cyan accents..
+        /// </summary>
+        internal static string IDS_THEME_MIDNIGHTSTEEL_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_MIDNIGHTSTEEL_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Midnight Steel.
+        /// </summary>
+        internal static string IDS_THEME_MIDNIGHTSTEEL_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_MIDNIGHTSTEEL_NAME", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
         /// </summary>
         internal static string IDS_THEME_DARK_DESCRIPTION {
