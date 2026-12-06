@@ -205,6 +205,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A warm, light theme in cream with a chili red window frame, orange highlights and a green stem accent..
+        /// </summary>
+        internal static string IDS_THEME_REDCHILIPEPPER_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_REDCHILIPEPPER_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Red Chili Pepper.
+        /// </summary>
+        internal static string IDS_THEME_REDCHILIPEPPER_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_REDCHILIPEPPER_NAME", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
         /// </summary>
         internal static string IDS_THEME_DARK_DESCRIPTION {
