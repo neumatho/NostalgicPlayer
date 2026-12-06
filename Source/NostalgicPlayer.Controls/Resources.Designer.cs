@@ -259,6 +259,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A sweet, light theme in vanilla and banana yellow with a chocolate window frame, strawberry highlights and a cherry on top..
+        /// </summary>
+        internal static string IDS_THEME_BANANASPLIT_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_BANANASPLIT_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Banana Split.
+        /// </summary>
+        internal static string IDS_THEME_BANANASPLIT_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_BANANASPLIT_NAME", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
         /// </summary>
         internal static string IDS_THEME_DARK_DESCRIPTION {

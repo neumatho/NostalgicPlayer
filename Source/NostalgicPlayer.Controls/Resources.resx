@@ -168,6 +168,12 @@
   <data name="IDS_THEME_SUNRISE_DESCRIPTION" xml:space="preserve">
     <value>A warm, light theme in dawn peach with a coral sunrise window frame, golden highlights and soft rose selections.</value>
   </data>
+  <data name="IDS_THEME_BANANASPLIT_NAME" xml:space="preserve">
+    <value>Banana Split</value>
+  </data>
+  <data name="IDS_THEME_BANANASPLIT_DESCRIPTION" xml:space="preserve">
+    <value>A sweet, light theme in vanilla and banana yellow with a chocolate window frame, strawberry highlights and a cherry on top.</value>
+  </data>
   <data name="IDS_THEME_DARK_NAME" xml:space="preserve">
     <value>Dark</value>
   </data>
