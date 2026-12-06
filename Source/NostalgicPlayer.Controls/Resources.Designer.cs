@@ -169,6 +169,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A warm, light theme in sand and dune colors with terracotta, sky blue and sage accents..
+        /// </summary>
+        internal static string IDS_THEME_DESERT_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_DESERT_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Desert.
+        /// </summary>
+        internal static string IDS_THEME_DESERT_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_DESERT_NAME", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
         /// </summary>
         internal static string IDS_THEME_DARK_DESCRIPTION {

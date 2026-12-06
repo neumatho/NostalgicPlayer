@@ -1,0 +1,45 @@
+﻿/******************************************************************************/
+/* This source, or parts thereof, may be used in any software as long the     */
+/* license of NostalgicPlayer is keep. See the LICENSE file for more          */
+/* information.                                                               */
+/******************************************************************************/
+using System.Drawing;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Images;
+
+namespace Polycode.NostalgicPlayer.Controls.Theme.Desert.Images
+{
+	/// <summary>
+	/// Desert theme colors for Audius window images
+	/// </summary>
+	internal class DesertImageAudiusColors : IImageAudiusColors
+	{
+		private static readonly Color repostColor = Color.FromArgb(210, 90, 70);
+		private static readonly Color favoriteColor = Color.FromArgb(210, 90, 70);
+		private static readonly Color showProfileInfoColor = Color.FromArgb(85, 50, 30);
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public Color RepostColor => repostColor;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public Color FavoriteColor => favoriteColor;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public Color ShowProfileInfoColor => showProfileInfoColor;
+	}
+}

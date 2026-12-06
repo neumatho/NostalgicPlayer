@@ -138,6 +138,12 @@
   <data name="IDS_THEME_BUBBLEGUM_DESCRIPTION" xml:space="preserve">
     <value>A sweet, light theme in pastel pink with mint and baby blue accents.</value>
   </data>
+  <data name="IDS_THEME_DESERT_NAME" xml:space="preserve">
+    <value>Desert</value>
+  </data>
+  <data name="IDS_THEME_DESERT_DESCRIPTION" xml:space="preserve">
+    <value>A warm, light theme in sand and dune colors with terracotta, sky blue and sage accents.</value>
+  </data>
   <data name="IDS_THEME_DARK_NAME" xml:space="preserve">
     <value>Dark</value>
   </data>
