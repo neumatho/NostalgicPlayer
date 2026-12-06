@@ -162,6 +162,12 @@
   <data name="IDS_THEME_FOREST_DESCRIPTION" xml:space="preserve">
     <value>A fresh, light theme in moss and leaf green with a deep forest green window frame and warm sunlight highlights.</value>
   </data>
+  <data name="IDS_THEME_SUNRISE_NAME" xml:space="preserve">
+    <value>Sunrise</value>
+  </data>
+  <data name="IDS_THEME_SUNRISE_DESCRIPTION" xml:space="preserve">
+    <value>A warm, light theme in dawn peach with a coral sunrise window frame, golden highlights and soft rose selections.</value>
+  </data>
   <data name="IDS_THEME_DARK_NAME" xml:space="preserve">
     <value>Dark</value>
   </data>

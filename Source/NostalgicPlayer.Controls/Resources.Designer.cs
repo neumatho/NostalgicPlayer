@@ -241,6 +241,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A warm, light theme in dawn peach with a coral sunrise window frame, golden highlights and soft rose selections..
+        /// </summary>
+        internal static string IDS_THEME_SUNRISE_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_SUNRISE_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sunrise.
+        /// </summary>
+        internal static string IDS_THEME_SUNRISE_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_SUNRISE_NAME", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
         /// </summary>
         internal static string IDS_THEME_DARK_DESCRIPTION {
