@@ -11,6 +11,7 @@ using Polycode.NostalgicPlayer.Controls.Events;
 using Polycode.NostalgicPlayer.Controls.Theme.Bubblegum;
 using Polycode.NostalgicPlayer.Controls.Theme.Dark;
 using Polycode.NostalgicPlayer.Controls.Theme.Desert;
+using Polycode.NostalgicPlayer.Controls.Theme.Forest;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.MidnightSteel;
 using Polycode.NostalgicPlayer.Controls.Theme.Purple;
@@ -34,6 +35,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 			new DesertTheme(),
 			new MidnightSteelTheme(),
 			new RedChiliPepperTheme(),
+			new ForestTheme(),
 			new DarkTheme()
 		];
 

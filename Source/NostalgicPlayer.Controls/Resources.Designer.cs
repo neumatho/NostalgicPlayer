@@ -223,6 +223,24 @@ namespace Polycode.NostalgicPlayer.Controls {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to A fresh, light theme in moss and leaf green with a deep forest green window frame and warm sunlight highlights..
+        /// </summary>
+        internal static string IDS_THEME_FOREST_DESCRIPTION {
+            get {
+                return ResourceManager.GetString("IDS_THEME_FOREST_DESCRIPTION", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Forest.
+        /// </summary>
+        internal static string IDS_THEME_FOREST_NAME {
+            get {
+                return ResourceManager.GetString("IDS_THEME_FOREST_NAME", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to A dark theme with neutral gray colors and a blue accent. For those who like it dark..
         /// </summary>
         internal static string IDS_THEME_DARK_DESCRIPTION {
