@@ -1,0 +1,47 @@
+name: Run unit test for LibTfmxAudioDecoder
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**/LibTfmxAudioDecoder/**'
+      - '**/LibTfmxAudioDecoder.Test/**'
+
+jobs:
+  Test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: 'false'
+      - name: Collect LFS file list
+        shell: bash
+        run: git lfs ls-files --long --exclude="Documentation,Source/Ports/Tests" | cut -d ' ' -f1 | sort > lfs-files.txt
+      - name: Cache LFS files
+        uses: actions/cache@v6
+        with:
+          path: .git/lfs/objects
+          key: lfs-build-${{ hashFiles('lfs-files.txt') }}
+          restore-keys: |
+            lfs-build-
+      - name: Fetch LFS files needed to build
+        run: git lfs pull --exclude="Documentation,Source/Ports/Tests"
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+      - name: Collect NuGet package references
+        shell: bash
+        run: grep -rh --include=*.csproj "PackageReference" Source | sort -u > nuget-packages.txt
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('nuget-packages.txt') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+      - name: Install dependencies
+        run: msbuild Source\NostalgicPlayer.slnx -t:restore
+      - name: Build
+        run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Debug" -property:Platform="Any CPU"
+      - name: Test
+        run: dotnet test Source\Ports\Tests\LibTfmxAudioDecoder.Test\LibTfmxAudioDecoder.Test.csproj --no-build --verbosity normal

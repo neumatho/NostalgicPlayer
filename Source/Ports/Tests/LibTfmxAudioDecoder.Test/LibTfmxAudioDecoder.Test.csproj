@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Polycode.NostalgicPlayer.Ports.Tests.LibTfmxAudioDecoder.Test</RootNamespace>
+    <DocumentationFile>bin\LibTfmxAudioDecoder.Test.xml</DocumentationFile>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(CI)'=='CI'">
+    <DefineConstants>CI</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\NostalgicPlayer.Kit.C\CTypes.cs" Link="CTypes.cs" />
+    <Compile Include="..\..\LibTfmxAudioDecoder\MyTypes.cs" Link="MyTypes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\NostalgicPlayer.Kit.C\NostalgicPlayer.Kit.C.csproj" />
+    <ProjectReference Include="..\..\LibTfmxAudioDecoder\LibTfmxAudioDecoder.csproj" />
+  </ItemGroup>
+
+</Project>

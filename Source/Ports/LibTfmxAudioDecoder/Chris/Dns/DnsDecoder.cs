@@ -805,7 +805,6 @@ namespace Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder.Chris.Dns
 				return;
 			}
 
-			// TODO
 			// Pattern value is a note command
 			if (tr.KeyDown)
 			{

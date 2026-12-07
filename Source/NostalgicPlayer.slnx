@@ -155,6 +155,7 @@
     <Project Path="Ports/Tests/LibSidPlayFp.Test/LibSidPlayFp.Test.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
+    <Project Path="Ports/Tests/LibTfmxAudioDecoder.Test/LibTfmxAudioDecoder.Test.csproj" Id="204a53e7-8a7b-4d57-bcd2-7317b24c7774" />
     <Project Path="Ports/Tests/LibXmp.Test/LibXmp.Test.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>

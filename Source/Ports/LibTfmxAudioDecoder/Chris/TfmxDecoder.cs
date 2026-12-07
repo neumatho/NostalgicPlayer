@@ -497,6 +497,13 @@ namespace Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder.Chris
 				return false;
 			}
 
+			// Since file corruption can basically damage the TFMX data anywhere
+			// not much is gained if applying out-of-bounds checks to all sorts of
+			// offsets (such as patterns, macros). The offsets could still be
+			// damaged. Just like arbitrary bytes/bits could be affected.
+			// Detecting arbitrary damage is impossible with a file format that
+			// doesn't feature checksums
+
 			offsets.SampleData = h + input.MdatSize;
 			offsets.Silence = offsets.SampleData;
 
