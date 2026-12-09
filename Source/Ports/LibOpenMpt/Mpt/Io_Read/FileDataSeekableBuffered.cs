@@ -154,7 +154,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.Mpt.Io_Read
 		/********************************************************************/
 		private size_t InternalFillPageAndReturnIndex(size_t pos)
 		{
-			pos = Numeric.Align_Down(pos, Chunk_Size);
+			pos = Numeric_.Align_Down(pos, Chunk_Size);
 
 			for (size_t chunkLruIndex = 0; chunkLruIndex < Num_Chunks; ++chunkLruIndex)
 			{

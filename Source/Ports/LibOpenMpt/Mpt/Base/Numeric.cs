@@ -11,7 +11,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.Mpt.Base
 	/// <summary>
 	/// 
 	/// </summary>
-	internal static class Numeric
+	internal static class Numeric_
 	{
 		/********************************************************************/
 		/// <summary>

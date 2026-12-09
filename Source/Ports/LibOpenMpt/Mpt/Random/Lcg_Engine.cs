@@ -98,7 +98,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.Mpt.Random
 			TState s = state;
 			TValue result = TValue.CreateTruncating((s & TSpec.Result_Mask) >> TSpec.Result_Shift);
 
-			s = Numeric.Modulo_If_Not_Zero(TSpec.M, (TSpec.A * s) + TSpec.C);
+			s = Numeric_.Modulo_If_Not_Zero(TSpec.M, (TSpec.A * s) + TSpec.C);
 			state = s;
 
 			return result;
@@ -115,7 +115,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.Mpt.Random
 		{
 			TState result = TState.Zero;
 
-			c_uint[] seeds = new c_uint[Numeric.Align_Up<size_t>(Seed_Bits, sizeof(c_uint) * 8) / (sizeof(c_uint) * 8)];
+			c_uint[] seeds = new c_uint[Numeric_.Align_Up<size_t>(Seed_Bits, sizeof(c_uint) * 8) / (sizeof(c_uint) * 8)];
 			seed.generate(seeds);
 
 			foreach (c_uint seed_Value in seeds)

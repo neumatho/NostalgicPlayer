@@ -21,7 +21,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.Mpt.Random
 		/********************************************************************/
 		public static TRng Make_Prng<TRng, TRd_Result>(IEngine_Traits<TRd_Result> rd) where TRng : IEngine_Seed_Traits where TRd_Result : IBinaryInteger<TRd_Result>, IUnsignedNumber<TRd_Result>
 		{
-			size_t num_Seed_Values = Numeric.Align_Up<size_t>(TRng.Seed_Bits, sizeof(c_uint) * 8) / (sizeof(c_uint) * 8);
+			size_t num_Seed_Values = Numeric_.Align_Up<size_t>(TRng.Seed_Bits, sizeof(c_uint) * 8) / (sizeof(c_uint) * 8);
 
 			// TNE: The original code uses either the heap or stack. Here we always use the heap,
 			// so that's why the two branches are equal

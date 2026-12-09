@@ -193,9 +193,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.Mpt.Io_Read
 				return;
 
 			if (cache.size() == 0)
-				cache.resize(Numeric.Saturate_Align_Up(cacheSize + requiredBufferSize, Buffer_Size));
+				cache.resize(Numeric_.Saturate_Align_Up(cacheSize + requiredBufferSize, Buffer_Size));
 			else if (Algorithm.Exponential_Grow(cache.size()) < (cacheSize + requiredBufferSize))
-				cache.resize(Numeric.Saturate_Align_Up(cacheSize + requiredBufferSize, Buffer_Size));
+				cache.resize(Numeric_.Saturate_Align_Up(cacheSize + requiredBufferSize, Buffer_Size));
 			else
 				cache.resize(Algorithm.Exponential_Grow(cache.size()));
 		}
@@ -243,7 +243,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.Mpt.Io_Read
 			if (target <= cacheSize)
 				return;
 
-			size_t alignedPos = Numeric.Saturate_Align_Up(target, Quantum_Size);
+			size_t alignedPos = Numeric_.Saturate_Align_Up(target, Quantum_Size);
 
 			while (!InternalEof() && (cacheSize < alignedPos))
 			{

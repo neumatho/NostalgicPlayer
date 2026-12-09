@@ -5088,7 +5088,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 				if (m_PlayState.Chn[nChn].IsFirstTick)
 				{
 					// Extra fine slide...
-					pitchBend = (actualParam & 0x0f) * Numeric.SigNum(param);
+					pitchBend = (actualParam & 0x0f) * Numeric_.SigNum(param);
 
 					if (actualParam >= 0xf0)
 					{

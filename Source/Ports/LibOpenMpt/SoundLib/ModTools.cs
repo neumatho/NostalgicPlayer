@@ -236,7 +236,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			// There are some WOW files with an extra byte at the end, and also a MOD file (idntmind.mod, MD5 a3af5c3e1af269e32dfb6677c41c8453, SHA1 4884717c298575f9884b2211c762bb1725f73743)
 			// where only the "official" patterns should be counted but the file also has an extra byte at the end.
 			// Since MOD files can technically not have an odd file size, we just always round the actual file size down
-			size_t fileSize = Numeric.Align_Down(file.GetLength(), (size_t)2);
+			size_t fileSize = Numeric_.Align_Down(file.GetLength(), (size_t)2);
 
 			if ((wowSampleLen != 0) && (((wowSampleLen + patternStartOffset) + (numPatterns * 8U * 256U)) == fileSize))
 			{
