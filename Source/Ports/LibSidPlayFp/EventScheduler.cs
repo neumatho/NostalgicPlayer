@@ -43,6 +43,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/// </summary>
 		private event_clock_t currentTime = 0;
 
+		private c_uint batchLimit = 1;
+		private c_uint batchCount = 1;
+
 		/********************************************************************/
 		/// <summary>
 		/// Add event to pending queue
@@ -111,15 +114,69 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 		/********************************************************************/
 		/// <summary>
-		/// Fire next event, advance system time to that event
+		/// Fire the next event and advance system time to that event
 		/// </summary>
 		/********************************************************************/
-		public void Clock()
+		public c_uint Clock(c_uint budget = 1)
 		{
+			batchLimit = budget;
+			batchCount = 1;
+
 			Event @event = firstEvent;
 			firstEvent = firstEvent.next;
 			currentTime = @event.triggerTime;
 			@event.DoEvent();
+
+			return batchCount;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Skip complete side-effect-free CPU loops before the next chip
+		/// event. Process events scheduled for the same clock in queue order
+		/// </summary>
+		/********************************************************************/
+		public void SkipCpuLoops(c_uint cycles)
+		{
+			c_uint available = batchLimit - batchCount;
+
+			if (firstEvent != null)
+			{
+				event_clock_t gap = firstEvent.triggerTime - currentTime;
+				if (gap <= 0)
+					return;
+
+				event_clock_t untilEvent = (gap - 1) / 2;
+				if (untilEvent < available)
+					available = (c_uint)untilEvent;
+			}
+
+			c_uint skipped = available / cycles * cycles;
+			currentTime += (event_clock_t)(skipped) * 2;
+			batchCount += skipped;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Continue the current CPU callback within the batch when
+		/// scheduling permits
+		/// </summary>
+		/********************************************************************/
+		public bool ClockCpu()
+		{
+			event_clock_t next = currentTime + 2;
+
+			if ((batchCount >= batchLimit) || ((firstEvent != null) && (firstEvent.triggerTime <= next)))
+				return false;
+
+			currentTime = next;
+			++batchCount;
+
+			return true;
 		}
 
 

@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using Polycode.NostalgicPlayer.Kit.C;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Exceptions;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune;
@@ -48,8 +49,27 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		/********************************************************************/
 		public SidTune(PlayerFileInfo fileInfo)
 		{
+			tune = null;
+
 			SetFileNameExtensions();
 			Load(fileInfo);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Constructor
+		///
+		/// Load a single-file sidtune from a memory buffer.
+		/// Currently supported: PSID and MUS formats.
+		/// </summary>
+		/********************************************************************/
+		public SidTune(CPointer<uint_least8_t> oneFileFormatSidtune, uint_least32_t sidtuneLength)
+		{
+			tune = null;
+
+			Read(oneFileFormatSidtune, sidtuneLength);
 		}
 
 
@@ -155,6 +175,29 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 			try
 			{
 				tune = SidTuneBase.Load(fileInfo, fileNameExtensions);
+				status = true;
+				statusString = Resources.IDS_SID_ERR_NO_ERRORS;
+			}
+			catch (LoadErrorException ex)
+			{
+				tune = null;
+				status = false;
+				statusString = ex.Message;
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Load a sid tune into an existing object from a buffer
+		/// </summary>
+		/********************************************************************/
+		private void Read(CPointer<uint_least8_t> sourceBuffer, uint_least32_t bufferLen)
+		{
+			try
+			{
+				tune = SidTuneBase.Read(sourceBuffer, bufferLen);
 				status = true;
 				statusString = Resources.IDS_SID_ERR_NO_ERRORS;
 			}

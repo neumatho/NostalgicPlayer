@@ -3,6 +3,9 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using Polycode.NostalgicPlayer.Kit;
+using Polycode.NostalgicPlayer.Kit.C;
+
 namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 {
 	/// <summary>
@@ -69,6 +72,79 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 			/// File requires C64 Basic
 			/// </summary>
 			COMPATIBILITY_BASIC
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		public enum pan_t
+		{
+			/// <summary>
+			/// Output to both left and right channel
+			/// </summary>
+			PAN_CENTER,
+
+			/// <summary>
+			/// Output to the left channel
+			/// </summary>
+			PAN_LEFT,
+
+			/// <summary>
+			/// Output to the right channel
+			/// </summary>
+			PAN_RIGHT
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		public enum panlayout_t
+		{
+			/// <summary>
+			/// One SID centered, else alternate left and right
+			/// </summary>
+			PANLAYOUT_STANDARD,
+
+			/// <summary>
+			/// One SID centered, else alternate left, center and right
+			/// </summary>
+			PANLAYOUT_LCR,
+
+			/// <summary>
+			/// Centered SIDs first, the rest alternates left and right
+			/// </summary>
+			PANLAYOUT_CENTERFIRST,
+
+			/// <summary>
+			/// All SIDs centered
+			/// </summary>
+			PANLAYOUT_CENTERED
+		}
+
+		/// <summary>
+		/// 
+		/// </summary>
+		public enum panmode_t
+		{
+			/// <summary>
+			/// Use the layout unchanged
+			/// </summary>
+			PANMODE_DIRECT,
+
+			/// <summary>
+			/// Mirror the layout from left to right
+			/// </summary>
+			PANMODE_REVERSE,
+
+			/// <summary>
+			/// Group consecutive assignments
+			/// </summary>
+			PANMODE_GROUP,
+
+			/// <summary>
+			/// Distribute the SIDs across the panning positions
+			/// </summary>
+			PANMODE_SPREAD
 		}
 
 		/// <summary>
@@ -263,7 +339,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		/********************************************************************/
 		public string InfoString(uint i)
 		{
-			return GetInfoString(i);
+			return EncoderCollection.Amiga.GetString(GetInfoString(i).AsSpan());
 		}
 
 
@@ -372,6 +448,80 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		public bool FixLoad()
 		{
 			return GetFixLoad();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Length of a song embedded in the file, in milliseconds
+		/// </summary>
+		/********************************************************************/
+		public uint_least32_t SongLength(c_uint song)
+		{
+			return GetSongLength(song);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public bool HasPanning()
+		{
+			return GetHasPanning();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public panlayout_t PanLayout()
+		{
+			return GetPanLayout();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public panmode_t PanMode()
+		{
+			return GetPanMode();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public pan_t SidPanning(c_uint i)
+		{
+			return GetSidPanning(i);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Whether the tune requires an FM OPL chip
+		/// (SFX Sound Expander or FM YAM compatible) in the $DF00-$DFFF
+		/// range
+		/// </summary>
+		/********************************************************************/
+		public bool FmOpl()
+		{
+			return GetFmOpl();
 		}
 
 
@@ -525,7 +675,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		/// - ....
 		/// </summary>
 		/********************************************************************/
-		protected abstract string GetInfoString(uint i);
+		protected abstract CPointer<uint8_t> GetInfoString(uint i);
 
 
 
@@ -607,6 +757,60 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		/// </summary>
 		/********************************************************************/
 		protected abstract bool GetFixLoad();
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected abstract uint_least32_t GetSongLength(c_uint song);
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected abstract bool GetHasPanning();
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected abstract panlayout_t GetPanLayout();
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected abstract panmode_t GetPanMode();
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected abstract pan_t GetSidPanning(c_uint i);
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected abstract bool GetFmOpl();
 
 
 

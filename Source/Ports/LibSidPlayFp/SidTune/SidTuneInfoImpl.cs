@@ -4,6 +4,8 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Collections.Generic;
+using Polycode.NostalgicPlayer.Kit.C;
+using Polycode.NostalgicPlayer.Kit.C.Std;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp;
 
 namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
@@ -37,15 +39,31 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 
 		public uint_least8_t relocPages;
 
-		public readonly List<model_t> sidModels = new List<model_t>();
+		public readonly vector<model_t> sidModels = new vector<model_t>();
 
-		public readonly List<uint_least16_t> sidChipAddresses = new List<uint_least16_t>();
+		public readonly vector<uint_least16_t> sidChipAddresses = new vector<uint_least16_t>();
 
-		public readonly List<string> infoString = new List<string>();
+		public readonly vector<StdString> infoString = new vector<StdString>();
 		public readonly List<string> commentString = new List<string>();
 		public readonly List<string> lyricsString = new List<string>();
 
 		public bool fixLoad;
+
+		/// <summary>
+		/// Embedded song lengths in milliseconds, empty if none
+		/// </summary>
+		public readonly vector<uint_least32_t> songLengths = new vector<uint_least32_t>();
+
+		/// <summary>
+		/// Per SID panning, empty if the file carries no hint
+		/// </summary>
+		public vector<pan_t> sidPannings = new vector<pan_t>();
+
+		public bool hasPanning;
+		public panlayout_t panLayout;
+		public panmode_t panMode;
+		public bool fmOpl;
+
 		public bool isMusFormat;
 
 		/********************************************************************/
@@ -70,10 +88,14 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 			relocStartPage = 0;
 			relocPages = 0;
 			fixLoad = false;
+			hasPanning = false;
+			panLayout = panlayout_t.PANLAYOUT_STANDARD;
+			panMode = panmode_t.PANMODE_DIRECT;
+			fmOpl = false;
 			isMusFormat = false;
 
-			sidModels.Add(model_t.SIDMODEL_UNKNOWN);
-			sidChipAddresses.Add(0xd400);
+			sidModels.push_back(model_t.SIDMODEL_UNKNOWN);
+			sidChipAddresses.push_back(0xd400);
 		}
 
 		#region Overrides
@@ -158,7 +180,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		/********************************************************************/
 		protected override uint_least16_t GetSidChipBase(uint i)
 		{
-			return i < sidChipAddresses.Count ? sidChipAddresses[(int)i] : (uint_least16_t)0;
+			return i < sidChipAddresses.size() ? sidChipAddresses[i] : (uint_least16_t)0;
 		}
 
 
@@ -170,7 +192,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		/********************************************************************/
 		protected override int GetSidChips()
 		{
-			return sidChipAddresses.Count;
+			return (int)sidChipAddresses.size();
 		}
 
 
@@ -218,7 +240,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		/********************************************************************/
 		protected override model_t GetSidModel(uint i)
 		{
-			return i < sidModels.Count ? sidModels[(int)i] : model_t.SIDMODEL_UNKNOWN;
+			return i < sidModels.size() ? sidModels[i] : model_t.SIDMODEL_UNKNOWN;
 		}
 
 
@@ -242,7 +264,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		/********************************************************************/
 		protected override uint GetNumberOfInfoStrings()
 		{
-			return (uint)infoString.Count;
+			return (uint)infoString.size();
 		}
 
 
@@ -257,9 +279,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		/// - ....
 		/// </summary>
 		/********************************************************************/
-		protected override string GetInfoString(uint i)
+		protected override CPointer<uint8_t> GetInfoString(uint i)
 		{
-			return i < GetNumberOfInfoStrings() ? infoString[(int)i] : string.Empty;
+			return i < GetNumberOfInfoStrings() ? infoString[i].c_str() : string.Empty.ToPointer();
 		}
 
 
@@ -368,6 +390,80 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		protected override bool GetFixLoad()
 		{
 			return fixLoad;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Length of a song embedded in the file, in milliseconds
+		/// </summary>
+		/********************************************************************/
+		protected override uint_least32_t GetSongLength(c_uint song)
+		{
+			return (song >= 1) && (song <= songLengths.size()) ? songLengths[song - 1] : 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected override bool GetHasPanning()
+		{
+			return hasPanning;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected override panlayout_t GetPanLayout()
+		{
+			return panLayout;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected override panmode_t GetPanMode()
+		{
+			return panMode;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		protected override pan_t GetSidPanning(c_uint i)
+		{
+			return i < sidPannings.size() ? sidPannings[i] : pan_t.PAN_CENTER;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Whether the tune requires an FM OPL chip
+		/// (SFX Sound Expander or FM YAM compatible) in the $DF00-$DFFF
+		/// range
+		/// </summary>
+		/********************************************************************/
+		protected override bool GetFmOpl()
+		{
+			return fmOpl;
 		}
 
 

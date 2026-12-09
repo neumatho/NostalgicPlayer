@@ -22,6 +22,7 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.LibSidPlayFp.Test
 		private const int BufferSize = 128;
 
 		private const int VersionLo = 5;
+		private const int DataOffsetHi = 6;
 		private const int DataOffsetLo = 7;
 		private const int LoadAddressLo = 9;
 		private const int InitAddressHi = 10;
@@ -38,7 +39,7 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.LibSidPlayFp.Test
 
 		private readonly uint8_t[] bufferRSid = new uint8_t[BufferSize]
 		{
-			0x52, 0x53, 0x49, 0x44,		// Magic ID
+			0x52, 0x53, 0x49, 0x44,		// Magic ID (RSID)
 			0x00, 0x02,					// Version
 			0x00, 0x7c,					// Data offset
 			0x00, 0x00,					// Load address
@@ -397,6 +398,26 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.LibSidPlayFp.Test
 
 			SidTune tune = LoadTune();
 			Assert.AreEqual(0, tune.GetInfo().SidChipBase(2));
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Data offset must not exceed file size.
+		/// CVE-2026-111148
+		/// </summary>
+		/********************************************************************/
+		[TestMethod]
+		public void TestBadDataOffset()
+		{
+			data[DataOffsetHi] = 0x7c;
+			data[DataOffsetLo] = 0x00;
+			data[SongsLo] = 0x00;
+
+			SidTune tune = LoadTune();
+			Assert.IsFalse(tune.GetStatus());
+			Assert.AreEqual("File is most likely truncated", tune.StatusString());
 		}
 
 		#region Private methods

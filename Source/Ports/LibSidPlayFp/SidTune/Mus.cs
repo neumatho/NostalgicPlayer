@@ -729,7 +729,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 
 				info.commentString.AddRange(GetPetsciiStrings(spPet, false));
 
-				info.sidChipAddresses.Add(SIDTUNE_SID2_BASE_ADDR);
+				info.sidChipAddresses.push_back(SIDTUNE_SID2_BASE_ADDR);
 				info.formatString = Resources.IDS_SID_FORMAT_STR;
 			}
 			else

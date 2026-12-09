@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using Polycode.NostalgicPlayer.Kit.C;
+using Polycode.NostalgicPlayer.Kit.C.Std;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Exceptions;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp;
@@ -57,6 +58,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		private readonly List<SidEmu> chips = new List<SidEmu>();
 
 		private SimpleMixer simpleMixer;
+
+		private readonly OplEmu oplEmu = new OplEmu();
 
 		/********************************************************************/
 		/// <summary>
@@ -151,6 +154,18 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 		/********************************************************************/
 		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public bool InstalledOpl()
+		{
+			return oplEmu.Locked();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Get the current engine configuration
 		/// </summary>
 		/********************************************************************/
@@ -222,7 +237,15 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 				try
 				{
-					SidRelease();
+					ReleaseChips();
+
+					if (tuneInfo.FmOpl() || config.forceOpl)
+					{
+						c_int oplModel = config.oplModel == SidConfig.opl_model_t.YM3526 ? 1 : 2;
+						oplEmu.Sampling((c_float)c64.GetMainCpuSpeed(), config.frequency);
+						oplEmu.Lock(c64.GetEventScheduler(), config.frequency, (uint8_t)oplModel);
+						c64.SetOpl(oplEmu);
+					}
 
 					List<uint> addresses = new List<uint>();
 
@@ -233,6 +256,15 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 					uint_least16_t thirdSidAddress = tuneInfo.SidChipBase(2) != 0 ? tuneInfo.SidChipBase(2) : config.thirdSidAddress;
 					if (thirdSidAddress != 0)
 						addresses.Add(thirdSidAddress);
+
+					// Only version 5 files require more than 3 chips
+					if (tuneInfo.SidChips() > 3)
+					{
+						addresses.Clear();
+
+						for (c_int i = 1; i < tuneInfo.SidChips(); i++)
+							addresses.Add(tuneInfo.SidChipBase((uint)i));
+					}
 
 					// SID emulation setup (must be performed before the
 					// environment setup call)
@@ -252,7 +284,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 				}
 				catch(ConfigErrorException e)
 				{
-					SidRelease();
+					ReleaseChips();
 
 					errorString = e.Message;
 					cfg.sidEmulation = null;
@@ -332,9 +364,29 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/********************************************************************/
 		public void InitMixer(bool stereo)
 		{
-			short[][] bufs = new short[chips.Count][];
-			Buffers(bufs);
-			simpleMixer = new SimpleMixer(stereo, bufs, (int)InstalledSids());
+			c_int chips = this.chips.Count;
+			vector<c_short[]> bufs = new vector<c_short[]>((size_t)chips);
+			Buffers(bufs.data());
+
+			bool opl = InstalledOpl();
+			if (opl)
+				bufs.push_back(OplBuffer());
+
+			// Per chip positions for a panning hint or more than 3 chips, else the fixed matrix
+			vector<SidTuneInfo.pan_t> pans = new vector<SidTuneInfo.pan_t>();
+
+			if (stereo && (tune != null))
+			{
+				SidTuneInfo tuneInfo = tune.GetInfo();
+
+				if (tuneInfo.HasPanning() || (this.chips.Count > 3))
+				{
+					for (c_uint i = 0; i < this.chips.Count; i++)
+						pans.push_back(tuneInfo.SidPanning(i));
+				}
+			}
+
+			simpleMixer = new SimpleMixer(stereo, bufs.data(), (int)InstalledSids(), opl, pans.empty() ? null : pans.data());
 		}
 
 
@@ -356,10 +408,22 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/// Get the buffer pointers for each of the installed SID chips
 		/// </summary>
 		/********************************************************************/
-		public void Buffers(short[][] buffers)
+		public void Buffers(CPointer<short[]> buffers)
 		{
 			for (size_t i = 0; i < (size_t)chips.Count; i++)
 				buffers[i] = chips[(int)i].Buffer();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Get the buffer pointers for the installed OPL chip
+		/// </summary>
+		/********************************************************************/
+		public c_short[] OplBuffer()
+		{
+			return oplEmu.Locked() ? oplEmu.Buffer() : null;
 		}
 
 
@@ -384,8 +448,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 			try
 			{
-				for (uint i = 0; i < cycles; i++)
-					c64.Clock();
+				for (uint i = 0; i < cycles;)
+					i += c64.Clock(cycles - i);
 
 				int sampleCount = 0;
 
@@ -399,6 +463,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 					// Reset the buffer
 					s.BufferPos(0);
+				}
+
+				if (oplEmu.Locked())
+				{
+					oplEmu.Clock();
+					oplEmu.BufferPos(0);
 				}
 
 				return sampleCount;
@@ -487,6 +557,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 				{
 					chip.Clock();
 					chip.BufferPos(0);
+				}
+
+				if (oplEmu.Locked())
+				{
+					oplEmu.Clock();
+					oplEmu.BufferPos(0);
 				}
 			}
 
@@ -726,9 +802,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/// Release the SID builders
 		/// </summary>
 		/********************************************************************/
-		private void SidRelease()
+		private void ReleaseChips()
 		{
-			c64.ClearSids();
+			c64.ClearChips();
+
+			oplEmu.Unlock();
 
 			foreach (SidEmu s in chips)
 			{

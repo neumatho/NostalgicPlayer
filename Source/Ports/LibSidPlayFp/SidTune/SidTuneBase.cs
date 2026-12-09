@@ -23,12 +23,22 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		/// <summary>
 		/// Also PSID file format limit
 		/// </summary>
-		private const uint MAX_SONGS = 256;
+		protected const uint MAX_SONGS = 256;
 
 		/// <summary>
 		/// The Commodore 64 memory size
 		/// </summary>
 		private const uint_least32_t MAX_MEMORY = 65536;
+
+		/// <summary>
+		/// C64KB + LOAD + PSID
+		/// </summary>
+		private const uint_least32_t MAX_FILELEN = MAX_MEMORY + 2 + 0x7c;
+
+		/// <summary>
+		/// Embedded song length table of a PSID/RSID v5 file (256 songs * 4 bytes)
+		/// </summary>
+		private const uint_least32_t MAX_V5_TRAILERLEN = 256 * 4;
 
 		/// <summary>
 		/// Minimum load address for real C64 only tunes
@@ -210,6 +220,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		/// </summary>
 		protected uint_least32_t m_fileOffset;
 
+		/// <summary>
+		/// For files with trailer: length of the appended data that is not C64 data
+		/// </summary>
+		protected uint_least32_t m_trailerLen;
+
 		protected buffer_t m_cache;
 
 		/********************************************************************/
@@ -221,6 +236,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		{
 			info = new SidTuneInfoImpl();
 			m_fileOffset = 0;
+			m_trailerLen = 0;
 
 			// Initialize the object with some safe defaults
 			for (int si = 0; si < MAX_SONGS; si++)
@@ -243,6 +259,19 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 				return null;
 
 			return GetFromFiles(fileInfo, fileNameExtensions);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Load a single-file sidtune from a memory buffer.
+		/// Currently supported: PSID format
+		/// </summary>
+		/********************************************************************/
+		public static SidTuneBase Read(CPointer<uint_least8_t> sourceBuffer, uint_least32_t bufferLen)
+		{
+			return GetFromBuffer(sourceBuffer, bufferLen);
 		}
 
 
@@ -352,7 +381,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		protected virtual void AcceptSidTune(buffer_t buf)
 		{
 			// Check that offset is inside file limits
-			if (m_fileOffset > buf.Size())
+			if ((m_fileOffset + m_trailerLen) > buf.Size())
 				throw new LoadErrorException(Resources.IDS_SID_ERR_TRUNCATED);
 
 			// Fix bad sid tune setup
@@ -365,7 +394,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 				info.startSong = 1;
 
 			info.dataFileLen = (uint_least32_t)buf.Length;
-			info.c64DataLen = (uint_least32_t)(buf.Length - m_fileOffset);
+			info.c64DataLen = (uint_least32_t)(buf.Length - m_fileOffset - m_trailerLen);
 
 			// Calculate any remaining addresses and then
 			// confirm all the file details are correct
@@ -510,6 +539,19 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 		#region Private methods
 		/********************************************************************/
 		/// <summary>
+		/// Check for a PSID/RSID v5 header, the only format allowed to
+		/// exceed MAX_FILELEN
+		/// </summary>
+		/********************************************************************/
+		private static bool IsPsidV5(CPointer<uint_least8_t> buffer, size_t len)
+		{
+			return (len >= 6) && ((CMemory.memcmp(buffer, "PSID", 4) == 0) || (CMemory.memcmp(buffer, "RSID", 4) == 0)) && (buffer[4] == 0) && (buffer[5] == 5);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Does not affect status of object, and therefore can be used to
 		/// load files. Error string is put into info.statusString, though
 		/// </summary>
@@ -623,6 +665,38 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidTune
 				throw new LoadErrorException(Resources.IDS_SID_ERR_UNRECOGNIZED_FORMAT);
 
 			s.AcceptSidTune(fileBuf1);
+
+			return s;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Try to retrieve single-file sid tune from specified buffer
+		/// </summary>
+		/********************************************************************/
+		private static SidTuneBase GetFromBuffer(CPointer<uint_least8_t> buffer, uint_least32_t bufferLen)
+		{
+			if (buffer.IsNull || (bufferLen == 0))
+				throw new LoadErrorException(Resources.IDS_SID_ERR_EMPTY);
+
+			uint_least32_t maxLen = IsPsidV5(buffer, bufferLen) ? MAX_FILELEN + MAX_V5_TRAILERLEN : MAX_FILELEN;
+			if (bufferLen > maxLen)
+				throw new LoadErrorException(Resources.IDS_SID_ERR_FILE_TOO_LONG);
+
+			buffer_t buf1 = new buffer_t(buffer.AsMemory(bufferLen));
+
+			// Here test for the possible single file formats
+			SidTuneBase s = PSid.Load(buf1);
+
+			if (s == null)
+				s = Mus.Load(buf1, true);
+
+			if (s == null)
+				throw new LoadErrorException(Resources.IDS_SID_ERR_UNRECOGNIZED_FORMAT);
+
+			s.AcceptSidTune(buf1);
 
 			return s;
 		}

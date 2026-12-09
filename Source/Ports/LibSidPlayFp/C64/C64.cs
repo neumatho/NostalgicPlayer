@@ -294,6 +294,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64
 		private readonly sidBankMap_t extraSidBanks = new sidBankMap_t();
 
 		/// <summary>
+		/// OPL
+		/// </summary>
+		private OplBank oplBank;
+
+		/// <summary>
 		/// I/O area #1 and #2
 		/// </summary>
 		private readonly DisconnectedBusBank disconnectedBusBank;
@@ -330,6 +335,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64
 			cia1 = new C64Cia1(c64EnvObject);
 			cia2 = new C64Cia2(c64EnvObject);
 			vic = new C64Vic(c64EnvObject);
+			oplBank = null;
 			mmu = new Mmu(eventScheduler, ioBank);
 			cpuBus = new C64CpuBus(mmu);
 			cpu = new Mos6510(eventScheduler, cpuBus);
@@ -381,9 +387,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64
 		/// Clock the emulation
 		/// </summary>
 		/********************************************************************/
-		public void Clock()
+		public c_uint Clock(c_uint budget = 1)
 		{
-			eventScheduler.Clock();
+			return eventScheduler.Clock(budget);
 		}
 
 
@@ -541,16 +547,31 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64
 
 		/********************************************************************/
 		/// <summary>
-		/// Remove all the SIDs
+		/// Add an OPL
 		/// </summary>
 		/********************************************************************/
-		public void ClearSids()
+		public void SetOpl(C64Opl o)
+		{
+			oplBank = new OplBank(o);
+			ioBank.SetBank(0xf, oplBank);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Remove all the SID/OPL chips
+		/// </summary>
+		/********************************************************************/
+		public void ClearChips()
 		{
 			sidBank.SetSid(null);
 
 			ResetIoBank();
 
 			DeleteSids(extraSidBanks);
+
+			oplBank = null;
 		}
 
 		#region Private methods

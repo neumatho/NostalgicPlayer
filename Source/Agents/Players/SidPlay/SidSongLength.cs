@@ -88,6 +88,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/********************************************************************/
 		public List<TimeSpan> GetSongLengths(SidTune sidTune)
 		{
+			if (sidTune.GetInfo().SongLength(0) != 0)
+			{
+				List<TimeSpan> result = new List<TimeSpan>();
+
+				for (int i = 0; i < sidTune.GetInfo().Songs(); i++)
+					result.Add(TimeSpan.FromMilliseconds(sidTune.GetInfo().SongLength((uint)i)));
+
+				return result;
+			}
+
 			// Check if database is loaded
 			if (lookupList == null)
 				return null;

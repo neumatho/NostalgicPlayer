@@ -23,7 +23,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 			public Property<c_double> Offset6581;
 			public Property<c_double> DcbRes;
 			public Property<SidConfig.sid_cw_t> Cws;
-			public Property<bool> Old6581Caps;
+			public Property<SidConfig.sid_caps_t> Caps6581;
+			public Property<c_int> NoiseLevel;
+			public Property<bool> StrongPS;
 		}
 
 		private readonly Config config;
@@ -108,13 +110,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 		/// 
 		/// </summary>
 		/********************************************************************/
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void EnableOld6581Caps(bool enable)
 		{
-			config.Old6581Caps = enable;
-
-			foreach (SidEmu e in sidObjs)
-				((ReSidFpEmu)e).EnableOld6581Caps(enable);
+			Set6581Caps(enable ? SidConfig.sid_caps_t.C2200PF : SidConfig.sid_caps_t.C470PF);
 		}
 
 
@@ -124,7 +122,6 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 		/// 
 		/// </summary>
 		/********************************************************************/
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void DacLeakage(c_double level)
 		{
 			config.DacLeak = level;
@@ -140,7 +137,6 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 		/// 
 		/// </summary>
 		/********************************************************************/
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void Offset6581(c_double offset)
 		{
 			config.Offset6581 = offset;
@@ -156,13 +152,57 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 		/// 
 		/// </summary>
 		/********************************************************************/
-		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void DcbRes(c_double res)
 		{
 			config.DcbRes = res;
 
 			foreach (SidEmu e in sidObjs)
 				((ReSidFpEmu)e).DcbRes(res);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public void Set6581Caps(SidConfig.sid_caps_t caps)
+		{
+			config.Caps6581 = caps;
+
+			foreach (SidEmu e in sidObjs)
+				((ReSidFpEmu)e).Set6581Caps(caps);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public void SetNoiseLevel(c_int level)
+		{
+			config.NoiseLevel = level;
+
+			foreach (SidEmu e in sidObjs)
+				((ReSidFpEmu)e).NoiseLevel(level);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public void EnableStrongPS(bool enable)
+		{
+			config.StrongPS = enable;
+
+			foreach (SidEmu e in sidObjs)
+				((ReSidFpEmu)e).StrongPS(enable);
 		}
 
 		#region Overrides
@@ -198,8 +238,14 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 				if (config.Cws.Has_Value())
 					sid.CombinedWaveforms(config.Cws.Value());
 
-				if (config.Old6581Caps.Has_Value())
-					sid.EnableOld6581Caps(config.Old6581Caps.Value());
+				if (config.Caps6581.Has_Value())
+					sid.Set6581Caps(config.Caps6581.Value());
+
+				if (config.NoiseLevel.Has_Value())
+					sid.NoiseLevel(config.NoiseLevel.Value());
+
+				if (config.StrongPS.Has_Value())
+					sid.StrongPS(config.StrongPS.Value());
 
 				return sid;
 			}

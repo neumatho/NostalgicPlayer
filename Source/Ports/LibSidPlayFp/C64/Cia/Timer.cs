@@ -149,6 +149,24 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64.Cia
 		{
 			if (ciaEventPauseTime > 0)
 			{
+				if (m_state == (CIAT_CR_START | CIAT_COUNT3))
+				{
+					event_clock_t elapsed_ = eventScheduler.GetTime(EventScheduler.event_phase_t.EVENT_CLOCK_PHI2) - ciaEventPauseTime;
+					if (elapsed_ >= 0)
+					{
+						--timer;
+						m_state = CIAT_CR_START;
+					}
+					else if (elapsed_ < -1)
+					{
+						// A CPU read can follow the cascade on the same PHI2
+						m_state = CIAT_CR_START | CIAT_STEP;
+					}
+
+					ciaEventPauseTime = -1;
+					return;
+				}
+
 				eventScheduler.Cancel(cycleSkippingEvent);
 				event_clock_t elapsed = eventScheduler.GetTime(EventScheduler.event_phase_t.EVENT_CLOCK_PHI2) - ciaEventPauseTime;
 
@@ -283,6 +301,38 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64.Cia
 		public bool GetPb(uint8_t reg)
 		{
 			return (reg & 0x04) != 0 ? pbToggle : (m_state & CIAT_OUT) != 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Defer a quiet CNT pulse until its decrement is due on PHI1.
+		/// Before a CPU read on PHI2, synchronisation applies any counter
+		/// decrease due on PHI1
+		/// </summary>
+		/********************************************************************/
+		protected bool DeferQuietCascade()
+		{
+			if (eventScheduler.Phase() != EventScheduler.event_phase_t.EVENT_CLOCK_PHI2)
+				return false;
+
+			if ((m_state == (CIAT_CR_START | CIAT_COUNT3)) && (ciaEventPauseTime > 0) && (eventScheduler.GetTime(EventScheduler.event_phase_t.EVENT_CLOCK_PHI2) >= ciaEventPauseTime))
+			{
+				// The previous quiet pulse has completed exactly one decrement
+				--timer;
+				m_state = CIAT_CR_START;
+				ciaEventPauseTime = -1;
+			}
+
+			if ((m_state != CIAT_CR_START) || (timer == 0) || (ciaEventPauseTime != -1))
+				return false;
+
+			m_state |= CIAT_COUNT3;
+			ciaEventPauseTime = eventScheduler.GetTime(EventScheduler.event_phase_t.EVENT_CLOCK_PHI1) + 1;
+
+			// No event is needed: a nonzero counter cannot underflow in this pulse
+			return true;
 		}
 
 		#region Overrides

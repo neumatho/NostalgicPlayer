@@ -283,5 +283,29 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		{
 			return sidPlayer.GetBufSize(cycles);
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Check if an OPL chip is installed
+		/// </summary>
+		/********************************************************************/
+		public bool InstalledOpl()
+		{
+			return sidPlayer.InstalledOpl();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Get the buffer pointers for the installed OPL chip
+		/// </summary>
+		/********************************************************************/
+		public short[] OplBuffer()
+		{
+			return sidPlayer.OplBuffer();
+		}
 	}
 }

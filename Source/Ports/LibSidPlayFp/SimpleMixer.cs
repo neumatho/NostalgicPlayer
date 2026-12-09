@@ -5,6 +5,10 @@
 /******************************************************************************/
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Polycode.NostalgicPlayer.Kit.C;
+using Polycode.NostalgicPlayer.Kit.C.Std;
+using Polycode.NostalgicPlayer.Kit.C.Std.Iterators;
+using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp;
 
 namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 {
@@ -29,51 +33,65 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 		private readonly List<short[]> buffers = new List<short[]>();
 
-		private readonly int_least32_t[] iSamples;
+		private readonly vector<int_least32_t> iSamples = new vector<int_least32_t>();
 
 		private readonly List<MixerFunc> mix = new List<MixerFunc>();
+
+		// Gains of the generic mixers, fixed point with SCALE_FACTOR as unity
+		private readonly vector<int_least32_t> gainL = new vector<int_least32_t>();
+		private readonly vector<int_least32_t> gainR = new vector<int_least32_t>();
+
+		private int_least32_t monoScale = Scale_Factor;
 
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public SimpleMixer(bool stereo, short[][] buffers, int chips)
+		public SimpleMixer(bool stereo, CPointer<short[]> buffers, int chips, bool opl, CPointer<SidTuneInfo.pan_t> pans)
 		{
-			switch (chips)
+			if ((stereo & pans.IsNotNull) || (chips > 3) || opl)
+				SetupGeneric(stereo, opl, pans, chips);
+			else
 			{
-				case 1:
+				switch (chips)
 				{
-					mix.Add(stereo ? Stereo_OneChip : () => Mono(1));
+					case 1:
+					{
+						mix.Add(stereo ? Stereo_OneChip : () => Mono(1));
 
-					if (stereo)
-						mix.Add(Stereo_OneChip);
+						if (stereo)
+							mix.Add(Stereo_OneChip);
 
-					break;
-				}
+						break;
+					}
 
-				case 2:
-				{
-					mix.Add(stereo ? Stereo_Ch1_TwoChips : () => Mono(2));
+					case 2:
+					{
+						mix.Add(stereo ? Stereo_Ch1_TwoChips : () => Mono(2));
 
-					if (stereo)
-						mix.Add(Stereo_Ch2_TwoChips);
+						if (stereo)
+							mix.Add(Stereo_Ch2_TwoChips);
 
-					break;
-				}
+						break;
+					}
 
-				case 3:
-				{
-					mix.Add(stereo ? Stereo_Ch1_ThreeChips : () => Mono(3));
+					case 3:
+					{
+						mix.Add(stereo ? Stereo_Ch1_ThreeChips : () => Mono(3));
 
-					if (stereo)
-						mix.Add(Stereo_Ch2_ThreeChips);
+						if (stereo)
+							mix.Add(Stereo_Ch2_ThreeChips);
 
-					break;
+						break;
+					}
 				}
 			}
 
-			iSamples = new int_least32_t[chips];
+			if (opl)
+				chips++;
+
+			iSamples.resize((size_t)chips);
 
 			for (int i = 0; i < chips; i++)
 				this.buffers.Add(buffers[i]);
@@ -122,6 +140,77 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		}
 
 		#region Private methods
+		/********************************************************************/
+		/// <summary>
+		/// Fixed point gain 1/n, keeps the sum of n full scale chips in 16
+		/// bit
+		/// </summary>
+		/********************************************************************/
+		private int_least32_t InvCount(c_uint n)
+		{
+			return Scale_Factor / (int_least32_t)n;
+		}
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Setup the mixers for more than 3 chips or for per chip panning
+		/// </summary>
+		/********************************************************************/
+		private void SetupGeneric(bool stereo, bool opl, CPointer<SidTuneInfo.pan_t> pans, c_int chips)
+		{
+			if (!stereo)
+			{
+				if (opl)
+					chips++;
+
+				monoScale = InvCount((c_uint)chips);
+				mix.Add(MonoGeneric);
+				return;
+			}
+
+			// Chips feeding each channel, a centered chip feeds both
+			c_uint countL = 0;
+			c_uint countR = 0;
+
+			for (c_int i = 0; i < chips; i++)
+			{
+				SidTuneInfo.pan_t pan = pans.IsNotNull ? pans[i] : SidTuneInfo.pan_t.PAN_CENTER;
+
+				if (pan != SidTuneInfo.pan_t.PAN_RIGHT)
+					countL++;
+
+				if (pan != SidTuneInfo.pan_t.PAN_LEFT)
+					countR++;
+			}
+
+			if (opl)
+			{
+				countL++;
+				countR++;
+			}
+
+			//  Scale by chips in channel, empty channel stays silent
+			int_least32_t scaleL = countL != 0 ? InvCount(countL) : 0;
+			int_least32_t scaleR = countR != 0 ? InvCount(countR) : 0;
+
+			for (c_int i = 0; i < chips; i++)
+			{
+				SidTuneInfo.pan_t pan = pans.IsNotNull ? pans[i] : SidTuneInfo.pan_t.PAN_CENTER;
+
+				gainL.push_back(pan != SidTuneInfo.pan_t.PAN_RIGHT ? scaleL : 0);
+				gainR.push_back(pan != SidTuneInfo.pan_t.PAN_LEFT ? scaleR : 0);
+			}
+
+			if (opl)
+			{
+				gainL.push_back(scaleL);
+				gainR.push_back(scaleR);
+			}
+
+			mix.Add(Stereo_Ch1_Generic);
+			mix.Add(Stereo_Ch2_Generic);
+		}
 
 		//
 		// Channel matrix
@@ -146,10 +235,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/********************************************************************/
 		private int_least32_t Mono(int chips)
 		{
-			int_least32_t res = 0;
-
-			for (int i = 0; i < chips; i++)
-				res += iSamples[i];
+			int_least32_t res = Numeric.accumulate(iSamples.begin(), iSamples.end(), 0);
 
 			return res * scale[chips - 1] / Scale_Factor;
 		}
@@ -175,7 +261,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/********************************************************************/
 		private int_least32_t Stereo_Ch1_TwoChips()
 		{
-			return (int_least32_t)((iSamples[0] + 0.5 * iSamples[1]) * scale[1] / Scale_Factor);
+			return (int_least32_t)((iSamples[0] + (0.5 * iSamples[1])) * scale[1] / Scale_Factor);
 		}
 
 
@@ -187,7 +273,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/********************************************************************/
 		private int_least32_t Stereo_Ch2_TwoChips()
 		{
-			return (int_least32_t)((0.5 * iSamples[0] + iSamples[1]) * scale[1] / Scale_Factor);
+			return (int_least32_t)(((0.5 * iSamples[0]) + iSamples[1]) * scale[1] / Scale_Factor);
 		}
 
 
@@ -199,7 +285,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/********************************************************************/
 		private int_least32_t Stereo_Ch1_ThreeChips()
 		{
-			return (int_least32_t)((iSamples[0] + iSamples[1] + 0.5 * iSamples[2]) * scale[2] / Scale_Factor);
+			return (int_least32_t)((iSamples[0] + iSamples[1] + (0.5 * iSamples[2])) * scale[2] / Scale_Factor);
 		}
 
 
@@ -211,7 +297,59 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/********************************************************************/
 		private int_least32_t Stereo_Ch2_ThreeChips()
 		{
-			return (int_least32_t)((0.5 * iSamples[0] + iSamples[1] + iSamples[2]) * scale[2] / Scale_Factor);
+			return (int_least32_t)(((0.5 * iSamples[0]) + iSamples[1] + iSamples[2]) * scale[2] / Scale_Factor);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Generic mixing, any number of chips
+		/// </summary>
+		/********************************************************************/
+		private int_least32_t MonoGeneric()
+		{
+			int_least64_t res = Numeric.accumulate(iSamples.begin(), iSamples.end(), (int_least64_t)0);
+
+			return (int_least32_t)(res * monoScale / Scale_Factor);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Generic mixing, any number of chips
+		/// </summary>
+		/********************************************************************/
+		private int_least32_t StereoGeneric(vector<int_least32_t> gain)
+		{
+			int_least64_t res = Numeric.inner_product(iSamples.begin(), iSamples.end(), gain.begin(), (int_least64_t)0);
+
+			return (int_least32_t)(res / Scale_Factor);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Generic mixing, any number of chips
+		/// </summary>
+		/********************************************************************/
+		private int_least32_t Stereo_Ch1_Generic()
+		{
+			return StereoGeneric(gainL);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Generic mixing, any number of chips
+		/// </summary>
+		/********************************************************************/
+		private int_least32_t Stereo_Ch2_Generic()
+		{
+			return StereoGeneric(gainR);
 		}
 		#endregion
 	}

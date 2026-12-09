@@ -144,8 +144,14 @@
   <data name="IDS_SID_ERR_EMPTY" xml:space="preserve">
     <value>No data to load</value>
   </data>
+  <data name="IDS_SID_ERR_FILE_TOO_LONG" xml:space="preserve">
+    <value>Input data too long</value>
+  </data>
   <data name="IDS_SID_ERR_INVALID" xml:space="preserve">
     <value>File contains invalid data</value>
+  </data>
+  <data name="IDS_SID_ERR_INVALID_CAPS" xml:space="preserve">
+    <value>Invalid caps type</value>
   </data>
   <data name="IDS_SID_ERR_INVALID_CHIP" xml:space="preserve">
     <value>Invalid chip model</value>
@@ -200,6 +206,18 @@
   </data>
   <data name="IDS_SID_ERR_UNSUPPORTED_SIZE" xml:space="preserve">
     <value>Size of music data exceeds C64 memory</value>
+  </data>
+  <data name="IDS_SID_ERR_V5_FMOPL_OVERLAP" xml:space="preserve">
+    <value>SID address overlaps the FM OPL range</value>
+  </data>
+  <data name="IDS_SID_ERR_V5_RESERVED_SID_CONFIG" xml:space="preserve">
+    <value>Reserved SID address configuration</value>
+  </data>
+  <data name="IDS_SID_ERR_V5_SONGLENGTHS_TRUNCATED" xml:space="preserve">
+    <value>Song length table does not fit in the file</value>
+  </data>
+  <data name="IDS_SID_ERR_V5_TOO_MANY_SIDS" xml:space="preserve">
+    <value>SID count exceeds the generated SID addresses</value>
   </data>
   <data name="IDS_SID_FORMAT_MUS" xml:space="preserve">
     <value>C64 Sidplayer format (MUS)</value>

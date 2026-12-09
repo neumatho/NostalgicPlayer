@@ -41,6 +41,27 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		}
 
 		/// <summary>
+		/// SID caps for 6581
+		/// </summary>
+		public enum sid_caps_t
+		{
+			/// <summary>
+			/// Old 2200pF
+			/// </summary>
+			C2200PF,
+
+			/// <summary>
+			/// New 440pF
+			/// </summary>
+			C470PF,
+
+			/// <summary>
+			/// "Galway" 330pF
+			/// </summary>
+			C330PF
+		}
+
+		/// <summary>
 		/// CIA chip model
 		/// </summary>
 		public enum cia_model_t
@@ -107,6 +128,22 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		}
 
 		/// <summary>
+		/// OPL chip model
+		/// </summary>
+		public enum opl_model_t
+		{
+			/// <summary>
+			/// Yamaha YM3526 (OPL)
+			/// </summary>
+			YM3526,
+
+			/// <summary>
+			/// Yamaha YM3812 (OPL2)
+			/// </summary>
+			YM3812
+		}
+
+		/// <summary>
 		/// Intended C64 model when unknown or forced
 		/// </summary>
 		public c64_model_t defaultC64Model;
@@ -168,6 +205,16 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		public sampling_method_t samplingMethod;
 
 		/// <summary>
+		/// Intended OPL model if required
+		/// </summary>
+		public opl_model_t oplModel;
+
+		/// <summary>
+		/// Add an OPL chip
+		/// </summary>
+		public bool forceOpl;
+
+		/// <summary>
 		/// Maximum power on delay.
 		/// - Delays &lt;= MAX produce constant results
 		/// - Delays &gt;  MAX produce random results
@@ -196,6 +243,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 			sidEmulation = null;
 			powerOnDelay = DEFAULT_POWER_ON_DELAY;
 			samplingMethod = sampling_method_t.RESAMPLE_INTERPOLATE;
+			oplModel = opl_model_t.YM3812;
+			forceOpl = false;
 		}
 
 
@@ -218,7 +267,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 				|| thirdSidAddress != config.thirdSidAddress
 				|| sidEmulation != config.sidEmulation
 				|| powerOnDelay != config.powerOnDelay
-				|| samplingMethod != config.samplingMethod;
+				|| samplingMethod != config.samplingMethod
+				|| oplModel != config.oplModel
+				|| forceOpl != config.forceOpl;
 		}
 	}
 }

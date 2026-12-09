@@ -142,11 +142,29 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Input data too long.
+        /// </summary>
+        internal static string IDS_SID_ERR_FILE_TOO_LONG {
+            get {
+                return ResourceManager.GetString("IDS_SID_ERR_FILE_TOO_LONG", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to File contains invalid data.
         /// </summary>
         internal static string IDS_SID_ERR_INVALID {
             get {
                 return ResourceManager.GetString("IDS_SID_ERR_INVALID", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid caps type.
+        /// </summary>
+        internal static string IDS_SID_ERR_INVALID_CAPS {
+            get {
+                return ResourceManager.GetString("IDS_SID_ERR_INVALID_CAPS", resourceCulture);
             }
         }
         
@@ -309,6 +327,42 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp {
         internal static string IDS_SID_ERR_UNSUPPORTED_SIZE {
             get {
                 return ResourceManager.GetString("IDS_SID_ERR_UNSUPPORTED_SIZE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SID address overlaps the FM OPL range.
+        /// </summary>
+        internal static string IDS_SID_ERR_V5_FMOPL_OVERLAP {
+            get {
+                return ResourceManager.GetString("IDS_SID_ERR_V5_FMOPL_OVERLAP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reserved SID address configuration.
+        /// </summary>
+        internal static string IDS_SID_ERR_V5_RESERVED_SID_CONFIG {
+            get {
+                return ResourceManager.GetString("IDS_SID_ERR_V5_RESERVED_SID_CONFIG", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Song length table does not fit in the file.
+        /// </summary>
+        internal static string IDS_SID_ERR_V5_SONGLENGTHS_TRUNCATED {
+            get {
+                return ResourceManager.GetString("IDS_SID_ERR_V5_SONGLENGTHS_TRUNCATED", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SID count exceeds the generated SID addresses.
+        /// </summary>
+        internal static string IDS_SID_ERR_V5_TOO_MANY_SIDS {
+            get {
+                return ResourceManager.GetString("IDS_SID_ERR_V5_TOO_MANY_SIDS", resourceCulture);
             }
         }
         

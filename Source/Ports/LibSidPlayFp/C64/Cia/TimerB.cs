@@ -30,6 +30,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64.Cia
 		/********************************************************************/
 		public void Cascade()
 		{
+			if (DeferQuietCascade())
+				return;
+
 			// We pretend that we are CPU doing a write to ctrl register
 			SyncWithCpu();
 			m_state |= CIAT_STEP;

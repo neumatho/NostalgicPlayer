@@ -292,10 +292,10 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.LibSidPlayFp.Test
 				if (addr == 0xd7ff)
 				{
 					if (data == 0)
-						throw new ViceException("\x1b[0;32m" + "OK", false);
+						throw new ViceException("\x1b[0;32m" + "OK" + "\x1b[0m", false);
 
 					if (data == 0xff)
-						throw new ViceException("\x1b[0;31m" + "KO", true);
+						throw new ViceException("\x1b[0;31m" + "KO" + "\x1b[0m", true);
 				}
 			});
 

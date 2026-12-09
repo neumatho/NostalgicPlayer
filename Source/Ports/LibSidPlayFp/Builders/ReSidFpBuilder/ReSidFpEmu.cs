@@ -112,13 +112,45 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 
 		/********************************************************************/
 		/// <summary>
-		/// Enable/disable old caps for 6581 model.
-		/// When enabled the filter cutoff is lower
+		/// Set caps for 6581 model.
+		/// Affects the filter cutoff frequency, lower capacitance ->
+		/// brighter filter
 		/// </summary>
 		/********************************************************************/
-		public void EnableOld6581Caps(bool enable)
+		public void Set6581Caps(SidConfig.sid_caps_t caps)
 		{
-			sid.EnableOld6581Caps(enable);
+			CapsType capsType;
+
+			switch (caps)
+			{
+				case SidConfig.sid_caps_t.C2200PF:
+				{
+					capsType = CapsType.Caps2200;
+					break;
+				}
+
+				case SidConfig.sid_caps_t.C470PF:
+				{
+					capsType = CapsType.Caps470;
+					break;
+				}
+
+				case SidConfig.sid_caps_t.C330PF:
+				{
+					capsType = CapsType.Caps330;
+					break;
+				}
+
+				default:
+				{
+					status = false;
+					error = Resources.IDS_SID_ERR_INVALID_CAPS;
+					return;
+				}
+			}
+
+			sid.Set6581Caps(capsType);
+			status = true;
 		}
 
 
@@ -158,6 +190,34 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder
 		public void DcbRes(c_double res)
 		{
 			sid.SetDcbRes(res);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Set background noise level.
+		/// Note: if noise is disabled there will be audible quantization
+		/// noise
+		/// </summary>
+		/********************************************************************/
+		public void NoiseLevel(c_int level)
+		{
+			sid.NoiseLevel(level);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Set strong P+S for 6581 model.
+		/// If enabled when Pulse and Saw are combined the topbit is not
+		/// pulled down, providing a stronger sound
+		/// </summary>
+		/********************************************************************/
+		public void StrongPS(bool enable)
+		{
+			sid.EnableStrongPS(enable);
 		}
 
 		#region SidEmu overrides

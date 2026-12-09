@@ -422,6 +422,13 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64.Cpu
 			cycleCount = CpuRead(register_ProgramCounter) << 3;
 			register_ProgramCounter++;
 
+			// A self-jump in RAM/ROM has no side effects between hardware events.
+			// Exclude the processor port, I/O and operands crossing either boundary
+			uint_least16_t pc = (uint_least16_t)(register_ProgramCounter - 1);
+
+			if ((cycleCount == (Opcodes.JMPw << 3)) && rdy && (((pc > 1) && (pc < 0xcffe)) || ((pc >= 0xe000) && (pc < 0xfffe))) && (CpuRead((uint_least16_t)(pc + 1)) == (pc & 0xff)) && (CpuRead((uint_least16_t)(pc + 2)) == (pc >> 8)) && !CheckInterrupts())
+				eventScheduler.SkipCpuLoops(3);
+
 			if (!CheckInterrupts())
 				interruptCycle = MAX;
 			else if (interruptCycle != MAX)
@@ -2190,8 +2197,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.C64.Cpu
 		/********************************************************************/
 		private void EventWithoutSteals()
 		{
-			ProcessorCycle instr = instrTable[cycleCount++];
-			instr.Func();
+			do
+			{
+				ProcessorCycle instr = instrTable[cycleCount++];
+				instr.Func();
+			}
+			while (rdy && eventScheduler.ClockCpu());
 
 			eventScheduler.Schedule(noSteal, 1);
 		}
