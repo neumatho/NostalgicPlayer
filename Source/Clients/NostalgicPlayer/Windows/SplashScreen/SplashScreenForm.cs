@@ -3,9 +3,12 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls.Forms;
 using Polycode.NostalgicPlayer.Controls.Images;
+using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
+using Polycode.NostalgicPlayer.Controls.Theme.Standard;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SplashScreen
@@ -15,6 +18,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SplashScreen
 	/// </summary>
 	public partial class SplashScreenForm : NostalgicForm, ILoadProgressCallback
 	{
+		private StandardTheme standardTheme = new StandardTheme();
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -23,6 +28,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SplashScreen
 		public SplashScreenForm()
 		{
 			InitializeComponent();
+
+			Disposed += SplashScreenForm_Disposed;
 		}
 
 
@@ -38,6 +45,28 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SplashScreen
 		{
 			logoPictureBox.Image = imageBank.General.Logo;
 		}
+
+		#region Overrides
+		/********************************************************************/
+		/// <summary>
+		/// Always use the standard theme for the splash screen
+		/// </summary>
+		/********************************************************************/
+		protected override ITheme FixedTheme => standardTheme;
+		#endregion
+
+		#region Event handlers
+		/********************************************************************/
+		/// <summary>
+		///
+		/// </summary>
+		/********************************************************************/
+		private void SplashScreenForm_Disposed(object sender, EventArgs e)
+		{
+			standardTheme?.Dispose();
+			standardTheme = null;
+		}
+		#endregion
 
 		#region ILoadProgressCallback implementation
 		/********************************************************************/

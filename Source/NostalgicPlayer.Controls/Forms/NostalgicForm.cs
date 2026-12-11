@@ -203,11 +203,28 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 		#region Theme
 		/********************************************************************/
 		/// <summary>
+		/// Override to force the form to always use a specific theme. When
+		/// set, the current theme and any theme changes are ignored
+		/// </summary>
+		/********************************************************************/
+		protected virtual ITheme FixedTheme => null;
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Initialize form with the current theme
 		/// </summary>
 		/********************************************************************/
 		private void InitializeTheme()
 		{
+			ITheme fixedTheme = FixedTheme;
+			if (fixedTheme != null)
+			{
+				SetupTheme(fixedTheme);
+				return;
+			}
+
 			themeManager.ThemeChanged += ThemeChanged;
 
 			SetupTheme(themeManager.CurrentTheme);
@@ -263,7 +280,10 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 
 			registeredThemedComponents.Add(component);
 
-			if (themeManager != null)
+			ITheme fixedTheme = FixedTheme;
+			if (fixedTheme != null)
+				component.SetTheme(fixedTheme);
+			else if (themeManager != null)
 				component.SetTheme(themeManager.CurrentTheme);
 
 			if (component is NostalgicContextMenu contextMenu)
@@ -607,7 +627,7 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 			if (themeManager == null)
 				themeManager = new ThemeManager();
 
-			Font titleFont = (fonts ?? themeManager.CurrentTheme.StandardFonts).FormTitleFont;
+			Font titleFont = (fonts ?? (FixedTheme ?? themeManager.CurrentTheme).StandardFonts).FormTitleFont;
 
 			using (Graphics g = IsHandleCreated ? CreateGraphics() : Graphics.FromHwnd(IntPtr.Zero))
 			{
