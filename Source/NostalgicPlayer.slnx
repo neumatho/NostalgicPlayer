@@ -76,6 +76,7 @@
     <Project Path="Agents/Players/SoundFx/SoundFx.csproj" />
     <Project Path="Agents/Players/SoundMon/SoundMon.csproj" />
     <Project Path="Agents/Players/Synthesis/Synthesis.csproj" />
+    <Project Path="Agents/Players/SynTracker/SynTracker.csproj" Id="c94ab451-550d-4494-84ca-c11094c684c8" />
     <Project Path="Agents/Players/Tfmx/Tfmx.csproj" />
     <Project Path="Agents/Players/VoodooSupremeSynthesizer/VoodooSupremeSynthesizer.csproj" />
     <Project Path="Agents/Players/Xmp/Xmp.csproj" />

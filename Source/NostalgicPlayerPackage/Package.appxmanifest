@@ -1432,6 +1432,14 @@
             <uap:DisplayName>Maniacs Of Noise</uap:DisplayName>
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="synmodfile">
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="audio/x-synmod">.synmod</uap:FileType>
+            </uap:SupportedFileTypes>
+            <uap:DisplayName>SynTracker</uap:DisplayName>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>

@@ -1,0 +1,75 @@
+  0  10 ID (SYNTRACKER-SONG:)
+ 10   2 Number of positions
+ 12   2 Number of tracks - 1 (NOT)
+ 14 400 Sample names (each 20 bytes)
+414 200 Sample info (each 10 bytes)
+614  80 Position table for voice 1 (track numbers)
+694  80 Position table for voice 2 (track numbers)
+714  80 Position table for voice 3 (track numbers)
+794  80 Position table for voice 4 (track numbers)
+814  80 Note transpose position table for voice 1
+894  80 Note transpose position table for voice 2
+914  80 Note transpose position table for voice 3
+994  80 Note transpose position table for voice 4
+A14     Tracks (NOT + 1) * 80
+...     Sample data
+
+
+Sample info:
+  0  4 Offset to sample data starting from the start of samples
+  4  2 Length in words
+  6  2 Volume
+  8  2 Sample start in bytes
+  A  2 Loop start in bytes
+  C  2 Loop length in words (0 = no loop)
+  E  2 Total size of sample in words
+
+
+Tracks:
+
+20 rows per track, each 4 bytes long (4 * 20 = 80)
+
+  0  1 Note (0 = no note)
+  1  1 Instrument
+       00      No instrument
+       01 - 10 Synth instrument 1 - 10
+       11 - 20 Sampled instrument 11 - 20
+       21 - 3F Only the pitch is changed (no retrigger)
+       40 - 4F Switch synth argument block to instrument without retrigger
+       FF      Legato: the pitch is changed, but the instrument is not retriggered
+  2  1 Effect (ASCII letter)
+       A - Arpeggio
+       B - Break
+       D - Pitch down
+       E - Portamento to the next note in the same track
+       F - Amiga LED filter
+       G - Volume fade
+       L - Set volume
+       M - Set mix speed
+       O - Set arpeggio speed
+       S - Set song speed
+       U - Pitch up
+       V - Vibrato
+  3  1 Effect argument
+
+
+Sample data:
+
+If a synth instrument, 40 bytes of synth data. Else it is sample data.
+
+
+Synth instrument:
+
+  0 20 Base waveform
+ 20  8 Volume envelope - 4 phases of duration, step
+ 28  8 Smooth envelope - 4 phases of duration, factor
+ 30  1 Vibrato
+ 31  1 Mix speed
+ 32  1 Vibrato waveform block index
+ 33  1 Not used
+ 34  1 Mix start position
+ 35  1 Mix end position
+ 36  1 Mix mode
+ 37  1 Not used
+ 38  1 Mix waveform block index
+ 39  7 Not used

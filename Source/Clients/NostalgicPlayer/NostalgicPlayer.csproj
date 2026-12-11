@@ -132,6 +132,7 @@
     <ProjectReference Include="..\..\Agents\Players\SoundFx\SoundFx.csproj" />
     <ProjectReference Include="..\..\Agents\Players\SoundMon\SoundMon.csproj" />
     <ProjectReference Include="..\..\Agents\Players\Synthesis\Synthesis.csproj" />
+    <ProjectReference Include="..\..\Agents\Players\SynTracker\SynTracker.csproj" />
     <ProjectReference Include="..\..\Agents\Players\Tfmx\Tfmx.csproj" />
     <ProjectReference Include="..\..\Agents\Players\VoodooSupremeSynthesizer\VoodooSupremeSynthesizer.csproj" />
     <ProjectReference Include="..\..\Agents\Players\Xmp\Xmp.csproj" />
