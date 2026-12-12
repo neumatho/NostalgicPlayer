@@ -160,68 +160,76 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		{
 			errorMessage = string.Empty;
 
-			if (!LoadSubSongInfo(moduleStream))
+			try
 			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_SUBSONG;
-				return false;
+				if (!LoadSubSongInfo(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_SUBSONG;
+					return false;
+				}
+
+				long sampleOffset = moduleStream.Position;
+
+				if (!LoadPositionLists(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_POSITION_LISTS;
+					return false;
+				}
+
+				if (!LoadTracks(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_TRACKS;
+					return false;
+				}
+
+				moduleStream.Seek(sampleOffset, SeekOrigin.Begin);
+
+				if (!LoadSampleInfo(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLEINFO;
+					return false;
+				}
+
+				if (!LoadEnvelopes(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_ENVELOPES;
+					return false;
+				}
+
+				if (!LoadVibratos(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_VIBRATOS;
+					return false;
+				}
+
+				if (!LoadArpeggios(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_ARPEGGIOS;
+					return false;
+				}
+
+				if (!LoadSampleData(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLES;
+					return false;
+				}
+
+				if (!LoadWaveforms(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLES;
+					return false;
+				}
+
+				if (!LoadSampleSequences(moduleStream))
+				{
+					errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLESEQUENCES;
+					return false;
+				}
 			}
-
-			long sampleOffset = moduleStream.Position;
-
-			if (!LoadPositionLists(moduleStream))
+			catch (Exception)
 			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_POSITION_LISTS;
-				return false;
-			}
-
-			if (!LoadTracks(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_TRACKS;
-				return false;
-			}
-
-			moduleStream.Seek(sampleOffset, SeekOrigin.Begin);
-
-			if (!LoadSampleInfo(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLEINFO;
-				return false;
-			}
-
-			if (!LoadEnvelopes(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_ENVELOPES;
-				return false;
-			}
-
-			if (!LoadVibratos(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_VIBRATOS;
-				return false;
-			}
-
-			if (!LoadArpeggios(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_ARPEGGIOS;
-				return false;
-			}
-
-			if (!LoadSampleData(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLES;
-				return false;
-			}
-
-			if (!LoadWaveforms(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLES;
-				return false;
-			}
-
-			if (!LoadSampleSequences(moduleStream))
-			{
-				errorMessage = Resources.IDS_MON_ERR_LOADING_SAMPLESEQUENCES;
-				return false;
+				Cleanup();
+				throw;
 			}
 
 			return true;

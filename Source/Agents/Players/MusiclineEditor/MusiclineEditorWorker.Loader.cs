@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -118,108 +119,116 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 		{
 			errorMessage = string.Empty;
 
-			moduleStream.Seek(8, SeekOrigin.Begin);
-			ReadVersion(moduleStream);
-
-			Encoding encoder = EncoderCollection.Amiga;
-
-			InitializeStructures();
-
-			// Load chunks
-			for (;;)
+			try
 			{
-				string mark = moduleStream.ReadMark();
-				uint length = moduleStream.Read_B_UINT32();
+				moduleStream.Seek(8, SeekOrigin.Begin);
+				ReadVersion(moduleStream);
 
-				if (moduleStream.EndOfStream)
-					break;
+				Encoding encoder = EncoderCollection.Amiga;
 
-				switch (mark)
+				InitializeStructures();
+
+				// Load chunks
+				for (;;)
 				{
-					case "TUNE":
+					string mark = moduleStream.ReadMark();
+					uint length = moduleStream.Read_B_UINT32();
+
+					if (moduleStream.EndOfStream)
+						break;
+
+					switch (mark)
 					{
-						if (!LoadTuneChunk(moduleStream, encoder))
+						case "TUNE":
 						{
-							errorMessage = Resources.IDS_MLE_ERR_LOADING_SONG;
-							return false;
+							if (!LoadTuneChunk(moduleStream, encoder))
+							{
+								errorMessage = Resources.IDS_MLE_ERR_LOADING_SONG;
+								return false;
+							}
+
+							break;
 						}
 
-						break;
-					}
-
-					case "PART":
-					{
-						if (!LoadPartChunk(moduleStream))
+						case "PART":
 						{
-							errorMessage = Resources.IDS_MLE_ERR_LOADING_TRACK;
-							return false;
+							if (!LoadPartChunk(moduleStream))
+							{
+								errorMessage = Resources.IDS_MLE_ERR_LOADING_TRACK;
+								return false;
+							}
+
+							if ((moduleStream.Position & 1) != 0)
+								moduleStream.Seek(1, SeekOrigin.Current);
+
+							break;
 						}
 
-						if ((moduleStream.Position & 1) != 0)
-							moduleStream.Seek(1, SeekOrigin.Current);
-
-						break;
-					}
-
-					case "ARPG":
-					{
-						if (!LoadArpgChunk(moduleStream, length))
+						case "ARPG":
 						{
-							errorMessage = Resources.IDS_MLE_ERR_LOADING_ARPEGGIO;
-							return false;
+							if (!LoadArpgChunk(moduleStream, length))
+							{
+								errorMessage = Resources.IDS_MLE_ERR_LOADING_ARPEGGIO;
+								return false;
+							}
+
+							break;
 						}
 
-						break;
-					}
-
-					case "INST":
-					{
-						if (!LoadInstChunk(moduleStream, encoder))
+						case "INST":
 						{
-							errorMessage = Resources.IDS_MLE_ERR_LOADING_INSTRUMENT;
-							return false;
+							if (!LoadInstChunk(moduleStream, encoder))
+							{
+								errorMessage = Resources.IDS_MLE_ERR_LOADING_INSTRUMENT;
+								return false;
+							}
+
+							break;
 						}
 
-						break;
-					}
-
-					case "SMPL":
-					{
-						if (!LoadSmplChunk(moduleStream, length, encoder))
+						case "SMPL":
 						{
-							errorMessage = Resources.IDS_MLE_ERR_LOADING_SAMPLE;
-							return false;
+							if (!LoadSmplChunk(moduleStream, length, encoder))
+							{
+								errorMessage = Resources.IDS_MLE_ERR_LOADING_SAMPLE;
+								return false;
+							}
+
+							// Length does not include the sample header
+							length += 6;
+							break;
 						}
 
-						// Length does not include the sample header
-						length += 6;
-						break;
-					}
-
-					case "INFO":
-					{
-						if (!LoadInfoChunk(moduleStream, length, encoder))
+						case "INFO":
 						{
-							errorMessage = Resources.IDS_MLE_ERR_LOADING_INFORMATION;
-							return false;
+							if (!LoadInfoChunk(moduleStream, length, encoder))
+							{
+								errorMessage = Resources.IDS_MLE_ERR_LOADING_INFORMATION;
+								return false;
+							}
+
+							break;
 						}
 
-						break;
-					}
-
-					default:
-					{
-						// Unknown chunk
-						errorMessage = Resources.IDS_MLE_ERR_MODULE_CORRUPT;
-						return false;
+						default:
+						{
+							// Unknown chunk
+							errorMessage = Resources.IDS_MLE_ERR_MODULE_CORRUPT;
+							return false;
+						}
 					}
 				}
-			}
 
-			if (tunes.Count == 0)
+				if (tunes.Count == 0)
+				{
+					errorMessage = Resources.IDS_MLE_ERR_LOADING_NO_SONGS;
+					return false;
+				}
+			}
+			catch (Exception)
 			{
-				errorMessage = Resources.IDS_MLE_ERR_LOADING_NO_SONGS;
-				return false;
+				Cleanup();
+				throw;
 			}
 
 			return true;

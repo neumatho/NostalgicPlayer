@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -49,36 +50,44 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 		{
 			errorMessage = string.Empty;
 
-			if (!LoadSampleInfo(moduleStream, out int[] totalSizes))
+			try
 			{
-				errorMessage = Resources.IDS_SYN_ERR_LOADING_SAMPLEINFO;
-				return false;
+				if (!LoadSampleInfo(moduleStream, out int[] totalSizes))
+				{
+					errorMessage = Resources.IDS_SYN_ERR_LOADING_SAMPLEINFO;
+					return false;
+				}
+
+				if (!LoadPositions(moduleStream))
+				{
+					errorMessage = Resources.IDS_SYN_ERR_LOADING_POSITION_LISTS;
+					return false;
+				}
+
+				if (!LoadTracks(moduleStream))
+				{
+					errorMessage = Resources.IDS_SYN_ERR_LOADING_TRACKS;
+					return false;
+				}
+
+				long sampleStartOffset = moduleStream.Position;
+
+				if (!LoadInstruments(moduleStream, sampleStartOffset))
+				{
+					errorMessage = Resources.IDS_SYN_ERR_LOADING_INSTRUMENTS;
+					return false;
+				}
+
+				if (!LoadSamples(moduleStream, sampleStartOffset, totalSizes))
+				{
+					errorMessage = Resources.IDS_SYN_ERR_LOADING_SAMPLES;
+					return false;
+				}
 			}
-
-			if (!LoadPositions(moduleStream))
+			catch (Exception)
 			{
-				errorMessage = Resources.IDS_SYN_ERR_LOADING_POSITION_LISTS;
-				return false;
-			}
-
-			if (!LoadTracks(moduleStream))
-			{
-				errorMessage = Resources.IDS_SYN_ERR_LOADING_TRACKS;
-				return false;
-			}
-
-			long sampleStartOffset = moduleStream.Position;
-
-			if (!LoadInstruments(moduleStream, sampleStartOffset))
-			{
-				errorMessage = Resources.IDS_SYN_ERR_LOADING_INSTRUMENTS;
-				return false;
-			}
-
-			if (!LoadSamples(moduleStream, sampleStartOffset, totalSizes))
-			{
-				errorMessage = Resources.IDS_SYN_ERR_LOADING_SAMPLES;
-				return false;
+				Cleanup();
+				throw;
 			}
 
 			return true;

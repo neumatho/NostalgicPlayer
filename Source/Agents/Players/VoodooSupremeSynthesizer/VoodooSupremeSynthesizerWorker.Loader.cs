@@ -67,20 +67,28 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		{
 			errorMessage = string.Empty;
 
-			int[] songOffsets = LoadSongOffsets(moduleStream);
-			if (songOffsets == null)
+			try
 			{
-				errorMessage = Resources.IDS_VSS_ERR_LOADING_HEADER;
-				return false;
-			}
-
-			subSongs = new SongInfo[songOffsets.Length];
-
-			for (int i = 0; i < songOffsets.Length; i++)
-			{
-				subSongs[i] = LoadSubSong(moduleStream, songOffsets[i], out errorMessage);
-				if (subSongs[i] == null)
+				int[] songOffsets = LoadSongOffsets(moduleStream);
+				if (songOffsets == null)
+				{
+					errorMessage = Resources.IDS_VSS_ERR_LOADING_HEADER;
 					return false;
+				}
+
+				subSongs = new SongInfo[songOffsets.Length];
+
+				for (int i = 0; i < songOffsets.Length; i++)
+				{
+					subSongs[i] = LoadSubSong(moduleStream, songOffsets[i], out errorMessage);
+					if (subSongs[i] == null)
+						return false;
+				}
+			}
+			catch (Exception)
+			{
+				Cleanup();
+				throw;
 			}
 
 			return true;
