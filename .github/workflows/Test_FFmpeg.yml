@@ -40,7 +40,7 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
       - name: Install dependencies
-        run: msbuild Source\NostalgicPlayer.slnx -t:restore
+        run: msbuild Source\NostalgicPlayer.slnx -t:restore -property:configuration="Debug" -property:Platform="x64"
       - name: Build
         run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Debug" -property:Platform="x64"
       - name: Test LibAvUtil
