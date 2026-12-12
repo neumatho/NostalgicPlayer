@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - '.github/workflows/Test_C.yml'
       - '**/NostalgicPlayer.Kit.C/**'
       - '**/NostalgicPlayer.Kit.C.Test/**'
 

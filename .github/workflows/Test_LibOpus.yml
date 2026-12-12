@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - '.github/workflows/Test_LibOpus.yml'
       - '**/LibOpus/**'
       - '**/LibOpus.Test/**'
 

@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - '.github/workflows/Test_LibOgg.yml'
       - '**/LibOgg/**'
       - '**/LibOgg.Test/**'
 
