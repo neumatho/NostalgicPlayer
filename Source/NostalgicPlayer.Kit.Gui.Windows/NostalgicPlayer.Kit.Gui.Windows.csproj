@@ -5,13 +5,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
     <RootNamespace>Polycode.NostalgicPlayer.Kit.Gui.Windows</RootNamespace>
-    <DocumentationFile>bin\NostalgicPlayer.Kit.Gui.Windows.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Authors>Thomas Neumann</Authors>
     <Company>Polycode</Company>
     <Product>NostalgicPlayer</Product>
     <Description>Kit used for all agents which want some GUI interface</Description>
     <Version>3.6.0</Version>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">

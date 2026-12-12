@@ -3,9 +3,9 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Polycode.NostalgicPlayer.Ports.Tests.LibXmp.Test</RootNamespace>
-    <DocumentationFile>bin\LibXmp.Test.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <ItemGroup>

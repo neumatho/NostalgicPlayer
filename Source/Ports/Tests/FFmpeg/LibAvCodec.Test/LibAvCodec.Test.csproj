@@ -3,9 +3,9 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Polycode.NostalgicPlayer.Ports.Tests.FFmpeg.LibAvCodec.Test</RootNamespace>
-    <DocumentationFile>bin\LibAvCodec.Test.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <ItemGroup>

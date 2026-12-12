@@ -3,7 +3,6 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Polycode.NostalgicPlayer.Ports.FFmpeg.LibAvUtil</RootNamespace>
-    <DocumentationFile>bin\LibAvUtil.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Authors>Thomas Neumann</Authors>
     <Company>Polycode</Company>
@@ -11,6 +10,7 @@
     <Description>This is a port of the libAvUtil from FFmpeg</Description>
     <Version>9.1.0</Version>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">

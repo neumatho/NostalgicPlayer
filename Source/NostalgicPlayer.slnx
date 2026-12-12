@@ -1,17 +1,13 @@
 <Solution>
   <Configurations>
-    <Platform Name="Any CPU" />
     <Platform Name="ARM64" />
     <Platform Name="x64" />
-    <Platform Name="x86" />
   </Configurations>
   <Folder Name="/Agents/" />
   <Folder Name="/Agents/Decrunchers/">
     <Project Path="Agents/Decrunchers/AncientDecruncher/AncientDecruncher.csproj" />
     <Project Path="Agents/Decrunchers/ArchiveDecruncher.Test/ArchiveDecruncher.Test.csproj">
-      <Build Solution="Release|Any CPU" Project="false" />
-      <Build Solution="Release|ARM64" Project="false" />
-      <Build Solution="Release|x64" Project="false" />
+      <Build Solution="Release|*" Project="false" />
     </Project>
     <Project Path="Agents/Decrunchers/ArchiveDecruncher/ArchiveDecruncher.csproj" />
     <Project Path="Agents/Decrunchers/SharpCompressDecruncher/SharpCompressDecruncher.csproj" />
@@ -105,9 +101,10 @@
     <Project Path="Clients/NostalgicPlayer/NostalgicPlayer.csproj" DefaultStartup="true">
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
-      <Platform Solution="*|x86" Project="x86" />
     </Project>
     <Project Path="Clients/NostalgicPlayerConsole/NostalgicPlayerConsole.csproj">
+      <Platform Solution="*|ARM64" Project="ARM64" />
+      <Platform Solution="*|x64" Project="x64" />
       <Build Solution="Release|*" Project="false" />
     </Project>
   </Folder>
@@ -156,7 +153,9 @@
     <Project Path="Ports/Tests/LibSidPlayFp.Test/LibSidPlayFp.Test.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
-    <Project Path="Ports/Tests/LibTfmxAudioDecoder.Test/LibTfmxAudioDecoder.Test.csproj" Id="204a53e7-8a7b-4d57-bcd2-7317b24c7774" />
+    <Project Path="Ports/Tests/LibTfmxAudioDecoder.Test/LibTfmxAudioDecoder.Test.csproj" Id="204a53e7-8a7b-4d57-bcd2-7317b24c7774">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
     <Project Path="Ports/Tests/LibXmp.Test/LibXmp.Test.csproj">
       <Build Solution="Release|*" Project="false" />
     </Project>
@@ -188,13 +187,7 @@
   <Project Path="NostalgicPlayer.Logic/NostalgicPlayer.Logic.csproj" />
   <Project Path="NostalgicPlayer.Platform.Windows/NostalgicPlayer.Platform.Windows.csproj" />
   <Project Path="NostalgicPlayerPackage/NostalgicPlayerPackage.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
-    <Platform Solution="*|Any CPU" Project="x64" />
-    <Build Solution="*|Any CPU" Project="false" />
-    <Build Solution="Debug|ARM64" Project="false" />
-    <Build Solution="Debug|x64" Project="false" />
-    <Build Solution="Debug|x86" Project="false" />
-    <Deploy Solution="Release|ARM64" />
-    <Deploy Solution="Release|x64" />
-    <Deploy Solution="Release|x86" />
+    <Build Solution="Debug|*" Project="false" />
+    <Deploy Solution="Release|*" />
   </Project>
 </Solution>

@@ -5,13 +5,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
     <RootNamespace>Polycode.NostalgicPlayer.Agent.Visual.SpinningSquares</RootNamespace>
-    <DocumentationFile>bin\SpinningSquares.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Authors>Thomas Neumann</Authors>
     <Company>Polycode</Company>
     <Product>NostalgicPlayer</Product>
     <Description>Show some spinning squares which moves to the music</Description>
     <Version>4.0.0</Version>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">

@@ -5,13 +5,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
     <RootNamespace>Polycode.NostalgicPlayer.Agent.Visual.SpectrumAnalyzer</RootNamespace>
-    <DocumentationFile>bin\SpectrumAnalyzer.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Authors>Thomas Neumann</Authors>
     <Company>Polycode</Company>
     <Product>NostalgicPlayer</Product>
     <Description>Shows the different frequencies used</Description>
     <Version>4.0.0</Version>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">

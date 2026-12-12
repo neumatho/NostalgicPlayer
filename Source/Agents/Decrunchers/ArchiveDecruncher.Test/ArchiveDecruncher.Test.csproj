@@ -6,7 +6,7 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>Polycode.NostalgicPlayer.Agent.Decruncher.ArchiveDecruncher.Test</RootNamespace>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
-    <DocumentationFile>bin\ArchiveDecruncher.Test.xml</DocumentationFile>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

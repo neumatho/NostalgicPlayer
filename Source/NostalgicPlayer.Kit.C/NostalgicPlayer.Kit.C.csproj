@@ -3,7 +3,6 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Polycode.NostalgicPlayer.Kit.C</RootNamespace>
-    <DocumentationFile>bin\NostalgicPlayer.Kit.C.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <Authors>Thomas Neumann</Authors>
@@ -11,6 +10,7 @@
     <Product>NostalgicPlayer</Product>
     <Description>Kit with special C implementations used specially in ports</Description>
     <Version>3.6.0</Version>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">

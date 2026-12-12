@@ -6,7 +6,6 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
     <RootNamespace>Polycode.NostalgicPlayer.Client.GuiPlayer</RootNamespace>
-    <DocumentationFile>bin\NostalgicPlayer.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <SelfContained>false</SelfContained>
     <Title>NostalgicPlayer</Title>
@@ -15,13 +14,9 @@
     <Description>Music player with an user interface</Description>
     <Version>3.6.0</Version>
     <ApplicationIcon>App.ico</ApplicationIcon>
-    <Platforms>x64;x86;AnyCPU;ARM64</Platforms>
+    <Platforms>x64;ARM64</Platforms>
     <!-- The WebView2 package ships an unused WPF assembly that references a different WindowsBase version. We only use the WinForms control, so demote that harmless reference conflict to a message -->
     <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x86'">
-    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -32,14 +27,6 @@
     <RuntimeIdentifier>win-arm64</RuntimeIdentifier>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x86'">
-    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
-    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
-  </PropertyGroup>
-
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -48,10 +35,6 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
     <RuntimeIdentifier>win-arm64</RuntimeIdentifier>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">

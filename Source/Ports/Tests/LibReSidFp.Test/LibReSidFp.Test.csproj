@@ -3,9 +3,9 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Polycode.NostalgicPlayer.Ports.Tests.LibReSidFp.Test</RootNamespace>
-    <DocumentationFile>bin\LibReSidFp.Test.xml</DocumentationFile>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(CI)'=='CI'">
