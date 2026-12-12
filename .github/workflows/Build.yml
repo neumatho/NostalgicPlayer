@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: msbuild Source\NostalgicPlayer.slnx -t:restore
       - name: Build
-        run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Release" -property:Platform="Any CPU"
+        run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Release" -property:Platform="x64"
       - name: Rename binary directory
         run: move Source\Clients\NostalgicPlayer\bin\Release\net* NostalgicPlayer-dev-build-${{github.run_number}}
       - name: Cleanup runtimes
