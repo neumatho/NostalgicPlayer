@@ -92,7 +92,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			{
 				List<TimeSpan> result = new List<TimeSpan>();
 
-				for (int i = 0; i < sidTune.GetInfo().Songs(); i++)
+				for (int i = 1; i <= sidTune.GetInfo().Songs(); i++)
 					result.Add(TimeSpan.FromMilliseconds(sidTune.GetInfo().SongLength((uint)i)));
 
 				return result;
