@@ -1,193 +1,437 @@
 <Solution>
   <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="Package" />
     <Platform Name="ARM64" />
     <Platform Name="x64" />
   </Configurations>
   <Folder Name="/Agents/" />
   <Folder Name="/Agents/Decrunchers/">
-    <Project Path="Agents/Decrunchers/AncientDecruncher/AncientDecruncher.csproj" />
-    <Project Path="Agents/Decrunchers/ArchiveDecruncher.Test/ArchiveDecruncher.Test.csproj">
-      <Build Solution="Release|*" Project="false" />
+    <Project Path="Agents/Decrunchers/AncientDecruncher/AncientDecruncher.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
     </Project>
-    <Project Path="Agents/Decrunchers/ArchiveDecruncher/ArchiveDecruncher.csproj" />
-    <Project Path="Agents/Decrunchers/SharpCompressDecruncher/SharpCompressDecruncher.csproj" />
+    <Project Path="Agents/Decrunchers/ArchiveDecruncher.Test/ArchiveDecruncher.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+      <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
+    </Project>
+    <Project Path="Agents/Decrunchers/ArchiveDecruncher/ArchiveDecruncher.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Decrunchers/SharpCompressDecruncher/SharpCompressDecruncher.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Agents/ModuleConverters/">
-    <Project Path="Agents/ModuleConverters/Mo3Converter/Mo3Converter.csproj" />
-    <Project Path="Agents/ModuleConverters/ModuleConverter/ModuleConverter.csproj" />
-    <Project Path="Agents/ModuleConverters/ProWizardConverter/ProWizardConverter.csproj" />
+    <Project Path="Agents/ModuleConverters/Mo3Converter/Mo3Converter.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/ModuleConverters/ModuleConverter/ModuleConverter.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/ModuleConverters/ProWizardConverter/ProWizardConverter.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Agents/Output/">
-    <Project Path="Agents/Output/CoreAudio/CoreAudio.csproj" />
-    <Project Path="Agents/Output/CoreAudioSettings/CoreAudioSettings.csproj" />
-    <Project Path="Agents/Output/DiskSaver/DiskSaver.csproj" />
+    <Project Path="Agents/Output/CoreAudio/CoreAudio.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Output/CoreAudioSettings/CoreAudioSettings.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Output/DiskSaver/DiskSaver.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Agents/Players/">
-    <Project Path="Agents/Players/Actionamics/Actionamics.csproj" />
-    <Project Path="Agents/Players/ActivisionPro/ActivisionPro.csproj" />
-    <Project Path="Agents/Players/AmosMusicBank/AmosMusicBank.csproj" />
-    <Project Path="Agents/Players/ArtOfNoise/ArtOfNoise.csproj" />
-    <Project Path="Agents/Players/BenDaglish/BenDaglish.csproj" />
-    <Project Path="Agents/Players/DavidWhittaker/DavidWhittaker.csproj" />
-    <Project Path="Agents/Players/DeltaMusic10/DeltaMusic10.csproj" />
-    <Project Path="Agents/Players/DeltaMusic20/DeltaMusic20.csproj" />
-    <Project Path="Agents/Players/DigiBooster/DigiBooster.csproj" />
-    <Project Path="Agents/Players/DigiBoosterPro/DigiBoosterPro.csproj" />
-    <Project Path="Agents/Players/DigitalMugician/DigitalMugician.csproj" />
-    <Project Path="Agents/Players/DigitalSoundStudio/DigitalSoundStudio.csproj" />
-    <Project Path="Agents/Players/FaceTheMusic/FaceTheMusic.csproj" />
-    <Project Path="Agents/Players/FFmpeg/FFmpeg.csproj" />
-    <Project Path="Agents/Players/Fred/Fred.csproj" />
-    <Project Path="Agents/Players/FutureComposer/FutureComposer.csproj" />
-    <Project Path="Agents/Players/GameMusicCreator/GameMusicCreator.csproj" />
-    <Project Path="Agents/Players/Hippel/Hippel.csproj" />
-    <Project Path="Agents/Players/HivelyTracker/HivelyTracker.csproj" />
-    <Project Path="Agents/Players/IffSmus/IffSmus.csproj" />
-    <Project Path="Agents/Players/InStereo10/InStereo10.csproj" />
-    <Project Path="Agents/Players/InStereo20/InStereo20.csproj" />
-    <Project Path="Agents/Players/JamCracker/JamCracker.csproj" />
-    <Project Path="Agents/Players/ManiacsOfNoise/ManiacsOfNoise.csproj" />
-    <Project Path="Agents/Players/Med/Med.csproj" />
-    <Project Path="Agents/Players/ModTracker/ModTracker.csproj" />
-    <Project Path="Agents/Players/Mpg123/Mpg123.csproj" />
-    <Project Path="Agents/Players/MusicAssembler/MusicAssembler.csproj" />
-    <Project Path="Agents/Players/MusiclineEditor/MusiclineEditor.csproj" />
-    <Project Path="Agents/Players/OctaMed/OctaMed.csproj" />
-    <Project Path="Agents/Players/OggVorbis/OggVorbis.csproj" />
-    <Project Path="Agents/Players/Oktalyzer/Oktalyzer.csproj" />
-    <Project Path="Agents/Players/OpenMpt/OpenMpt.csproj" />
-    <Project Path="Agents/Players/Opus/Opus.csproj" />
-    <Project Path="Agents/Players/PumaTracker/PumaTracker.csproj" />
-    <Project Path="Agents/Players/QuadraComposer/QuadraComposer.csproj" />
-    <Project Path="Agents/Players/RonKlaren/RonKlaren.csproj" />
-    <Project Path="Agents/Players/Sample/Sample.csproj" />
-    <Project Path="Agents/Players/Sawteeth/Sawteeth.csproj" />
-    <Project Path="Agents/Players/SidMon10/SidMon10.csproj" />
-    <Project Path="Agents/Players/SidMon20/SidMon20.csproj" />
-    <Project Path="Agents/Players/SidPlay/SidPlay.csproj" />
-    <Project Path="Agents/Players/SidPlaySettings/SidPlaySettings.csproj" />
-    <Project Path="Agents/Players/SonicArranger/SonicArranger.csproj" />
-    <Project Path="Agents/Players/SoundControl/SoundControl.csproj" />
-    <Project Path="Agents/Players/SoundFactory/SoundFactory.csproj" />
-    <Project Path="Agents/Players/SoundFx/SoundFx.csproj" />
-    <Project Path="Agents/Players/SoundMon/SoundMon.csproj" />
-    <Project Path="Agents/Players/Synthesis/Synthesis.csproj" />
-    <Project Path="Agents/Players/SynTracker/SynTracker.csproj" Id="c94ab451-550d-4494-84ca-c11094c684c8" />
-    <Project Path="Agents/Players/Tfmx/Tfmx.csproj" />
-    <Project Path="Agents/Players/VoodooSupremeSynthesizer/VoodooSupremeSynthesizer.csproj" />
-    <Project Path="Agents/Players/Xmp/Xmp.csproj" />
+    <Project Path="Agents/Players/Actionamics/Actionamics.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/ActivisionPro/ActivisionPro.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/AmosMusicBank/AmosMusicBank.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/ArtOfNoise/ArtOfNoise.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/BenDaglish/BenDaglish.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/DavidWhittaker/DavidWhittaker.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/DeltaMusic10/DeltaMusic10.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/DeltaMusic20/DeltaMusic20.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/DigiBooster/DigiBooster.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/DigiBoosterPro/DigiBoosterPro.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/DigitalMugician/DigitalMugician.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/DigitalSoundStudio/DigitalSoundStudio.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/FaceTheMusic/FaceTheMusic.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/FFmpeg/FFmpeg.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Fred/Fred.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/FutureComposer/FutureComposer.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/GameMusicCreator/GameMusicCreator.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Hippel/Hippel.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/HivelyTracker/HivelyTracker.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/IffSmus/IffSmus.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/InStereo10/InStereo10.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/InStereo20/InStereo20.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/JamCracker/JamCracker.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/ManiacsOfNoise/ManiacsOfNoise.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Med/Med.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/ModTracker/ModTracker.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Mpg123/Mpg123.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/MusicAssembler/MusicAssembler.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/MusiclineEditor/MusiclineEditor.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/OctaMed/OctaMed.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/OggVorbis/OggVorbis.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Oktalyzer/Oktalyzer.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/OpenMpt/OpenMpt.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Opus/Opus.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/PumaTracker/PumaTracker.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/QuadraComposer/QuadraComposer.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/RonKlaren/RonKlaren.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Sample/Sample.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Sawteeth/Sawteeth.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SidMon10/SidMon10.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SidMon20/SidMon20.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SidPlay/SidPlay.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SidPlaySettings/SidPlaySettings.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SonicArranger/SonicArranger.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SoundControl/SoundControl.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SoundFactory/SoundFactory.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SoundFx/SoundFx.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SoundMon/SoundMon.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Synthesis/Synthesis.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/SynTracker/SynTracker.csproj" Id="c94ab451-550d-4494-84ca-c11094c684c8">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Tfmx/Tfmx.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/VoodooSupremeSynthesizer/VoodooSupremeSynthesizer.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Players/Xmp/Xmp.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Agents/SampleConverters/">
-    <Project Path="Agents/SampleConverters/AudioIff/AudioIff.csproj" />
-    <Project Path="Agents/SampleConverters/Flac/Flac.csproj" />
-    <Project Path="Agents/SampleConverters/Iff16Sv/Iff16Sv.csproj" />
-    <Project Path="Agents/SampleConverters/Iff8Svx/Iff8Svx.csproj" />
-    <Project Path="Agents/SampleConverters/Raw/Raw.csproj" />
-    <Project Path="Agents/SampleConverters/RiffWave/RiffWave.csproj" />
+    <Project Path="Agents/SampleConverters/AudioIff/AudioIff.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/SampleConverters/Flac/Flac.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/SampleConverters/Iff16Sv/Iff16Sv.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/SampleConverters/Iff8Svx/Iff8Svx.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/SampleConverters/Raw/Raw.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/SampleConverters/RiffWave/RiffWave.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Agents/Streamers/">
-    <Project Path="Agents/Streamers/MpegStreamer/MpegStreamer.csproj" />
-    <Project Path="Agents/Streamers/OggStreamer/OggStreamer.csproj" />
+    <Project Path="Agents/Streamers/MpegStreamer/MpegStreamer.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Streamers/OggStreamer/OggStreamer.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Agents/Visuals/">
-    <Project Path="Agents/Visuals/ChannelLevelMeter/ChannelLevelMeter.csproj" />
-    <Project Path="Agents/Visuals/LevelMeter/LevelMeter.csproj" />
-    <Project Path="Agents/Visuals/Oscilloscope/Oscilloscope.csproj" />
-    <Project Path="Agents/Visuals/Piano/Piano.csproj" />
-    <Project Path="Agents/Visuals/SpectrumAnalyzer/SpectrumAnalyzer.csproj" />
-    <Project Path="Agents/Visuals/SpinningSquares/SpinningSquares.csproj" />
+    <Project Path="Agents/Visuals/ChannelLevelMeter/ChannelLevelMeter.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Visuals/LevelMeter/LevelMeter.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Visuals/Oscilloscope/Oscilloscope.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Visuals/Piano/Piano.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Visuals/SpectrumAnalyzer/SpectrumAnalyzer.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Agents/Visuals/SpinningSquares/SpinningSquares.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Clients/">
     <Project Path="Clients/NostalgicPlayer/NostalgicPlayer.csproj" DefaultStartup="true">
+      <BuildType Solution="Package|*" Project="Release" />
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Clients/NostalgicPlayerConsole/NostalgicPlayerConsole.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
   </Folder>
   <Folder Name="/Ports/">
     <File Path="Ports/README.md" />
-    <Project Path="Ports/LibAncient/LibAncient.csproj" />
-    <Project Path="Ports/LibFlac/LibFlac.csproj" />
-    <Project Path="Ports/LibMpg123/LibMpg123.csproj" />
-    <Project Path="Ports/LibOgg/LibOgg.csproj" />
-    <Project Path="Ports/LibOpenMpt/LibOpenMpt.csproj" />
-    <Project Path="Ports/LibOpus/LibOpus.csproj" />
-    <Project Path="Ports/LibOpusFile/LibOpusFile.csproj" />
-    <Project Path="Ports/LibReSidFp/LibReSidFp.csproj" />
-    <Project Path="Ports/LibSidPlayFp/LibSidPlayFp.csproj" />
-    <Project Path="Ports/LibTfmxAudioDecoder/LibTfmxAudioDecoder.csproj" />
-    <Project Path="Ports/LibVorbis/LibVorbis.csproj" />
-    <Project Path="Ports/LibVorbisFile/LibVorbisFile.csproj" />
-    <Project Path="Ports/LibXmp/LibXmp.csproj" />
+    <Project Path="Ports/LibAncient/LibAncient.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibFlac/LibFlac.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibMpg123/LibMpg123.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibOgg/LibOgg.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibOpenMpt/LibOpenMpt.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibOpus/LibOpus.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibOpusFile/LibOpusFile.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibReSidFp/LibReSidFp.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibSidPlayFp/LibSidPlayFp.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibTfmxAudioDecoder/LibTfmxAudioDecoder.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibVorbis/LibVorbis.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibVorbisFile/LibVorbisFile.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/LibXmp/LibXmp.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Ports/FFmpeg/">
-    <Project Path="Ports/FFmpeg/LibAvCodec/LibAvCodec.csproj" />
-    <Project Path="Ports/FFmpeg/LibAvDevice/LibAvDevice.csproj" />
-    <Project Path="Ports/FFmpeg/LibAvFormat/LibAvFormat.csproj" />
-    <Project Path="Ports/FFmpeg/LibAvUtil/LibAvUtil.csproj" />
-    <Project Path="Ports/FFmpeg/LibSwResample/LibSwResample.csproj" />
+    <Project Path="Ports/FFmpeg/LibAvCodec/LibAvCodec.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/FFmpeg/LibAvDevice/LibAvDevice.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/FFmpeg/LibAvFormat/LibAvFormat.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/FFmpeg/LibAvUtil/LibAvUtil.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
+    <Project Path="Ports/FFmpeg/LibSwResample/LibSwResample.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/Ports/Tests/">
     <Project Path="Ports/Tests/LibAncient.Test/LibAncient.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibFlac.Test/LibFlac.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibOgg.Test/LibOgg.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibOpenMpt.Test/LibOpenMpt.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibOpus.Test/LibOpus.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibReSidFp.Test/LibReSidFp.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibSidPlayFp.Test/LibSidPlayFp.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibTfmxAudioDecoder.Test/LibTfmxAudioDecoder.Test.csproj" Id="204a53e7-8a7b-4d57-bcd2-7317b24c7774">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/LibXmp.Test/LibXmp.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
   </Folder>
   <Folder Name="/Ports/Tests/FFmpeg/">
     <Project Path="Ports/Tests/FFmpeg/FFmpegTest/FFmpegTest.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/FFmpeg/LibAvCodec.Test/LibAvCodec.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
     <Project Path="Ports/Tests/FFmpeg/LibAvUtil.Test/LibAvUtil.Test.csproj">
+      <BuildType Solution="Package|*" Project="Release" />
       <Build Solution="Release|*" Project="false" />
+      <Build Solution="Package|*" Project="false" />
     </Project>
   </Folder>
-  <Project Path="NostalgicPlayer.Controls/NostalgicPlayer.Controls.csproj" />
-  <Project Path="NostalgicPlayer.External/NostalgicPlayer.External.csproj" />
+  <Project Path="NostalgicPlayer.Controls/NostalgicPlayer.Controls.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
+  <Project Path="NostalgicPlayer.External/NostalgicPlayer.External.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
   <Project Path="NostalgicPlayer.Kit.C.Test/NostalgicPlayer.Kit.C.Test.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
     <Build Solution="Release|*" Project="false" />
+    <Build Solution="Package|*" Project="false" />
   </Project>
-  <Project Path="NostalgicPlayer.Kit.C/NostalgicPlayer.Kit.C.csproj" />
-  <Project Path="NostalgicPlayer.Kit.Gui.Windows/NostalgicPlayer.Kit.Gui.Windows.csproj" />
-  <Project Path="NostalgicPlayer.Kit.Utility/NostalgicPlayer.Kit.Utility.csproj" />
-  <Project Path="NostalgicPlayer.Kit/NostalgicPlayer.Kit.csproj" />
+  <Project Path="NostalgicPlayer.Kit.C/NostalgicPlayer.Kit.C.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
+  <Project Path="NostalgicPlayer.Kit.Gui.Windows/NostalgicPlayer.Kit.Gui.Windows.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
+  <Project Path="NostalgicPlayer.Kit.Utility/NostalgicPlayer.Kit.Utility.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
+  <Project Path="NostalgicPlayer.Kit/NostalgicPlayer.Kit.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
   <Project Path="NostalgicPlayer.Library.Test/NostalgicPlayer.Library.Test.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
     <Build Solution="Release|*" Project="false" />
+    <Build Solution="Package|*" Project="false" />
   </Project>
-  <Project Path="NostalgicPlayer.Library/NostalgicPlayer.Library.csproj" />
-  <Project Path="NostalgicPlayer.Logic/NostalgicPlayer.Logic.csproj" />
-  <Project Path="NostalgicPlayer.Platform.Windows/NostalgicPlayer.Platform.Windows.csproj" />
+  <Project Path="NostalgicPlayer.Library/NostalgicPlayer.Library.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
+  <Project Path="NostalgicPlayer.Logic/NostalgicPlayer.Logic.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
+  <Project Path="NostalgicPlayer.Platform.Windows/NostalgicPlayer.Platform.Windows.csproj">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
   <Project Path="NostalgicPlayerPackage/NostalgicPlayerPackage.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
+    <BuildType Solution="Package|*" Project="Release" />
     <Build Solution="Debug|*" Project="false" />
-    <Deploy Solution="Release|*" />
+    <Build Solution="Release|*" Project="false" />
+    <Deploy Solution="Package|*" />
   </Project>
 </Solution>
