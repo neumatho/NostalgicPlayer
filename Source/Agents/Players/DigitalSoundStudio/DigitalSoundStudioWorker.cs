@@ -234,7 +234,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 					uint[] frequencies = new uint[10 * 12];
 
 					for (int j = 0; j < 4 * 12; j++)
-						frequencies[3 * 12 + j] = PeriodToFrequency(Tables.Periods[sample.FineTune, j]);
+						frequencies[(3 * 12) + j] = PeriodToFrequency(Tables.Periods[sample.FineTune, j]);
 
 					SampleInfo sampleInfo = new SampleInfo
 					{
@@ -252,7 +252,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 					if (sample.LoopLength > 1)
 					{
 						sampleInfo.Length += sample.LoopLength * 2U;
-						sampleInfo.LoopStart = sample.LoopStart;
+						sampleInfo.LoopStart = sampleInfo.SampleOffset + sample.LoopStart;
 						sampleInfo.LoopLength = sample.LoopLength * 2U;
 
 						sampleInfo.Flags |= SampleInfo.SampleFlag.Loop;

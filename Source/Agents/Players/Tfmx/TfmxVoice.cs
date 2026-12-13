@@ -160,10 +160,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 			{
 				SampleInfo sampleInfo = allSamples[i];
 
-				if (startOffset == sampleInfo.SampleOffset)
+				if (startOffset == sampleInfo.SampleStartOffset)
 					return i;
 
-				if (startOffset < sampleInfo.SampleOffset)
+				if (startOffset < sampleInfo.SampleStartOffset)
 					return (short)(i - 1);
 			}
 

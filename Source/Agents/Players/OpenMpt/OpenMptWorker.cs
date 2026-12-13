@@ -438,7 +438,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 						Volume = sample.Volume,
 						Panning = sample.Panning,
 						Sample = sample.SampleData,
-						SampleOffset = sample.SampleOffset,
+						SampleStartOffset = sample.SampleOffset,
+						SampleOffset = 0,
 						Length = sample.Length,
 						LoopStart = sample.LoopStart,
 						LoopLength = sample.LoopLength

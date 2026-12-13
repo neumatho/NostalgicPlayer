@@ -936,7 +936,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SampleInfoWindow.Pag
 				if ((sampleInfo.Flags & SampleInfo.SampleFlag.MultiOctave) != 0)
 					samples = sampleInfo.MultiOctaveAllSamples.OrderBy(s => s.Length).Select(x => (x, 0U, x.Length)).ToArray();
 				else
-					samples = new (Array data, uint offset, int length)[] { (sampleInfo.Sample, sampleInfo.SampleOffset, (int)sampleInfo.Length) };
+					samples = new (Array data, uint offset, int length)[] { (sampleInfo.Sample, sampleInfo.SampleStartOffset, (int)sampleInfo.Length) };
 
 				byte bits = (byte)((sampleInfo.Flags & SampleInfo.SampleFlag._16Bit) != 0 ? 16 : 8);
 

@@ -956,6 +956,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 						if (((sampleInfo.Sample != null) || (sampleInfo.MultiOctaveSamples != null)) && (sampleInfo.Length > 0))
 						{
 							Array sample = sampleInfo.Sample;
+							uint startOffset = sampleInfo.SampleStartOffset;
 							uint offset = sampleInfo.SampleOffset;
 							uint length = sampleInfo.Length;
 							uint loopStart = sampleInfo.LoopStart;
@@ -1005,7 +1006,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 								playFlag |= PlaySampleFlag.Stereo;
 
 							// Play it
-							channel.PlaySample(-1, sample, offset, length, playFlag);
+							channel.PlaySample(-1, sample, startOffset + offset, length, playFlag);
 
 							channel.SetFrequency((uint)frequency);
 
@@ -1016,7 +1017,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 							channel.SetPanning(pan == -1 ? (ushort)ChannelPanningType.Center : (ushort)pan);
 
 							if ((sampleInfo.Flags & SampleInfo.SampleFlag.Loop) != 0)
-								channel.SetLoop(offset + loopStart, loopLength, (sampleInfo.Flags & SampleInfo.SampleFlag.PingPong) != 0 ? ChannelLoopType.PingPong : ChannelLoopType.Normal);
+								channel.SetLoop(startOffset + loopStart, loopLength, (sampleInfo.Flags & SampleInfo.SampleFlag.PingPong) != 0 ? ChannelLoopType.PingPong : ChannelLoopType.Normal);
 						}
 						else
 						{

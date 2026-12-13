@@ -384,7 +384,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ArtOfNoise
 					for (int j = 0; j < Tables.Periods.GetLength(1); j++)
 					{
 						ushort period = Tables.Periods[instr.FineTune, j];
-						freqs[2 * 12 + j] = PeriodToFrequency(period);
+						freqs[(2 * 12) + j] = PeriodToFrequency(period);
 					}
 
 					SampleInfo sampleInfo = new SampleInfo

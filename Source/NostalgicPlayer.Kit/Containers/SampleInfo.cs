@@ -208,7 +208,21 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 		/********************************************************************/
 		/// <summary>
 		/// Holds the number of samples into the sample array where the real
-		/// data starts
+		/// sample data starts. This is normally only used if you have one
+		/// big block with all the samples
+		/// </summary>
+		/********************************************************************/
+		public uint SampleStartOffset
+		{
+			get; set;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds the number of samples into the sample array starting from
+		/// SampleStartOffset where to begin 
 		/// </summary>
 		/********************************************************************/
 		public uint SampleOffset
@@ -288,7 +302,8 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 
 		/********************************************************************/
 		/// <summary>
-		/// Holds the start offset to the loop point in samples
+		/// Holds the start offset to the loop point in samples starting from
+		/// SampleStartOffset
 		/// </summary>
 		/********************************************************************/
 		public uint LoopStart

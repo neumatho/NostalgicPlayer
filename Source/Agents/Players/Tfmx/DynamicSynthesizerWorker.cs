@@ -251,7 +251,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 							Panning = -1,
 							Volume = 256,
 							Sample = segment.Array,
-							SampleOffset = (uint)segment.Offset,
+							SampleStartOffset = (uint)segment.Offset,
+							SampleOffset = 0,
 							Length = sample.Length,
 							NoteFrequencies = frequencies
 						};

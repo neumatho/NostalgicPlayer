@@ -440,7 +440,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 						Volume = 256,
 						Panning = -1,
 						Sample = sampleData,
-						SampleOffset = sampleOffset,
+						SampleStartOffset = sampleOffset,
+						SampleOffset = 0,
 						Length = (uint)sample.Len,
 						LoopStart = (uint)sample.Lps,
 						LoopLength = (uint)(sample.Lpe - sample.Lps)

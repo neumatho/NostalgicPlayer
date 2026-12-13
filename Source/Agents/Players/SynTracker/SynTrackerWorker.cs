@@ -178,7 +178,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 						Volume = (ushort)(sample.Volume * 4),
 						Panning = -1,
 						Sample = allSamples,
-						SampleOffset = (uint)(sample.SampleOffset + sample.SampleStart),
+						SampleStartOffset = (uint)sample.SampleOffset,
+						SampleOffset = sample.SampleStart,
 						Length = sample.Length * 2U,
 						NoteFrequencies = frequencies
 					};
@@ -186,7 +187,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 					if (sample.LoopLength != 0)
 					{
 						sampleInfo.Flags |= SampleInfo.SampleFlag.Loop;
-						sampleInfo.LoopStart = (uint)(sample.LoopStart - sample.SampleStart);
+						sampleInfo.LoopStart = sample.LoopStart;
 						sampleInfo.LoopLength = sample.LoopLength * 2U;
 					}
 					else
