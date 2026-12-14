@@ -1355,7 +1355,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo10
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => voices[i].StartTrackRow);
+			return FormatChannelValues(4, i => voices[i].StartTrackRow);
 		}
 
 

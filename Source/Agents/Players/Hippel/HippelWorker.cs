@@ -3115,7 +3115,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Hippel
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(numberOfChannels, i => voices[i].CurrentTrackNumber);
+			return FormatChannelValues(numberOfChannels, i => voices[i].CurrentTrackNumber);
 		}
 
 

@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
@@ -2315,17 +2314,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < numberOfChannels; i++)
-			{
-				sb.Append(channels[i].PositionList.Length);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(numberOfChannels, i => channels[i].PositionList.Length);
 		}
 
 
@@ -2337,17 +2326,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < numberOfChannels; i++)
-			{
-				sb.Append(channels[i].CurrentPosition - 1);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(numberOfChannels, i => channels[i].CurrentPosition - 1);
 		}
 
 
@@ -2359,7 +2338,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(numberOfChannels, i => trackNumbers[channels[i].PositionList[channels[i].CurrentPosition - 1]]);
+			return FormatChannelValues(numberOfChannels, i => trackNumbers[channels[i].PositionList[channels[i].CurrentPosition - 1]]);
 		}
 		#endregion
 	}

@@ -2113,7 +2113,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => voices[i].PositionList[playingInfo.CurrentPosition].TrackNumber);
+			return FormatChannelValues(4, i => voices[i].PositionList[playingInfo.CurrentPosition].TrackNumber);
 		}
 		#endregion
 	}

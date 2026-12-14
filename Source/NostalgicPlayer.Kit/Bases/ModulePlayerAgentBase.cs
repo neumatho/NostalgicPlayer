@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
@@ -336,18 +337,44 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 
 		/********************************************************************/
 		/// <summary>
-		/// Return a comma separated string with the track number of each
-		/// channel. The function is called once for each channel and returns
-		/// what to show for that channel
+		/// Return a comma separated string with any number of each channel.
+		/// The function is called once for each channel and returns what to
+		/// show for that channel.
+		/// This can be used for e.g. track or position list numbers
 		/// </summary>
 		/********************************************************************/
-		protected static string FormatChannelTracks(int channelCount, Func<int, object> getTrack)
+		protected static string FormatChannelValues<T>(int channelCount, Func<int, T> getValue) where T : INumber<T>
 		{
 			StringBuilder sb = new StringBuilder();
 
 			for (int i = 0; i < channelCount; i++)
 			{
-				sb.Append(getTrack(i));
+				sb.Append(getValue(i));
+				sb.Append(", ");
+			}
+
+			sb.Remove(sb.Length - 2, 2);
+
+			return sb.ToString();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return a comma separated string with any number of each channel.
+		/// The function is called once for each channel and returns what to
+		/// show for that channel.
+		/// This can be used for e.g. track or position list numbers
+		/// </summary>
+		/********************************************************************/
+		protected static string FormatChannelValues(int channelCount, Func<int, string> getValue)
+		{
+			StringBuilder sb = new StringBuilder();
+
+			for (int i = 0; i < channelCount; i++)
+			{
+				sb.Append(getValue(i));
 				sb.Append(", ");
 			}
 

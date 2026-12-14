@@ -5,7 +5,6 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
@@ -526,22 +525,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				if (IsVoiceMuted(voices[i]))
-					sb.Append("-, ");
-				else
-				{
-					sb.Append(voices[i].PositionList.Length);
-					sb.Append(", ");
-				}
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => IsVoiceMuted(voices[i]) ? "-" : voices[i].PositionList.Length.ToString());
 		}
 
 
@@ -553,22 +537,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				if (IsVoiceMuted(voices[i]))
-					sb.Append("-, ");
-				else
-				{
-					sb.Append(voices[i].PositionListIndex);
-					sb.Append(", ");
-				}
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => IsVoiceMuted(voices[i]) ? "-" : voices[i].PositionListIndex.ToString());
 		}
 
 
@@ -580,7 +549,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => IsVoiceMuted(voices[i]) ? "-" : voices[i].TrackNumber);
+			return FormatChannelValues(4, i => IsVoiceMuted(voices[i]) ? "-" : voices[i].TrackNumber.ToString());
 		}
 
 

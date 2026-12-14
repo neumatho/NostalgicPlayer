@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.RonKlaren.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
@@ -1836,17 +1835,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(voices[i].PositionList.Tracks.Length);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => voices[i].PositionList.Tracks.Length);
 		}
 
 
@@ -1858,17 +1847,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(voices[i].TrackListPosition);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => voices[i].TrackListPosition);
 		}
 
 
@@ -1880,7 +1859,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => voices[i].PositionList.Tracks[voices[i].TrackListPosition].TrackNumber);
+			return FormatChannelValues(4, i => voices[i].PositionList.Tracks[voices[i].TrackListPosition].TrackNumber);
 		}
 		#endregion
 	}

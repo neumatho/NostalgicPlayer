@@ -1327,7 +1327,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.PumaTracker
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => playingInfo.CurrentPosition < 0 ? (byte)0 : positions[playingInfo.CurrentPosition].VoicePosition[i].TrackNumber);
+			return FormatChannelValues(4, i => playingInfo.CurrentPosition < 0 ? (byte)0 : positions[playingInfo.CurrentPosition].VoicePosition[i].TrackNumber);
 		}
 
 

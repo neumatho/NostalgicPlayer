@@ -1109,17 +1109,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < channelCount; i++)
-			{
-				sb.Append(chan[i].RLoop + 1);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(channelCount, i => chan[i].RLoop + 1);
 		}
 
 
@@ -1131,17 +1121,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < channelCount; i++)
-			{
-				sb.Append(p[i].GetSeqPos());
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(channelCount, i => p[i].GetSeqPos());
 		}
 
 
@@ -1153,7 +1133,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(channelCount, i => p[i].GetPartNumber());
+			return FormatChannelValues(channelCount, i => p[i].GetPartNumber());
 		}
 		#endregion
 	}

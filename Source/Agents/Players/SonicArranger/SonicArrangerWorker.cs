@@ -2562,7 +2562,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => voices[i].StartTrackRow);
+			return FormatChannelValues(4, i => voices[i].StartTrackRow);
 		}
 
 

@@ -3621,7 +3621,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(channelNum, i => sequences[i, playingInfo.SongPos]);
+			return FormatChannelValues(channelNum, i => sequences[i, playingInfo.SongPos]);
 		}
 
 

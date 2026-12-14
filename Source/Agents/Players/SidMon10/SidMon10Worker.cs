@@ -1883,7 +1883,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon10
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => playingInfo.VoiceInfo[i].CurrentSequence.TrackNumber);
+			return FormatChannelValues(4, i => playingInfo.VoiceInfo[i].CurrentSequence.TrackNumber);
 		}
 		#endregion
 	}

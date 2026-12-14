@@ -2012,7 +2012,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => steps[i][playingInfo.BpStep].TrackNumber);
+			return FormatChannelValues(4, i => steps[i][playingInfo.BpStep].TrackNumber);
 		}
 		#endregion
 	}

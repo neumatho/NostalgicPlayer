@@ -547,7 +547,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 		{
 			byte[] tracks = decoder.GetPlayingTracks();
 
-			return FormatChannelTracks(tracks.Length, i => tracks[i] == 0 ? "-" : tracks[i]);
+			return FormatChannelValues(tracks.Length, i => tracks[i] == 0 ? "-" : tracks[i].ToString());
 		}
 		#endregion
 	}

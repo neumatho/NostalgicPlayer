@@ -1673,7 +1673,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalMugician
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(numberOfChannels, i =>
+			return FormatChannelValues(numberOfChannels, i =>
 			{
 				if ((currentModuleType == ModuleType.DigitalMugician) || (i < 3))
 					return currentSequence[i, playingInfo.CurrentPosition].TrackNumber;

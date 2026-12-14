@@ -1425,7 +1425,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FutureComposer
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => sequences[voiceData[i].SongPos].VoiceSeq[i].Pattern);
+			return FormatChannelValues(4, i => sequences[voiceData[i].SongPos].VoiceSeq[i].Pattern);
 		}
 		#endregion
 	}

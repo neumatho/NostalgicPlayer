@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.ActivisionPro.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
@@ -2455,17 +2454,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(voices[i].PositionList.Length / 2);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => voices[i].PositionList.Length / 2);
 		}
 
 
@@ -2477,9 +2466,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
+			return FormatChannelValues(4, i =>
 			{
 				int position = voices[i].PositionListPosition + 1;
 				if ((position % 2) != 0)
@@ -2491,13 +2478,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 				if (position < 0)
 					position = (voices[i].PositionList.Length / 2) - 1;
 
-				sb.Append(position);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+				return position;
+			});
 		}
 
 
@@ -2509,7 +2491,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => voices[i].TrackNumber >= 254 ? "-" : voices[i].TrackNumber);
+			return FormatChannelValues(4, i => voices[i].TrackNumber >= 254 ? "-" : voices[i].TrackNumber.ToString());
 		}
 		#endregion
 	}

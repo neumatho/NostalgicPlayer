@@ -2468,7 +2468,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(song.Channels, i => voices[i].Track);
+			return FormatChannelValues(song.Channels, i => voices[i].Track);
 		}
 		#endregion
 	}

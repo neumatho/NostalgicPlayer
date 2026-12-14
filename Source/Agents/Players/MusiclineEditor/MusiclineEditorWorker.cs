@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
@@ -788,9 +787,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < numberOfChannels; i++)
+			return FormatChannelValues(numberOfChannels, i =>
 			{
 				int length = currentSong.Sequences[i]
 					.Select((val, index) => new { val, index })
@@ -804,13 +801,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 				else
 					length++;
 
-				sb.Append(length);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+				return length;
+			});
 		}
 
 
@@ -822,17 +814,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < numberOfChannels; i++)
-			{
-				sb.Append(voices[i].TunePosition);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(numberOfChannels, i => voices[i].TunePosition);
 		}
 
 
@@ -844,7 +826,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(numberOfChannels, i => voices[i].PartNumber);
+			return FormatChannelValues(numberOfChannels, i => voices[i].PartNumber);
 		}
 		#endregion
 	}

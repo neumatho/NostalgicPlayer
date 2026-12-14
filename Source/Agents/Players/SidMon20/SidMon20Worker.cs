@@ -1640,7 +1640,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => playingInfo.VoiceInfo[i].SequenceList[playingInfo.CurrentPosition].TrackNumber);
+			return FormatChannelValues(4, i => playingInfo.VoiceInfo[i].SequenceList[playingInfo.CurrentPosition].TrackNumber);
 		}
 		#endregion
 	}

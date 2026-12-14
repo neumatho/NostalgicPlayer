@@ -924,7 +924,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(ModuleChannelCount, i => playingTracks[i]);
+			return FormatChannelValues(ModuleChannelCount, i => playingTracks[i]);
 		}
 		#endregion
 	}

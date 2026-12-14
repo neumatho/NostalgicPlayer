@@ -1477,17 +1477,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(playingInfo.VoiceInfo[i].VoiPat.TrackNumbers.Length - 1);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => playingInfo.VoiceInfo[i].VoiPat.TrackNumbers.Length - 1);
 		}
 
 
@@ -1499,18 +1489,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
+			return FormatChannelValues(4, i =>
 			{
 				int index = playingInfo.VoiceInfo[i].VoiPatIndex - 1;
-				sb.Append(index < 0 ? 0 : index);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+				return index < 0 ? 0 : index;
+			});
 		}
 
 
@@ -1522,7 +1505,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i =>
+			return FormatChannelValues(4, i =>
 			{
 				VoiceInfo voiceInfo = playingInfo.VoiceInfo[i];
 

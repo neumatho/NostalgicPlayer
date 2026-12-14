@@ -1317,17 +1317,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(positionLengths[currentSong, i]);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => positionLengths[currentSong, i]);
 		}
 
 
@@ -1339,17 +1329,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(channels[i].Position);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => channels[i].Position);
 		}
 
 
@@ -1361,7 +1341,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => channels[i].PositionTable[channels[i].Position]);
+			return FormatChannelValues(4, i => channels[i].PositionTable[channels[i].Position]);
 		}
 		#endregion
 	}

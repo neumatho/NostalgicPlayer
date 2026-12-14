@@ -9,7 +9,6 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
@@ -1090,17 +1089,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(channels[i].TrackLength);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => channels[i].TrackLength);
 		}
 
 
@@ -1112,17 +1101,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(channels[i].CurrentTrackPosition);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => channels[i].CurrentTrackPosition);
 		}
 
 
@@ -1134,14 +1113,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i =>
+			return FormatChannelValues(4, i =>
 			{
 				int index = channels[i].CurrentTrackPosition;
 				if (index < 0)
 					index = 0;
 
 				if (index < channels[i].Track.Length)
-					return channels[i].Track[index].BlockNumber;
+					return channels[i].Track[index].BlockNumber.ToString();
 
 				return "-";
 			});

@@ -793,7 +793,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl
 		{
 			ushort songPosition = player.SongPosition;
 
-			return FormatChannelTracks(4, i => moduleData.PositionList.Positions[i][songPosition].TrackNumber);
+			return FormatChannelValues(4, i => moduleData.PositionList.Positions[i][songPosition].TrackNumber);
 		}
 		#endregion
 	}

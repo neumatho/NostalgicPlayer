@@ -6,8 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.BenDaglish.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
@@ -2185,17 +2183,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(voices[i].PositionList.Length);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => voices[i].PositionList.Length);
 		}
 
 
@@ -2207,17 +2195,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < 4; i++)
-			{
-				sb.Append(voices[i].CurrentPosition);
-				sb.Append(", ");
-			}
-
-			sb.Remove(sb.Length - 2, 2);
-
-			return sb.ToString();
+			return FormatChannelValues(4, i => voices[i].CurrentPosition);
 		}
 
 
@@ -2229,7 +2207,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => voices[i].PlayingTrack);
+			return FormatChannelValues(4, i => voices[i].PlayingTrack);
 		}
 		#endregion
 	}

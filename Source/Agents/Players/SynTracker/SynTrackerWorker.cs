@@ -512,7 +512,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelTracks(4, i => voices[i].TrackNumber);
+			return FormatChannelValues(4, i => voices[i].TrackNumber);
 		}
 
 
