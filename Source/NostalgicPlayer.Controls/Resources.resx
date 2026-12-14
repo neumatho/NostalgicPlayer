@@ -180,10 +180,10 @@
   <data name="IDS_THEME_DARK_DESCRIPTION" xml:space="preserve">
     <value>A dark theme with neutral gray colors and a blue accent. For those who like it dark.</value>
   </data>
-  <data name="IDS_THEME_PURPLE_NAME" xml:space="preserve">
-    <value>Purple</value>
+  <data name="IDS_THEME_PURPLEDELIGHT_NAME" xml:space="preserve">
+    <value>Purple Delight</value>
   </data>
-  <data name="IDS_THEME_PURPLE_DESCRIPTION" xml:space="preserve">
+  <data name="IDS_THEME_PURPLEDELIGHT_DESCRIPTION" xml:space="preserve">
     <value>This wonderful theme was created just to have some other colors while development the new themed controls.</value>
   </data>
   <data name="IDS_THEME_STANDARD_NAME" xml:space="preserve">

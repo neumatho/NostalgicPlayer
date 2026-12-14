@@ -15,7 +15,7 @@ using Polycode.NostalgicPlayer.Controls.Theme.Desert;
 using Polycode.NostalgicPlayer.Controls.Theme.Forest;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.MidnightSteel;
-using Polycode.NostalgicPlayer.Controls.Theme.Purple;
+using Polycode.NostalgicPlayer.Controls.Theme.PurpleDelight;
 using Polycode.NostalgicPlayer.Controls.Theme.RedChiliPepper;
 using Polycode.NostalgicPlayer.Controls.Theme.Standard;
 using Polycode.NostalgicPlayer.Controls.Theme.Sunrise;
@@ -32,7 +32,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		private readonly ITheme[] embeddedThemes =
 		[
 			new StandardTheme(),
-			new PurpleTheme(),
+			new PurpleDelightTheme(),
 			new BubblegumTheme(),
 			new DesertTheme(),
 			new MidnightSteelTheme(),
