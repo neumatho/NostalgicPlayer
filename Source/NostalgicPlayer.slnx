@@ -154,6 +154,9 @@
     <Project Path="Agents/Players/QuadraComposer/QuadraComposer.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>
+    <Project Path="Agents/Players/RichardJoseph/RichardJoseph.csproj" Id="d916df7b-8375-4293-8cd4-3b4997ba81ce">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
     <Project Path="Agents/Players/RonKlaren/RonKlaren.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>

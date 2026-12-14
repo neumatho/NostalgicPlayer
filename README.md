@@ -206,6 +206,7 @@ Modules in all supported formats can be found on my homepage at https://nostalgi
 | Pygmy Packer | .pyg | ProWizard | ModTracker |
 | Quadra Composer | .emod | | Quadra Composer |
 | Real Tracker | .rtm | | Xmp |
+| Richard Joseph | .rjp / .sng | | Richard Joseph |
 | RIFF-WAVE (ADPCM) | .wav | | Sample |
 | RIFF-WAVE (IEEE Float) | .wav | | Sample |
 | RIFF-WAVE (PCM) | .wav | | Sample |
