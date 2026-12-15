@@ -1253,7 +1253,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Libs.Emu8950
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		private uint32_t _Pd(c_int phase)
 		{
+#pragma warning disable CS0162 // Unreachable code detected
 			return (uint32_t)((PG_BITS < 10) ? (phase >> (10 - PG_BITS)) : (phase << (PG_BITS - 10)));
+#pragma warning restore CS0162 // Unreachable code detected
 		}
 
 
