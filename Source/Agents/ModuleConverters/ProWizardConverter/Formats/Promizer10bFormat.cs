@@ -8,9 +8,9 @@ using Polycode.NostalgicPlayer.Kit.Streams;
 namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Formats
 {
 	/// <summary>
-	/// Promizer 1.0c
+	/// Promizer 1.0b
 	/// </summary>
-	internal class Promizer10Format : Promizer1xFormatBase
+	internal class Promizer10bFormat : Promizer1xFormatBase
 	{
 		#region ModuleConverterAgentBase implementation
 		/********************************************************************/
@@ -19,7 +19,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 		/// string, the agent name will be used
 		/// </summary>
 		/********************************************************************/
-		public override string OriginalFormat => Resources.IDS_PROWIZ_NAME_AGENT24;
+		public override string OriginalFormat => Resources.IDS_PROWIZ_NAME_AGENT72;
 		#endregion
 
 		#region ProWizardConverterWorkerBase implementation
@@ -30,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 		/********************************************************************/
 		protected override bool CheckModule(ModuleStream moduleStream)
 		{
-			return CheckForPromizerFormat(moduleStream) == 10;
+			return CheckForPromizerFormat(moduleStream) == PromizerFormat.V10b;
 		}
 		#endregion
 
@@ -44,9 +44,9 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 		{
 			return new Offsets
 			{
-				Offset1 = 0x1168,
-				Offset2 = 0x116c,
-				Offset3 = 0x1164
+				Offset1 = 0x1182,
+				Offset2 = 0x1186,
+				Offset3 = 0x117e
 			};
 		}
 		#endregion

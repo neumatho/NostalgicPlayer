@@ -12,7 +12,7 @@ using Polycode.NostalgicPlayer.Kit.Streams;
 namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Formats
 {
 	/// <summary>
-	/// Promizer base class for version 1.0c and 1.8a
+	/// Promizer base class for version 1.0b, 1.0c and 1.8a
 	/// </summary>
 	internal abstract class Promizer1xFormatBase : Promizer01Format
 	{
@@ -27,6 +27,14 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 
 		private byte numberOfPositions;
 		private byte[] positionList;
+
+		protected enum PromizerFormat
+		{
+			Unknown,
+			V10b,
+			V10c,
+			V18a
+		}
 
 		#region ProWizardConverterWorkerBase implementation
 		/********************************************************************/
@@ -189,24 +197,28 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 		/// its version. -1 for unknown
 		/// </summary>
 		/********************************************************************/
-		protected int CheckForPromizerFormat(ModuleStream moduleStream)
+		protected PromizerFormat CheckForPromizerFormat(ModuleStream moduleStream)
 		{
 			if (moduleStream.Length < 0x1168)
-				return -1;
+				return PromizerFormat.Unknown;
 
 			// Check some of the code
 			moduleStream.Seek(14, SeekOrigin.Begin);
 			if (moduleStream.Read_B_UINT32() != 0x48e780c0)
-				return -1;
+				return PromizerFormat.Unknown;
 
-			// Is it module 1.0 or 1.8?
-			int formatVersion;
+			// Is it module 1.0b, 1.0c or 1.8a?
+			PromizerFormat formatVersion;
 
 			moduleStream.Seek(21, SeekOrigin.Begin);
-			if (moduleStream.Read_UINT8() == 0xce)
-				formatVersion = 10;
+			byte versionByte = moduleStream.Read_UINT8();
+
+			if (versionByte == 0xe8)
+				formatVersion = PromizerFormat.V10b;
+			else if (versionByte == 0xce)
+				formatVersion = PromizerFormat.V10c;
 			else
-				formatVersion = 18;
+				formatVersion = PromizerFormat.V18a;
 
 			uint baseOffset = GetOffsets().Offset3;
 
@@ -222,7 +234,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 
 				// Check volume & fine tune
 				if ((moduleStream.Read_UINT8() > 0x0f) || (moduleStream.Read_UINT8() > 0x40))
-					return -1;
+					return PromizerFormat.Unknown;
 
 				// Check sample size
 				if (temp != 0)
@@ -231,7 +243,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 
 					// Check loop
 					if ((moduleStream.Read_B_UINT16() + moduleStream.Read_B_UINT16()) > temp)
-						return -1;
+						return PromizerFormat.Unknown;
 				}
 				else
 					moduleStream.Seek(4, SeekOrigin.Current);
@@ -242,7 +254,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 			uint temp1 = moduleStream.Read_B_UINT32();
 
 			if ((baseOffset + temp1 + 4 + samplesSize) > (moduleStream.Length + MaxNumberOfMissingBytes))
-				return -1;
+				return PromizerFormat.Unknown;
 
 			return formatVersion;
 		}

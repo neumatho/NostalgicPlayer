@@ -19,7 +19,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources {
@@ -739,6 +739,15 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A module packer created by Frank Hülsmann (MC68000) of the demo group Tech..
+        /// </summary>
+        internal static string IDS_PROWIZ_DESCRIPTION_AGENT72 {
+            get {
+                return ResourceManager.GetString("IDS_PROWIZ_DESCRIPTION_AGENT72", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A module packer created by Charlet Franck..
         /// </summary>
         internal static string IDS_PROWIZ_DESCRIPTION_AGENT8 {
@@ -1383,6 +1392,15 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter {
         internal static string IDS_PROWIZ_NAME_AGENT71 {
             get {
                 return ResourceManager.GetString("IDS_PROWIZ_NAME_AGENT71", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Promizer 1.0b.
+        /// </summary>
+        internal static string IDS_PROWIZ_NAME_AGENT72 {
+            get {
+                return ResourceManager.GetString("IDS_PROWIZ_NAME_AGENT72", resourceCulture);
             }
         }
         

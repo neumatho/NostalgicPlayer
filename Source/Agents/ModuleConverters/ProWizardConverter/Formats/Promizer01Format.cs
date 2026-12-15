@@ -16,7 +16,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 	/// </summary>
 	internal class Promizer01Format : ProWizardConverterWorker31SamplesBase
 	{
-		protected byte[] fineTunes;
+		private byte[] fineTunes;
 
 		private ushort realNumberOfPatterns;
 
@@ -132,7 +132,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 			}
 
 			// Check the module length
-			if ((0x2fe + numberOfPatterns * 1024 + samplesSize) > (moduleStream.Length + MaxNumberOfMissingBytes))
+			if ((0x2fe + (numberOfPatterns * 1024) + samplesSize) > (moduleStream.Length + MaxNumberOfMissingBytes))
 				return false;
 
 			return true;

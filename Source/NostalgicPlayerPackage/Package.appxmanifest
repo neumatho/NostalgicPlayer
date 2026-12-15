@@ -516,8 +516,9 @@
             <uap:SupportedFileTypes>
               <uap:FileType ContentType="audio/x-pm10">.pm1</uap:FileType>
               <uap:FileType ContentType="audio/x-pm10">.pm10</uap:FileType>
+              <uap:FileType ContentType="audio/x-pm10">.pm10b</uap:FileType>
             </uap:SupportedFileTypes>
-            <uap:DisplayName>Promizer 1.0c</uap:DisplayName>
+            <uap:DisplayName>Promizer 1.0b/c</uap:DisplayName>
           </uap:FileTypeAssociation>
         </uap:Extension>
         <uap:Extension Category="windows.fileTypeAssociation">

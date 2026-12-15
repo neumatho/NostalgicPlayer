@@ -30,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Form
 		/********************************************************************/
 		protected override bool CheckModule(ModuleStream moduleStream)
 		{
-			return CheckForPromizerFormat(moduleStream) == 18;
+			return CheckForPromizerFormat(moduleStream) == PromizerFormat.V18a;
 		}
 		#endregion
 

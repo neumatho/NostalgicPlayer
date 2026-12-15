@@ -579,4 +579,10 @@ This is a group on the Atari, so the format can contains either 4 or 8 channels 
   <data name="IDS_PROWIZ_THEPLAYER_PACKED" xml:space="preserve">
     <value> (Compressed)</value>
   </data>
+  <data name="IDS_PROWIZ_NAME_AGENT72" xml:space="preserve">
+    <value>Promizer 1.0b</value>
+  </data>
+  <data name="IDS_PROWIZ_DESCRIPTION_AGENT72" xml:space="preserve">
+    <value>A module packer created by Frank Hülsmann (MC68000) of the demo group Tech.</value>
+  </data>
 </root>

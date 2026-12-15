@@ -95,6 +95,8 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter
 		private static readonly Guid agent70Id = Guid.Parse("4C0049C7-9B3C-4D84-A47B-EC6A1B51A66E");
 		private static readonly Guid agent71Id = Guid.Parse("750B008B-D8B0-4221-A9C9-9A096BFFEE19");
 
+		private static readonly Guid agent72Id = Guid.Parse("A06A5A0D-08F6-4610-B4F9-8B0B8F44AAE8");
+
 		#region IAgent implementation
 		/********************************************************************/
 		/// <summary>
@@ -202,7 +204,10 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter
 
 			// These formats are from LibXmp
 			new AgentSupportInfo(Resources.IDS_PROWIZ_NAME_AGENT70, Resources.IDS_PROWIZ_DESCRIPTION_AGENT70, agent70Id),
-			new AgentSupportInfo(Resources.IDS_PROWIZ_NAME_AGENT71, Resources.IDS_PROWIZ_DESCRIPTION_AGENT71, agent71Id)
+			new AgentSupportInfo(Resources.IDS_PROWIZ_NAME_AGENT71, Resources.IDS_PROWIZ_DESCRIPTION_AGENT71, agent71Id),
+
+			// These formats are implemented by myself
+			new AgentSupportInfo(Resources.IDS_PROWIZ_NAME_AGENT72, Resources.IDS_PROWIZ_DESCRIPTION_AGENT72, agent72Id)
 		];
 
 
@@ -285,7 +290,7 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter
 				return new Promizer01Format();
 
 			if (typeId == agent24Id)
-				return new Promizer10Format();
+				return new Promizer10cFormat();
 
 			if (typeId == agent25Id)
 				return new Promizer18Format();
@@ -429,6 +434,10 @@ namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter
 
 			if (typeId == agent71Id)
 				return new MagneticFieldsPackerFormat();
+
+			// These formats are implemented by myself
+			if (typeId == agent72Id)
+				return new Promizer10bFormat();
 
 			return null;
 		}

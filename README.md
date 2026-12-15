@@ -191,6 +191,7 @@ Modules in all supported formats can be found on my homepage at https://nostalgi
 | Poly Tracker | .ptm | | Xmp |
 | Power Music | .pm | ProWizard | ModTracker |
 | Promizer 0.1 | .pm0 / .pm01 | ProWizard | ModTracker |
+| Promizer 1.0b | .pm1 / .pm10b | ProWizard | ModTracker |
 | Promizer 1.0c | .pm1 / .pm10 | ProWizard | ModTracker |
 | Promizer 1.8a | .pmz | ProWizard | ModTracker |
 | Promizer 2.0 | .pm2 / .pm20 | ProWizard | ModTracker |
