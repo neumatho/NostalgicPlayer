@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Polycode.NostalgicPlayer.Kit.Utility;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
@@ -79,7 +80,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer.Contain
 			VoiceInfo clone = (VoiceInfo)MemberwiseClone();
 
 			clone.AudioBuffer = ArrayHelper.CloneArray(AudioBuffer);
-			clone.Stack = new Stack<object>(Stack);
+			clone.Stack = new Stack<object>(Stack.Reverse());
 
 			return clone;
 		}

@@ -45,7 +45,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FaceTheMusic.Containers
 
 			// Make sure the cloned stack has the elements in same order as the original stack
 			// and each element is a clone
-			PatternLoopStack = new Stack<PatternLoopInfo>(PatternLoopStack.Reverse().Select(x => x.MakeDeepClone()));
+			clone.PatternLoopStack = new Stack<PatternLoopInfo>(PatternLoopStack.Reverse().Select(x => x.MakeDeepClone()));
 
 			return clone;
 		}

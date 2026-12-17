@@ -4,6 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 using Polycode.NostalgicPlayer.Agent.Player.SoundControl.Containers;
 using Polycode.NostalgicPlayer.Kit.Utility;
 
@@ -61,7 +62,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players.Containers
 		{
 			VoiceInfo40_50 clone = (VoiceInfo40_50)MemberwiseClone();
 
-			clone.RepeatListStack = new Stack<int>(RepeatListStack);
+			clone.RepeatListStack = new Stack<int>(RepeatListStack.Reverse());
 			clone.RepeatListValues = ArrayHelper.CloneArray(RepeatListValues);
 
 			return clone;

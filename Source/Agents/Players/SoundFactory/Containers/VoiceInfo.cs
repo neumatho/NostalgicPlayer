@@ -4,6 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Collections.Generic;
+using System.Linq;
 using Polycode.NostalgicPlayer.Kit.Utility;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
@@ -77,7 +78,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory.Containers
 		{
 			VoiceInfo clone = (VoiceInfo)MemberwiseClone();
 
-			clone.Stack = new Stack<uint>(Stack);
+			clone.Stack = new Stack<uint>(Stack.Reverse());
 			clone.PhasingBuffer = ArrayHelper.CloneArray(PhasingBuffer);
 
 			return clone;
