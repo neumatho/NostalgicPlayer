@@ -14,56 +14,56 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph.Containers
 	{
 		public int ChannelNumber { get; set; }
 
-		public bool Enabled { get; set; }//XX bit 0-3 in global 2c + 5b
+		public bool Enabled { get; set; }
 
 		public byte[] PositionList { get; set; }
-		public int PositionListIndex { get; set; }//XX 4e
+		public int PositionListIndex { get; set; }
 
 		public byte TrackNumber { get; set; }
 		public byte[] Track { get; set; }
-		public int TrackIndex { get; set; }//XX 52
+		public int TrackIndex { get; set; }
 
-		public byte Speed { get; set; }//XX 56
-		public byte SpeedCounter { get; set; }//XX 57
-		public byte NoteLengthInRows { get; set; }//XX 58
-		public byte RowCounter { get; set; }//XX 59
+		public byte Speed { get; set; }
+		public byte SpeedCounter { get; set; }
+		public byte NoteLengthInRows { get; set; }
+		public byte RowCounter { get; set; }
 
-		public bool SetDma { get; set; }//XX 38
-		public bool SetLoop { get; set; }//XX 39
-		public byte SampleNumber { get; set; }//XX 5a
-		public Sample Sample { get; set; }//XX 4a
-		public uint SampleStart { get; set; }//XX 4
-		public ushort LoopStart { get; set; }//XX 16
-		public ushort LoopLength { get; set; }//XX 18
+		public bool SetDma { get; set; }
+		public bool SetLoop { get; set; }
+		public byte SampleNumber { get; set; }
+		public Sample Sample { get; set; }
+		public uint SampleStart { get; set; }
+		public ushort LoopStart { get; set; }
+		public ushort LoopLength { get; set; }
 
-		public ushort BasicPeriod { get; set; }//XX 34
-		public ushort CurrentPeriod { get; set; }//XX 36
+		public ushort BasicPeriod { get; set; }
+		public ushort CurrentPeriod { get; set; }
 
-		public short ChannelVolume { get; set; }//XX 30
-		public short WorkVolume { get; set; }//XX 32
+		public short ChannelVolume { get; set; }
+		public short WorkVolume { get; set; }
 
-		public Envelope Envelope { get; set; }//XX 10
-		public sbyte EnvelopeState { get; set; }//XX 3a
-		public sbyte EnvelopeDelta { get; set; }//XX 3b
-		public byte EnvelopeCounter { get; set; }//XX 3c
-		public byte EnvelopeDuration { get; set; }//XX 3d
-		public byte EnvelopeDestination { get; set; }//XX 3e
-		public byte CurrentEnvelopeValue { get; set; }//XX 3f
+		public Envelope Envelope { get; set; }
+		public sbyte EnvelopeState { get; set; }
+		public sbyte EnvelopeDelta { get; set; }
+		public byte EnvelopeCounter { get; set; }
+		public byte EnvelopeDuration { get; set; }
+		public byte EnvelopeDestination { get; set; }
+		public byte CurrentEnvelopeValue { get; set; }
 
-		public uint VibratoStart { get; set; }//XX 8
-		public ushort VibratoLoopStart { get; set; }//XX 1a
-		public uint VibratoEndPosition { get; set; }//XX 1c
-		public uint VibratoPosition { get; set; }//XX 20
+		public uint VibratoStart { get; set; }
+		public ushort VibratoLoopStart { get; set; }
+		public uint VibratoEndPosition { get; set; }
+		public uint VibratoPosition { get; set; }
 
-		public uint TremoloStart { get; set; }//XX 12
-		public ushort TremoloLoopStart { get; set; }//XX 24
-		public uint TremoloEndPosition { get; set; }//XX 26
-		public uint TremoloPosition { get; set; }//XX 2a
+		public uint TremoloStart { get; set; }
+		public ushort TremoloLoopStart { get; set; }
+		public uint TremoloEndPosition { get; set; }
+		public uint TremoloPosition { get; set; }
 
-		public bool PortamentoSet { get; set; }//XX 41
-		public byte PortamentoCounter { get; set; }//XX 40
-		public int PortamentoDelta { get; set; }//XX 42
-		public int PortamentoAccumulator { get; set;}//XX 46
+		public bool PortamentoSet { get; set; }
+		public byte PortamentoCounter { get; set; }
+		public int PortamentoDelta { get; set; }
+		public int PortamentoAccumulator { get; set;}
 
 		/********************************************************************/
 		/// <summary>

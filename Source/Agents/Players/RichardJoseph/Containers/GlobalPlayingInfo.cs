@@ -12,9 +12,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph.Containers
 	/// </summary>
 	internal class GlobalPlayingInfo : IDeepCloneable<GlobalPlayingInfo>
 	{
-		public ushort SpeedFlag { get; set; }//XX 22
-		public byte ExtraTick { get; set; }//XX 24
-		public bool HalfSpeed { get; set; }//XX 25
+		public ushort SpeedFlag { get; set; }
+		public byte ExtraTick { get; set; }
+		public bool HalfSpeed { get; set; }
 
 		/********************************************************************/
 		/// <summary>
