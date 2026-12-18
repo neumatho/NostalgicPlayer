@@ -130,7 +130,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/********************************************************************/
 		private IModuleData GetStructure(byte offset)
 		{
-			return currentSong.Data[offset];
+			return subSongs[currentSong].Data[offset];
 		}
 
 
@@ -654,9 +654,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		{
 			for (;;)
 			{
-				TimeSpan? currentTime = GetCurrentTime();
-				if (currentTime.HasValue && !trackTimes[voiceInfo.ChannelNumber].ContainsKey(voiceInfo.TrackPosition))
-					trackTimes[voiceInfo.ChannelNumber][voiceInfo.TrackPosition] = currentTime.Value;
+				if (voiceInfo.Stack.Count == 0)
+				{
+					TimeSpan? currentTime = GetCurrentTime();
+					if (currentTime.HasValue && !trackTimes[currentSong, voiceInfo.ChannelNumber].ContainsKey(voiceInfo.TrackPosition))
+						trackTimes[currentSong, voiceInfo.ChannelNumber][voiceInfo.TrackPosition] = currentTime.Value;
+				}
 
 				byte[] track = voiceInfo.Track.Track;
 				byte cmd = track[voiceInfo.TrackPosition++];
@@ -1055,7 +1058,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			allVoicesTaken <<= 1;
 			allVoicesTaken |= 1;
 
-			voiceInfo.RestartTime = trackTimes[voiceInfo.ChannelNumber][voiceInfo.TrackPosition];
+			voiceInfo.RestartTime = trackTimes[currentSong, voiceInfo.ChannelNumber][voiceInfo.TrackPosition];
 		}
 
 

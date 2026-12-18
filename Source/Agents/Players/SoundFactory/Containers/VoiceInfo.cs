@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Polycode.NostalgicPlayer.Kit.Utility;
@@ -16,6 +17,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory.Containers
 	internal class VoiceInfo : IDeepCloneable<VoiceInfo>
 	{
 		public int ChannelNumber { get; set; }
+		public TimeSpan? RestartTime { get; set; }
 
 		public bool VoiceEnabled { get; set; }
 

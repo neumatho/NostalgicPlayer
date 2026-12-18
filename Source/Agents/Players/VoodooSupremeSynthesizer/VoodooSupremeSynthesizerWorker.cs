@@ -27,11 +27,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		private int numberOfSamples;
 		private int numberOfWaveforms;
 
-		private SongInfo currentSong;
+		private int currentSong;
 		private VoiceInfo[] voices;
 		private PaulaChannel[] channels;
 
-		private Dictionary<int, TimeSpan>[] trackTimes;
+		private Dictionary<int, TimeSpan>[,] trackTimes;
 		private bool endReached;
 
 		#region Identify
@@ -92,7 +92,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			numberOfSamples = allSamples.OfType<Sample>().Count();
 			numberOfWaveforms = allSamples.Length - numberOfSamples;
 
-			trackTimes = ArrayHelper.InitializeArray<Dictionary<int, TimeSpan>>(4);
+			trackTimes = ArrayHelper.Initialize2DArray<Dictionary<int, TimeSpan>>(subSongs.Length, 4);
 
 			return true;
 		}
@@ -320,7 +320,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/********************************************************************/
 		private void InitializeSound(int subSong)
 		{
-			currentSong = subSongs[subSong];
+			currentSong = subSong;
+			SongInfo song = subSongs[subSong];
 
 			voices = new VoiceInfo[4];
 			channels = new PaulaChannel[4];
@@ -341,7 +342,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 					AudioBuffer = ArrayHelper.Initialize2Arrays<sbyte>(2, 32),
 					UseAudioBuffer = 0,
 
-					Track = currentSong.Tracks[i],
+					Track = song.Tracks[i],
 					TrackPosition = 0,
 					TickCounter = 1,
 

@@ -26,8 +26,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory.Containers
 
 		public byte RequestCounter { get; set; }
 
-		public HashSet<uint> TakenOpcodes { get; set; }
-
 		/********************************************************************/
 		/// <summary>
 		/// Make a deep copy of the current object
@@ -52,8 +50,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory.Containers
 						clone.SoundTable[i] = clonedInstrument;
 				}
 			}
-
-			clone.TakenOpcodes = new HashSet<uint>(TakenOpcodes);
 
 			return clone;
 		}

@@ -27,12 +27,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 
 		private SortedDictionary<uint, Instrument> originalInstruments;
 
-		private SongInfo currentSongInfo;
+		private int currentSong;
 
 		private GlobalPlayingInfo playingInfo;
 		private VoiceInfo[] voices;
 
-		private Dictionary<uint, TimeSpan> opcodeTimes;
+		private Dictionary<uint, TimeSpan>[,] opcodeTimes;
 
 		#region Identify
 		/********************************************************************/
@@ -139,7 +139,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 			if (!base.InitPlayer(out errorMessage))
 				return false;
 
-			opcodeTimes = new Dictionary<uint, TimeSpan>();
+			opcodeTimes = ArrayHelper.Initialize2DArray<Dictionary<uint, TimeSpan>>(songInfoList.Length, 4);
 
 			FindSamples();
 
@@ -424,7 +424,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/********************************************************************/
 		private void InitializeSound(int subSong)
 		{
-			currentSongInfo = songInfoList[subSong];
+			currentSong = subSong;
+			SongInfo songInfo = songInfoList[subSong];
 
 			playingInfo = new GlobalPlayingInfo
 			{
@@ -439,8 +440,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 				FadeOutSpeed = 0,
 
 				RequestCounter = 0,
-
-				TakenOpcodes = new HashSet<uint>()
 			};
 
 			// Set default instrument in sound bank
@@ -455,11 +454,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 				voices[i] = new VoiceInfo
 				{
 					ChannelNumber = i,
+					RestartTime = null,
 
-					VoiceEnabled = (currentSongInfo.EnabledChannels & (1 << i)) != 0,
+					VoiceEnabled = (songInfo.EnabledChannels & (1 << i)) != 0,
 
-					StartPosition = currentSongInfo.OpcodeStartOffsets[i],
-					CurrentPosition = currentSongInfo.OpcodeStartOffsets[i],
+					StartPosition = songInfo.OpcodeStartOffsets[i],
+					CurrentPosition = songInfo.OpcodeStartOffsets[i],
 
 					CurrentInstrument = 0,
 
@@ -520,8 +520,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/********************************************************************/
 		private void Cleanup()
 		{
-			currentSongInfo = null;
-
 			playingInfo = null;
 			voices = null;
 
@@ -1060,11 +1058,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 
 			do
 			{
-				playingInfo.TakenOpcodes.Add(voiceInfo.CurrentPosition);
-
-				TimeSpan? currentTime = GetCurrentTime();
-				if (currentTime.HasValue)
-					opcodeTimes[voiceInfo.CurrentPosition] = currentTime.Value;
+				if (voiceInfo.Stack.Count == 0)
+				{
+					TimeSpan? currentTime = GetCurrentTime();
+					if (currentTime.HasValue && !opcodeTimes[currentSong, voiceInfo.ChannelNumber].ContainsKey(voiceInfo.CurrentPosition))
+						opcodeTimes[currentSong, voiceInfo.ChannelNumber][voiceInfo.CurrentPosition] = currentTime.Value;
+				}
 
 				opcode = FetchCode(voiceInfo);
 
@@ -1120,9 +1119,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 						{
 							DoOpcodeGoto(voiceInfo);
 
-							if (playingInfo.TakenOpcodes.Contains(voiceInfo.CurrentPosition))
-								EndChannel(voiceInfo.ChannelNumber);
-
+							EndChannel(voiceInfo);
 							break;
 						}
 
@@ -1159,7 +1156,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 						{
 							DoOpcodeLoop(voiceInfo);
 
-							EndChannel(voiceInfo.ChannelNumber);
+							EndChannel(voiceInfo);
 							break;
 						}
 
@@ -2288,19 +2285,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// Tell NostalgicPlayer that the given channel has ended
 		/// </summary>
 		/********************************************************************/
-		private void EndChannel(int channelNumber)
+		private void EndChannel(VoiceInfo voiceInfo)
 		{
-			OnEndReached(channelNumber);
+			voiceInfo.RestartTime = opcodeTimes[currentSong, voiceInfo.ChannelNumber][voiceInfo.CurrentPosition];
+
+			OnEndReached(voiceInfo.ChannelNumber);
 
 			if (HasEndReached)
-			{
-				long restartTime = long.MaxValue;
-
-				for (int i = 0; i < 4; i++)
-					restartTime = Math.Min(restartTime, opcodeTimes[voices[i].CurrentPosition].Ticks);
-
-				SetRestartTime(new TimeSpan(restartTime));
-			}
+				SetRestartTime(voices.Select(x => x.RestartTime).Min()!.Value);
 		}
 		#endregion
 	}
