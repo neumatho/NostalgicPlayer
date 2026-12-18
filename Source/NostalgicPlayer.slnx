@@ -88,6 +88,10 @@
     <Project Path="Agents/Players/FFmpeg/FFmpeg.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>
+    <Project Path="Agents/Players/FollinPlayerII/FollinPlayerII.csproj" Id="bf974a7c-30dc-4707-a969-a410ad249f18">
+      <BuildType Solution="Package|ARM64" Project="Debug" />
+      <BuildType Solution="Package|x64" Project="Release" />
+    </Project>
     <Project Path="Agents/Players/Fred/Fred.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>

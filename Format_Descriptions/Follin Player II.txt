@@ -1,0 +1,585 @@
+===============================================================================
+ TIM FOLIN MODULE FORMAT  -  as understood by apTimFolin.library 3.1
+ (Original player by Tim Folin & Mike D., APlayer adaptation by Tax, 1995)
+===============================================================================
+
+This document is reverse-engineered from the APlayer replay source
+(apTimFolinLibrary.S) and checked against two real modules:
+
+  TF.Puzznic                 75033 bytes   container format A (Amiga)
+  TF.Ghouls_n_Ghosts_Final   25010 bytes   container format B (Amiga, raw data)
+
+All values are big-endian (Motorola 68000). Byte offsets are hexadecimal.
+"Absolute address" means an address in the ORIGINAL machine's memory, i.e.
+the address the data was linked to in the game. All such addresses must be
+relocated before use (see section 2).
+
+Fields that are not used by the replay code are marked UNKNOWN or UNUSED.
+Descriptions of those fields are guesses, not facts.
+
+
+-------------------------------------------------------------------------------
+ 1. OVERVIEW
+-------------------------------------------------------------------------------
+
+A module is a memory dump of the music driver data from a game. Somewhere in
+the file there is a DATA BLOCK (called "adr" in the player). It holds the
+subsong table, the instrument table pointers and some other tables. The
+sequences and instruments follow it. All pointers are absolute addresses
+from the original game.
+
+There are two container variants. They differ only in how the start of the
+data block and the relocation delta are found. The data block itself has the
+same layout in both. In both cases the data block is preceded by a 16-bit
+marker word, $1010 or $1012.
+
+
+-------------------------------------------------------------------------------
+ 2. CONTAINER FORMATS AND RELOCATION
+-------------------------------------------------------------------------------
+
+Two values are calculated at init:
+
+  adr    = address of the data block in memory
+  offset = relocation delta (signed long)
+           real address = original absolute address + offset
+
+2.1  Format A - Amiga module with jump table
+--------------------------------------------
+
+  File offset  Size     Contents
+  -----------  -------  ------------------------------------------------------
+  $000         6 x 6    Six "JMP abs.l" instructions (opcode $4EF9 + long).
+                        The jump table of the original driver.
+  $002         long     Target of the first JMP. This is the original absolute
+                        address of file offset $000 (Puzznic: $0000FF00).
+  $02A         long     Target of the sixth JMP. In Puzznic it is $FFA0, i.e.
+                        file start + $A0. The player has a commented-out check
+                        for this ($2C - $02 == $A0).
+  $024..$42F   -        Rest of the original driver area. In Puzznic it is all
+                        zeros, so the code itself has been stripped.
+  $430         word     Marker $1010 / $1012 (Puzznic: $1012)
+  $432         -        DATA BLOCK (adr)
+
+  Detection : $4EF9 at file offsets $00, $06, $0C, $12, $18 and $1E.
+  Delta     : offset = (load address of file) - long at file+$02
+  adr       = load address of file + $432
+
+2.2  Format B - raw data, optionally with a $601A header
+---------------------------------------------------------
+
+  File offset  Size     Contents
+  -----------  -------  ------------------------------------------------------
+  $000         28       OPTIONAL 28-byte header. Present if the file
+                        starts with $601A. Skipped completely.
+                        $601A is the GEMDOS executable header layout
+                        (also used by some cross-development tools). It
+                        says nothing about the target machine: the GnG
+                        module is the Amiga music, and its instruments
+                        are Amiga IFF 8SVX samples.
+  +$00         word     Marker $1010 / $1012 (GnG: $1010 at file $1C)
+  +$02         -        DATA BLOCK (adr)  (GnG: file offset $1E)
+
+  Detection : marker word = $1010 or $1012, AND the four longs at
+              adr+$04, adr+$08, adr+$0C, adr+$10 are equal. These are
+              subsong 0's channel pointers. Subsong 0 is a dummy "silence"
+              song in which all channels share one sequence.
+  Delta     : The file is searched (from adr, in steps of 2 bytes) for the
+              byte pattern
+
+                  $81 $04 $32 $02 $8F $00
+
+              This is the silence sequence itself (set instrument 4, note
+              $32 for 2 frames, stop channel). Its real position is known
+              now, so:
+
+                  offset = (address where pattern was found) - long at adr+4
+
+              GnG: pattern at file $6084, adr+4 = $8068
+                   -> original address of file+0 = $1FE4.
+
+  Note: The format A detection does not use this pattern, but format A
+  modules also contain it (Puzznic: file $C3A8), so the method would work
+  for them too.
+
+2.3  Converting an absolute address to a file offset
+----------------------------------------------------
+Every address stored in the file is an original absolute address. To find
+the data in the file, first calculate BASE. BASE is the original address of
+file offset $000, i.e. the address the first byte of the file had in the
+game:
+
+  Format A:  BASE = long at file offset $002
+             (the target of the first JMP)
+
+  Format B:  BASE = long at adr+$004  -  P
+             where P = file offset of the pattern $81 $04 $32 $02 $8F $00
+             and adr+$004 is the first channel pointer of subsong 0.
+             Note: adr and P are FILE OFFSETS here. If the file has the
+             $601A header, the header is counted too (BASE is relative to
+             the first byte of the file, not to the data block).
+
+Then, for any absolute address A taken from the file:
+
+  file offset = A - BASE
+
+If the result is negative or not smaller than the file size, the address
+points outside the module. This is normal for e.g. the JMP targets in format
+A, which point into game code that is not in the file.
+
+The rule is the same for all addresses: subsong pointers, instrument table
+pointers, the entries inside the instrument tables, gosub/jump targets in
+sequences and the sound effect list. It only holds for the file as it is on
+disk. After InitPlayer, the longs listed in 2.4 have been relocated in
+memory and are real addresses instead.
+
+Relation to the player's "offset":
+  offset      = load address of file - BASE
+  real address = A + offset = load address of file + (A - BASE)
+
+Examples:
+
+  Puzznic (format A)
+    BASE = long at $002                                = $0000FF00
+    adr  = $432
+    Subsong 1, channel 0  (long at adr+$014 = $446)    = $0001C2AE
+      -> file offset $1C2AE - $FF00                    = $C3AE
+    Instrument table of subsong 1  (long at adr+$108)  = $0001C264
+      -> file offset $1C264 - $FF00                    = $C364
+
+  Ghouls 'n Ghosts (format B, with $601A header)
+    Marker $1010 at file $01C   -> adr                 = $01E
+    Subsong 0, channel 0  (long at adr+$004 = $022)    = $00008068
+    Pattern found at file offset P                     = $6084
+    BASE = $8068 - $6084                               = $00001FE4
+    Subsong 1, channel 0  (long at adr+$014 = $032)    = $0000806E
+      -> file offset $806E - $1FE4                     = $608A
+    Instrument table of subsong 1  (long at adr+$108)  = $00008040
+      -> file offset $8040 - $1FE4                     = $605C
+
+2.4  What gets relocated at init time
+-------------------------------------
+The player adds "offset" in place (it modifies the loaded module) to:
+
+  - the long at adr+$000 (probably a length, so relocating it is wrong but
+    harmless, because it is never used)
+  - the 64 longs at adr+$004 (subsong channel pointers)
+  - the 16 longs at adr+$104 (instrument table pointers)
+  - the pointer list at adr+$194 and the long at +2 of each entry it points
+    to (see 3.5)
+
+All other absolute addresses (the entries in the instrument tables, and the
+gosub/jump targets inside sequences) are NOT relocated at init. The player
+adds "offset" to them at runtime, every time they are read.
+
+
+-------------------------------------------------------------------------------
+ 3. DATA BLOCK LAYOUT  (offsets relative to adr)
+-------------------------------------------------------------------------------
+
+  Offset  Size         Type      Description
+  ------  -----------  --------  ---------------------------------------------
+  $000    4            ULONG     PROBABLY: length of the music data in
+                                 bytes, minus 1, counted from adr (a typical
+                                 DBRA copy count). Not a pointer. The
+                                 player never uses it, but still relocates
+                                 it by mistake (see 7). Checked against the
+                                 test files:
+                                   GnG     : $6193  -> adr+$6193+1 = $61B2
+                                             = exactly the file size.
+                                   Puzznic : $117B5 -> adr+$117B5+1 = $11BE8.
+                                             The last sequence (3 x $8F $00,
+                                             subsong 9) ends at $11BE4, and
+                                             68000 code follows. So the
+                                             length goes 4 bytes into that
+                                             code; close, but not exact.
+                                 Use the value with care, e.g. only as a
+                                 sanity check (adr + value + 1 <= file size).
+  $004    16 x 16      APTR[4]   SUBSONG TABLE. 16 entries of 4 longs each:
+                                 absolute start address of the sequence for
+                                 channel 0, 1, 2, 3. The 4th pointer is only
+                                 used if the subsong has 4 channels.
+                                 Entry 0 is the silence dummy.
+  $104    16 x 4       APTR      INSTRUMENT TABLE POINTER per subsong.
+                                 Points to an array of absolute instrument
+                                 addresses (see 3.3).
+  $144    16           UBYTE     NUMBER OF CHANNELS per subsong (3 or 4).
+  $154    64           -         UNKNOWN. Not used. The contents are
+                                 identical in both test files, so this is
+                                 probably constant driver data.
+  $194    n x 4        APTR      SOUND EFFECT LIST (see 3.5). Terminated by
+                                 a NULL long. Empty in GnG.
+
+3.1  Subsong numbering
+----------------------
+- Internal subsong 0 is silence. APlayer tune N plays internal subsong N+1.
+  Only the low 4 bits of the subsong number are used (and.w #15).
+- Number of subsongs (MAXTUNE): the player walks the entries from
+  internal subsong 1 and stops at the first entry whose first three channel
+  pointers equal those of the previous entry (max 15 entries).
+    Puzznic -> 10   (internal 1..10; 10..15 are copies of 1; 9 is the SFX
+                     stub, all channels just stop)
+    GnG     ->  1   (all entries 1..15 are identical)
+- Special cases hard-coded in the player:
+    internal 13 : alternative volume handling (UNUSED in practice, see
+                  voice offsets $58/$74)
+    internal 14 : all channels start INACTIVE (active flag = 0), i.e. silent
+
+3.2  Sequences
+--------------
+One byte stream per channel, see section 4.
+
+3.3  Instrument table
+---------------------
+An array of ULONG absolute addresses, indexed by instrument number
+(command $81 / bits 0-5 of command $8D). Not relocated at init; "offset" is
+added at runtime. There is no explicit count.
+Each subsong has its own table pointer, but in practice the tables mostly
+share the same instruments.
+
+3.4  Instrument
+---------------
+
+  Offset  Size       Type    Description
+  ------  ---------  ------  -------------------------------------------------
+  $00     2          UWORD   Length in WORDS. Used as both the one-shot
+                             length and the loop length.
+  $02     48         -       Header, ignored by the player. In the test
+                             files it is either:
+                               - a header starting with $601A, for
+                                 synthetic waveforms, or
+                               - the complete 48-byte header of an IFF 8SVX
+                                 file: "FORM" size "8SVX" "VHDR" $14
+                                 <20 bytes VHDR> "BODY" size.
+                             The instruments are simply embedded 8SVX files.
+                             The length word usually equals BODY size / 2,
+                             but not always (Puzznic has some longer ones).
+  $32     length*2   BYTE[]  Sample data, signed 8-bit.
+
+Instruments 0-3 are treated as PULSE WAVEFORMS (PWM, see 5.4). Their sample
+data starts out as zeros in the file and is written into by the player at
+runtime. Typical lengths are 16 words (32 bytes) or 39 words.
+Instrument 4 is usually a 2-word silent sample, used as the "nothing" loop
+after one-shot samples.
+
+3.5  Sound effect list (adr+$194)
+---------------------------------
+A NULL-terminated list of absolute pointers. Each one points to an 8-byte
+entry:
+
+  Offset  Size  Type   Description
+  ------  ----  -----  -------------------------------------------------------
+  $00     2     UWORD  UNKNOWN (0 in Puzznic; maybe priority/channel)
+  $02     4     APTR   Absolute address of the sequence of the effect
+  $06     2     UWORD  UNKNOWN ($FFFF in Puzznic)
+
+At init the player relocates the list pointers and the long at +$02. It
+stops at the NULL long, OR as soon as two consecutive list pointers are not
+exactly 8 bytes apart, so only a contiguous array of entries is handled.
+In Puzznic the entries follow right after subsong 9's "$8F $00" stop
+sequence. They are the game's sound effects. The replay never plays them.
+
+Note: Because the long at +$02 is relocated at init, an effect sequence would
+be relocated twice if it were ever reached through a sequence jump. This does
+not happen with this player.
+
+
+-------------------------------------------------------------------------------
+ 4. SEQUENCE FORMAT
+-------------------------------------------------------------------------------
+
+A sequence is a stream of bytes, read by each channel when its note
+countdown reaches 0. Commands are processed until a note is found.
+
+  $01-$7F   NOTE. note = (byte + transpose) & $FF, but only bits 0-6 are
+            used as the period table index (see 5.2).
+            If the fixed duration (cmd $8B) is 0, the next byte is the
+            duration in frames (UBYTE, 0 = 256 frames).
+  $00,      COMMAND. Index = byte & $7F. Parameters follow.
+  $80-$92
+
+  Byte  Params                 Description
+  ----  ---------------------  ------------------------------------------------
+  $80   -                      NOP. $00 is the same.
+  $81   UBYTE inst             Select instrument (instrument table index).
+                               Also stored as the current instrument number;
+                               inst < 4 enables PWM on the waveform.
+  $82   [pad] APTR addr        GOSUB. If the next byte is at an odd address,
+                               one pad byte is skipped so the long is word
+                               aligned. The return address is pushed on the
+                               channel stack (4 levels). addr is absolute and
+                               relocated at runtime.
+  $83   -                      RETURN from gosub.
+  $84   UBYTE count            LOOP START. Sets the loop counter and stores
+                               the current position as the loop start.
+                               Only one level (no nesting).
+  $85   -                      LOOP END. Decrements the counter; jumps back
+                               to the loop start if it is not 0.
+                               Net effect: the body plays "count" times.
+  $86   UBYTE a, UBYTE b,      VOLUME ENVELOPE.
+        UBYTE c                  a bits 7-4 * 4 = start volume
+                                 a bits 3-0 * 4 = sustain level
+                                 b bits 7-4     = attack delay (frames-1)
+                                 b bits 3-0     = decay delay  (frames-1)
+                                 c              = start phase (0=attack,
+                                                  1=decay, 2=sustain)
+                               Applied at each note if the envelope is on
+                               ($8C).
+  $87   UBYTE speed            PORTAMENTO speed in notes per frame.
+                               0 = off. When on, a new note becomes the glide
+                               target instead of playing directly.
+  $88   UBYTE interval,        TRILL. Every "time1" frames the note goes up by
+        UBYTE time1,           "interval" semitones, every "time2" frames it
+        UBYTE time2            goes down again. time1 = 0 disables it.
+                               Only active when the vibrato ($89) is off.
+  $89   UBYTE delay,           VIBRATO / PITCH SWEEP. Works on the period
+        UBYTE depth,           value, not on notes.
+        UBYTE halfperiod,        delay      = frames before start (0 = off)
+        UBYTE direction          depth      = added to/subtracted from the
+                                              period every frame
+                                 halfperiod = frames before the direction
+                                              is first reversed; after that
+                                              every halfperiod*2 frames.
+                                              0 = never reverse
+                                              (continuous slide).
+                                 direction  = start direction
+                                              (0 = period down = pitch up,
+                                               1 = period up = pitch down)
+  $8A   BYTE transpose         TRANSPOSE in semitones (signed, added mod 256).
+  $8B   UBYTE dur              FIXED DURATION for all following notes.
+                               0 = read a duration byte after each note.
+  $8C   UBYTE on               ENVELOPE ON/OFF (0 = off).
+  $8D   UBYTE flags            INSTRUMENT FLAGS:
+                                 bit 7 : retrigger. One frame before the note
+                                         ends, the sample-trigger flag is
+                                         cleared so the next note restarts
+                                         the sample. Without it notes are
+                                         legato (only the period changes).
+                                 bit 6 : loop switch. After the note is
+                                         triggered, the loop is changed to
+                                         the instrument given in bits 0-5
+                                         on the next frame.
+                                 bits 5-0 : loop instrument number.
+                               Typical: $C4 = retrigger + loop on instrument 4
+                               (silence), i.e. a one-shot sample.
+  $8E   UBYTE speed            PWM SPEED (frames per step) and reset of the
+                               pulse waveform (see 5.4).
+  $8F   -                      STOP CHANNEL. Sets volume 0 and makes the
+                               channel inactive until the next InitSound.
+                               The usual end of a non-looping sequence.
+  $90   UBYTE step             ENVELOPE STEP size (volume units per step).
+  $91   -                      The next note ignores the transpose (one-shot).
+  $92   [pad] APTR addr        JUMP. Same alignment rule as $82. Usually
+                               the end of a looping song.
+
+Commands above $92 are not supported. They would jump through data after the
+command table and crash.
+
+Example (Puzznic subsong 1, channel 0, file $C3AE):
+  90 01           envelope step 1
+  86 D0 00 02     envelope: start vol 52, sustain 0, phase 2 (hold)
+  8C 01           envelope on
+  8D C4           flags: retrigger, loop -> instrument 4
+  81 04 32 02     instrument 4, note $32 for 2 frames
+  81 06 32 0E ..  instrument 6, note $32 for 14 frames ...
+  84 05           loop 5 times
+  82 00 0001C8CA  gosub $1C8CA (pad byte, then address)
+  85              loop end
+
+
+-------------------------------------------------------------------------------
+ 5. PLAYBACK BEHAVIOUR (per frame, per channel)
+-------------------------------------------------------------------------------
+
+5.1  Order of work per frame (TF_PlayModule)
+   1. If the fade counter is non-zero: decrement it twice; at 0, re-init
+      subsong 0 (silence).  (The fade is never started in this adaptation.)
+   2. For each active channel (TF67C):
+        a. PWM update (instruments 0-3 only)
+        b. Envelope update -> volume
+        c. Vibrato, or trill if the vibrato is off
+        d. Portamento
+        e. Note countdown; at 1 frame left: retrigger handling;
+           at 0: read the sequence until the next note
+   3. For each channel: pending loop switch (TF574)
+   4. Call the APlayer NotePlayer
+
+5.2  Period table (TFB70)
+   96 UWORD Amiga periods for notes $00-$5F, from $0EEE down to $0010
+   (12 notes per octave). The word before the table is $0FFF. Index =
+   note*2 computed in a byte, so bit 7 of the note is lost. Notes $60-$7F
+   read garbage after the table.
+
+5.3  Volume envelope
+   Volume 0..$3F (UBYTE).
+   Phase 0 (attack): every (attack delay + 1) frames vol += step. When vol
+                     equals $3F exactly -> phase 1.
+   Phase 1 (decay):  every (decay delay + 1) frames: if vol == sustain ->
+                     phase 2, else vol -= step. If vol becomes negative
+                     -> phase 2.
+   Phase 2:          hold.
+   The output volume is capped at fade counter / 4 while a fade runs.
+
+5.4  PWM (instruments 0-3)
+   Every "PWM speed" frames, one byte of the waveform (at instrument+$32+pos)
+   is changed:
+     rising : pos++, write $80 at pos; when pos reaches $1E -> falling
+     falling: pos--, write $00 at pos; when pos reaches $04 -> rising
+   This moves the edge of a pulse wave between bytes 4 and $1E.
+   Command $8E resets pos to 7 and the direction to rising, and is meant to
+   write the start shape (8 x $80, 24 x $00).
+   BUG: the reset writes to instrument+$02 (the ignored header) instead of
+   instrument+$32 (the waveform). The waveform therefore starts as all zeros
+   from the file, and the pulse only builds up as the PWM runs.
+
+5.5  Sample triggering
+   Every note sets the loop (start = instrument+$32, length = length word)
+   and the period. The sample is only (re)started from the beginning if the
+   voice's sample-trigger word is 0. It becomes 0 after a key-off (flag bit 7
+   one frame before the note ends) or after a channel stop. It becomes -1
+   when a note is played.
+
+
+-------------------------------------------------------------------------------
+ 6. PLAYER INTERNAL STRUCTURES
+-------------------------------------------------------------------------------
+
+6.1  Global structure (label DATA, base register A4)
+----------------------------------------------------
+
+  Offset  Size  Type      Name      Description
+  ------  ----  --------  --------  -------------------------------------------
+  $00     4     APTR      MODADR    Start of the loaded module
+  $04     4     APTR      ADR       Start of the data block (adr)
+  $08     4     LONG      OFFSET    Relocation delta (signed)
+  $0C     2     UWORD     MAXTUNE   Number of subsongs (returned by SubSong)
+  $0E     2     UWORD     -         Second SubSong word (always 0)
+  $10     16    APTR[4]   CHNADR    NotePlayer channel structures, ch 0-3
+  $20     16    APTR[4]   TFB10     Gosub return stack, channel 0 (4 levels)
+  $30     16    APTR[4]   TFB20     Gosub return stack, channel 1
+  $40     16    APTR[4]   TFB30     Gosub return stack, channel 2
+  $50     20    APTR[5]   TFB40     Gosub return stack, channel 3 (one extra
+                                    long; probably a typo in the source)
+  $64     2     UWORD     TFB54     Current internal subsong (0-15)
+  $66     2     UWORD     -         Pad
+  $68     1     UBYTE     TFB58     Number of channels in current subsong
+  $69     2     -         -         Pad
+  $6B     1     UBYTE     TFB5B     Fade-out counter (0 = no fade). Never set
+                                    by this adaptation.
+  $6C     2     -         -         Pad
+  $6E     2     UWORD     -         $0FFF (period "note -1")
+  $70     192   UWORD[96] TFB70     Period table, notes $00-$5F
+  $130    20    -         -         Trailing words after the table
+                                    ($0008, $0A14, $1E28, ...), probably
+                                    leftover data. Not part of the table.
+
+6.2  Voice data (BSS label TFC44, 256 bytes)
+--------------------------------------------
+The voice data is NOT one structure per channel. It is a set of parallel
+arrays ("structure of arrays"): every field has one element per channel.
+During playback A6 = TFC44+$80, and the fields are addressed as
+
+  byte field : off(A6, D6)   D6 = channel * 1
+  word field : off(A6, D5)   D5 = channel * 2
+  long field : off(A6, D4)   D4 = channel * 4
+
+The table gives the offset from the start of TFC44 (the A6-relative offset
+from the source in brackets) and the size of ONE element. Byte fields take
+4 bytes (ch 0-3), word fields 8 bytes and long fields 16 bytes.
+
+  TFC44  (A6)    Elem  Type   Description
+  -----  ------  ----  -----  -------------------------------------------------
+  $00    (-$80)  -     -      UNUSED ($00-$07)
+  $08    (-$78)  1     UBYTE  Vibrato depth (period delta per frame)    [$89 p2]
+  $0C    (-$74)  1     UBYTE  Vibrato/trill direction flag. Toggled by EOR #1.
+                              Vibrato: 0 = period down, 1 = period up.
+  $10    (-$70)  1     UBYTE  Vibrato half-period countdown
+  $14    (-$6C)  1     UBYTE  Vibrato half period. Reload is value*2;
+                              0 = never reverse                         [$89 p3]
+  $18    (-$68)  1     UBYTE  Trill countdown
+  $1C    (-$64)  1     UBYTE  Trill time 1 (after the up step);
+                              0 = trill off                             [$88 p2]
+  $20    (-$60)  1     UBYTE  Trill interval (semitones)                [$88 p1]
+  $24    (-$5C)  1     UBYTE  Current note (period table index; changed by
+                              portamento and trill)
+  $28    (-$58)  1     UBYTE  Portamento speed (0 = off)                [$87]
+  $2C    (-$54)  1     UBYTE  Portamento target note
+  $30    (-$50)  1     UBYTE  Envelope step size                        [$90]
+  $34    (-$4C)  1     UBYTE  Note duration countdown (frames). Init = 1.
+  $38    (-$48)  1     UBYTE  Vibrato start direction                   [$89 p4]
+  $3C    (-$44)  1     UBYTE  Envelope enable (0 = off)                 [$8C]
+  $40    (-$40)  1     UBYTE  Envelope start phase                      [$86 p3]
+  $44    (-$3C)  1     UBYTE  Envelope start volume (hi nibble * 4)     [$86 p1]
+  $48    (-$38)  1     UBYTE  Loop counter                              [$84]
+  $4C    (-$34)  1     BYTE   Transpose (signed)                        [$8A]
+  $50    (-$30)  1     UBYTE  "Ignore transpose on next note" flag      [$91]
+  $54    (-$2C)  1     UBYTE  Fixed note duration (0 = read per note)   [$8B]
+  $58    (-$28)  1     UBYTE  Volume for internal subsong 13 (volume =
+                              value+1). Never written -> UNUSED.
+  $5C    (-$24)  1     UBYTE  Set to $FF (0 for subsong 14) by InitSound,
+                              never read. UNUSED.
+  $60    (-$20)  1     UBYTE  Instrument flags (bit 7 retrigger, bit 6 loop
+                              switch, bits 0-5 loop instrument)         [$8D]
+  $64    (-$1C)  1     UBYTE  PWM speed (reload value)                  [$8E]
+  $68    (-$18)  1     UBYTE  PWM countdown
+  $6C    (-$14)  1     UBYTE  Current envelope volume (0-$3F)
+  $70    (-$10)  1     BYTE   Channel active flag. Negative ($FF) = active,
+                              >= 0 = inactive. Cleared by $8F.
+  $74    (-$0C)  1     UBYTE  Subsong 13 volume-override enable. Never
+                              written -> UNUSED.
+  $78    (-$08)  1     UBYTE  Pending loop switch (set at note trigger if
+                              flags bit 6; handled and cleared in TF574)
+  $7C    (-$04)  1     UBYTE  Current instrument number (< 4 -> PWM)    [$81]
+  $80    ($00)   4     APTR   Sequence read pointer (real address)
+  $90    ($10)   4     APTR   Loop start pointer                        [$84]
+  $A0    ($20)   4     APTR   Gosub stack pointer, points into TFB10..TFB40
+                              (pre-decrement on return)
+  $B0    ($30)   4     APTR   Current instrument address (real address)
+  $C0    ($40)   2     UWORD  UNUSED (only by a commented-out command)
+  $C8    ($48)   2     UWORD  Current period
+  $D0    ($50)   2     WORD   Sample trigger state: 0 = next note restarts
+                              the sample, -1 = only update period/loop
+  $D8    ($58)   1     UBYTE  PWM direction (0 = rising, $FF = falling)
+  $DC    ($5C)   1     UBYTE  PWM position (waveform byte index, 4-$1E)
+  $E0    ($60)   1     UBYTE  Envelope phase (0 attack, 1 decay, 2 sustain)
+  $E4    ($64)   1     BYTE   Envelope step countdown (counts down to -1)
+  $E8    ($68)   1     UBYTE  Attack delay                              [$86 p2 hi]
+  $EC    ($6C)   1     UBYTE  Decay delay                               [$86 p2 lo]
+  $F0    ($70)   1     UBYTE  Sustain level (lo nibble * 4)             [$86 p1 lo]
+  $F4    ($74)   1     UBYTE  Vibrato delay; 0 = vibrato off, trill used
+                              instead                                   [$89 p1]
+  $F8    ($78)   1     UBYTE  Vibrato delay countdown
+  $FC    ($7C)   1     UBYTE  Trill time 2 (after the down step)        [$88 p3]
+
+  [$xx pN] = set by sequence command $xx, parameter N.
+
+6.3  InitSound (TF402/TF404) resets
+-----------------------------------
+  - Clears all 256 bytes of TFC44.
+  - Sequence pointers  <- subsong table entry (3 or 4 channels)
+  - Gosub stack ptrs   <- TFB10, TFB20, TFB30 (, TFB40)
+  - Active flag        <- $FF ($00 for internal subsong 14);
+                          channel 3 is always 0 in 3-channel subsongs
+  - Duration countdown <- 1 (first frame reads the sequence)
+  - Sample trigger     <- 0
+
+
+-------------------------------------------------------------------------------
+ 7. KNOWN ISSUES IN THE REPLAY CODE
+-------------------------------------------------------------------------------
+  - PWM reset (cmd $8E) writes to instrument+$02 instead of +$32 (see 5.4).
+  - The subsong count compares against register D4 without initializing it
+    first, so the first comparison uses an undefined value.
+  - Format B pattern search: it starts at adr, but the counter is the whole
+    file size, so it can read past the end of the file. The counter is
+    decremented by 2, so an odd file size never reaches 0. If the pattern is
+    missing, the search will not stop at the end of the file.
+  - The long at adr+$000 is relocated although it is most likely a length,
+    not an address. Harmless, as the player never reads it.
+  - The relocation is done in place. Calling InitPlayer twice on the same
+    buffer would relocate twice.
+  - Notes $60-$7F and commands > $92 are not checked.
+  - The fade counter (TFB5B) and the subsong 13 volume override are dead
+    code in this adaptation.
+
+===============================================================================

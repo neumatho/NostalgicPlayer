@@ -1450,6 +1450,14 @@
             <uap:DisplayName>Richard Joseph</uap:DisplayName>
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="tffile">
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="audio/x-tf">.tf</uap:FileType>
+            </uap:SupportedFileTypes>
+            <uap:DisplayName>Follin Player II</uap:DisplayName>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>
