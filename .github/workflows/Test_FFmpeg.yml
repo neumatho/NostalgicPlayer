@@ -15,11 +15,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           lfs: 'false'
+
+      # ---------- LFS ----------
       - name: Collect LFS file list
         shell: bash
         run: git lfs ls-files --long --exclude="Documentation,Source/Ports/Tests" | cut -d ' ' -f1 | sort > lfs-files.txt
-      - name: Cache LFS files
-        uses: actions/cache@v6
+      - name: Restore LFS cache
+        id: lfs-cache
+        uses: actions/cache/restore@v6
         with:
           path: .git/lfs/objects
           key: lfs-build-${{ hashFiles('lfs-files.txt') }}
@@ -27,13 +30,19 @@ jobs:
             lfs-build-
       - name: Fetch LFS files needed to build
         run: git lfs pull --exclude="Documentation,Source/Ports/Tests"
+      - name: Prune unused LFS files
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        run: git lfs prune --force
+
+      # ---------- NuGet ----------
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
       - name: Collect NuGet package references
         shell: bash
         run: grep -rh --include=*.csproj "PackageReference" Source | sort -u > nuget-packages.txt
-      - name: Cache NuGet packages
-        uses: actions/cache@v6
+      - name: Restore NuGet cache
+        id: nuget-cache
+        uses: actions/cache/restore@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('nuget-packages.txt') }}
@@ -41,9 +50,56 @@ jobs:
             nuget-${{ runner.os }}-
       - name: Install dependencies
         run: msbuild Source\NostalgicPlayer.slnx -t:restore -property:configuration="Debug" -property:Platform="x64"
+      - name: Prune unused NuGet packages
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          # Collect all packages (name/version) used by the projects after restore
+          $used = @{}
+          Get-ChildItem -Path Source -Recurse -Filter project.assets.json | ForEach-Object {
+            $assets = Get-Content $_.FullName -Raw | ConvertFrom-Json
+            foreach ($lib in $assets.libraries.PSObject.Properties) {
+              if ($lib.Value.type -eq 'package') {
+                $used[$lib.Value.path.ToLowerInvariant()] = $true
+              }
+            }
+          }
+          Write-Host "Packages in use: $($used.Count)"
+
+          # Remove every package version in the global folder that is not in use
+          $root = Join-Path $env:USERPROFILE ".nuget\packages"
+          Get-ChildItem -Path $root -Directory | ForEach-Object {
+            $package = $_
+            Get-ChildItem -Path $package.FullName -Directory | ForEach-Object {
+              $id = "$($package.Name)/$($_.Name)".ToLowerInvariant()
+              if (-not $used.ContainsKey($id)) {
+                Write-Host "Removing $id"
+                Remove-Item -Path $_.FullName -Recurse -Force
+              }
+            }
+            if (@(Get-ChildItem -Path $package.FullName).Count -eq 0) {
+              Remove-Item -Path $package.FullName -Force
+            }
+          }
+
+      # ---------- Build and test ----------
       - name: Build
         run: msbuild Source\NostalgicPlayer.slnx -t:rebuild -property:configuration="Debug" -property:Platform="x64"
       - name: Test LibAvUtil
         run: dotnet test Source\Ports\Tests\FFmpeg\LibAvUtil.Test\LibAvUtil.Test.csproj --no-build --verbosity normal
       - name: Test LibAvCodec
         run: dotnet test Source\Ports\Tests\FFmpeg\LibAvCodec.Test\LibAvCodec.Test.csproj --no-build --verbosity normal
+
+      # ---------- Save caches ----------
+      - name: Save LFS cache
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .git/lfs/objects
+          key: ${{ steps.lfs-cache.outputs.cache-primary-key }}
+      - name: Save NuGet cache
+        if: steps.nuget-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ steps.nuget-cache.outputs.cache-primary-key }}
