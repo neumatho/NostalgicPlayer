@@ -74,7 +74,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		private IExtraChannels extraChannelsInstance;
 		private int extraChannelsNumber;
 		private MixerBase extraChannelsMixer;
-		private IChannel[] extraChannelsChannels;
+		private IModuleChannel[] extraChannelsChannels;
 
 		private int[][] extraChannelsMixingBuffer;
 		private int[][][] extraChannelsMixerBufferMap;
@@ -149,7 +149,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				currentMixer.Initialize(virtualChannelCount, mixerChannelCount);
 
 				// Allocate channel objects
-				IChannel[] channels = new IChannel[virtualChannelCount];
+				IModuleChannel[] channels = new IModuleChannel[virtualChannelCount];
 				for (int i = 0; i < virtualChannelCount; i++)
 					channels[i] = new ChannelParser();
 
@@ -541,7 +541,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					extraChannelsMixer.Initialize(extraChannelsNumber, mixerChannelCount);
 
 					// Allocate channel objects
-					extraChannelsChannels = new IChannel[extraChannelsNumber];
+					extraChannelsChannels = new IModuleChannel[extraChannelsNumber];
 					for (int i = 0; i < extraChannelsNumber; i++)
 						extraChannelsChannels[i] = new ChannelParser();
 				}

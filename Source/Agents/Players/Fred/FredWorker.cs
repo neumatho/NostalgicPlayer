@@ -738,7 +738,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/// Take the next track line and parse it
 		/// </summary>
 		/********************************************************************/
-		private byte DoNewLine(ChannelInfo chanInfo, IChannel channel)
+		private byte DoNewLine(ChannelInfo chanInfo, IModuleChannel channel)
 		{
 			bool instChange = false;
 
@@ -1018,7 +1018,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/// Runs all the effects on the sound
 		/// </summary>
 		/********************************************************************/
-		private void ModifySound(ChannelInfo chanInfo, IChannel channel)
+		private void ModifySound(ChannelInfo chanInfo, IModuleChannel channel)
 		{
 			Instrument inst = chanInfo.Instrument;
 

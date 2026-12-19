@@ -279,7 +279,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 			for (int i = 0; i < numberOfChannels; i++)
 			{
 				ChannelInfo channelInfo = channels[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				channelInfo.SpeedCounter--;
 
@@ -1777,7 +1777,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Read the next track command for a single voice
 		/// </summary>
 		/********************************************************************/
-		private void ReadTrackCommands(ChannelInfo channelInfo, IChannel channel)
+		private void ReadTrackCommands(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.SlideEnabled = false;
 
@@ -1877,7 +1877,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Parse and execute the given track command
 		/// </summary>
 		/********************************************************************/
-		private bool DoTrackCommand(ChannelInfo channelInfo, IChannel channel, byte trackCommand)
+		private bool DoTrackCommand(ChannelInfo channelInfo, IModuleChannel channel, byte trackCommand)
 		{
 			if (trackCommand >= 0xe0)
 			{
@@ -1918,7 +1918,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Parse and execute effects
 		/// </summary>
 		/********************************************************************/
-		private bool DoEffects(ChannelInfo channelInfo, IChannel channel, Effect effect)
+		private bool DoEffects(ChannelInfo channelInfo, IModuleChannel channel, Effect effect)
 		{
 			if (oldPlayer)
 			{
@@ -2127,7 +2127,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Run effects for every tick
 		/// </summary>
 		/********************************************************************/
-		private void DoFrameStuff(ChannelInfo channelInfo, IChannel channel)
+		private void DoFrameStuff(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if (channelInfo.CurrentSampleInfo != null)
 			{

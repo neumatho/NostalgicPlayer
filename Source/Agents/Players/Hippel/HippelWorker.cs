@@ -1884,7 +1884,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Hippel
 		private void ReadNextRowCoso(int voice)
 		{
 			VoiceInfo voiceInfo = voices[voice];
-			IChannel channel = VirtualChannels[voice];
+			IModuleChannel channel = VirtualChannels[voice];
 
 			voiceInfo.CosoCounter--;
 			if (voiceInfo.CosoCounter < 0)
@@ -2190,7 +2190,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Hippel
 		private void SetupEnvelope(int voice)
 		{
 			VoiceInfo voiceInfo = voices[voice];
-			IChannel channel = VirtualChannels[voice];
+			IModuleChannel channel = VirtualChannels[voice];
 
 			if (enableMute)
 				channel.Mute();
@@ -2244,7 +2244,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Hippel
 		private void DoEffects(int voice)
 		{
 			VoiceInfo voiceInfo = voices[voice];
-			IChannel channel = VirtualChannels[voice];
+			IModuleChannel channel = VirtualChannels[voice];
 
 			ParseEffects(voiceInfo, channel);
 			RunEffects(voiceInfo, channel);
@@ -2262,7 +2262,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Hippel
 		/// Parse effects
 		/// </summary>
 		/********************************************************************/
-		private void ParseEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void ParseEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			bool oneMoreBigLoop;
 
@@ -2589,7 +2589,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Hippel
 		/// Run effects
 		/// </summary>
 		/********************************************************************/
-		private void RunEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void RunEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			// Slide
 			if (voiceInfo.Slide && !voiceInfo.SlideDone)

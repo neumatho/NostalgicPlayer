@@ -105,6 +105,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers
 		/// <summary>
 		/// 
 		/// </summary>
-		public IChannel.InterruptHandler Interrupt { get; set; }
+		public IModuleChannel.InterruptHandler Interrupt { get; set; }
 	}
 }

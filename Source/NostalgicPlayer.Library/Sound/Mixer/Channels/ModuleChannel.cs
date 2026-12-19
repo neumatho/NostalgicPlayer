@@ -8,12 +8,12 @@ using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
-namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
+namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 {
 	/// <summary>
 	/// This class is used to trigger samples when playing modules
 	/// </summary>
-	internal class Channel : IChannel
+	internal class ModuleChannel : IModuleChannel
 	{
 		protected class Sample
 		{
@@ -514,7 +514,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Holds a handler to be called when a sample stops or repeats
 		/// </summary>
 		/********************************************************************/
-		public IChannel.InterruptHandler Interrupt
+		public IModuleChannel.InterruptHandler Interrupt
 		{
 			get; set;
 		}

@@ -798,7 +798,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.JamCracker
 		/// Will setup the voice in the channel structure
 		/// </summary>
 		/********************************************************************/
-		private void SetVoice(VoiceInfo voice, IChannel chan)
+		private void SetVoice(VoiceInfo voice, IModuleChannel chan)
 		{
 			if ((playingInfo.TmpDmacon & voice.Dmacon) != 0)
 			{
@@ -833,7 +833,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.JamCracker
 		/// Will setup the channel structure
 		/// </summary>
 		/********************************************************************/
-		private void SetChannel(VoiceInfo voice, IChannel chan)
+		private void SetChannel(VoiceInfo voice, IModuleChannel chan)
 		{
 			while (voice.Pers[0] == 0)
 				RotatePeriods(voice);

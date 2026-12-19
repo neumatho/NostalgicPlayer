@@ -1308,7 +1308,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Playing a single voice
 		/// </summary>
 		/********************************************************************/
-		private void ProcessVoice(VoiceInfo voiceInfo, IChannel channel)
+		private void ProcessVoice(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.SetHardware)
 			{
@@ -1337,7 +1337,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Parse the next track command
 		/// </summary>
 		/********************************************************************/
-		private void ParseTrackData(VoiceInfo voiceInfo, IChannel channel)
+		private void ParseTrackData(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.PortamentoIncrement = 0;
 
@@ -1436,7 +1436,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Set new instrument
 		/// </summary>
 		/********************************************************************/
-		private void ParseTrackInstrument(VoiceInfo voiceInfo, IChannel channel)
+		private void ParseTrackInstrument(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			byte instrumentNumber = voiceInfo.TrackData[voiceInfo.TrackDataPosition + 1];
 			voiceInfo.TrackDataPosition += 2;
@@ -1531,7 +1531,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Parse new note
 		/// </summary>
 		/********************************************************************/
-		private bool ParseTrackNewNote(VoiceInfo voiceInfo, IChannel channel)
+		private bool ParseTrackNewNote(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			byte note = voiceInfo.TrackData[voiceInfo.TrackDataPosition];
 			byte waitCount = voiceInfo.TrackData[voiceInfo.TrackDataPosition + 1];
@@ -1562,7 +1562,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Play instrument sample
 		/// </summary>
 		/********************************************************************/
-		private void PlaySample(VoiceInfo voiceInfo, IChannel channel)
+		private void PlaySample(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instr = voiceInfo.Instrument;
 			Sample sample = samples[instr.SampleNumber];
@@ -1584,7 +1584,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Do real time effects
 		/// </summary>
 		/********************************************************************/
-		private void EffectHandler(VoiceInfo voiceInfo, IChannel channel)
+		private void EffectHandler(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instr = voiceInfo.Instrument;
 
@@ -1652,7 +1652,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Do portamento
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectPortamento(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectPortamento(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.PortamentoIncrement != 0)
 			{
@@ -1685,7 +1685,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Do arpeggio
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectArpeggio(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectArpeggio(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			// Only do arpeggio if no portamento is active
 			if (voiceInfo.PortamentoIncrement == 0)
@@ -1711,7 +1711,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Do vibrato
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectVibrato(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void DoEffectVibrato(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			if (instr.VibratoSpeed != 0)
 			{
@@ -1740,7 +1740,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 		/// Do ADSR
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectAdsr(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void DoEffectAdsr(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			voiceInfo.AdsrSpeedCounter--;
 

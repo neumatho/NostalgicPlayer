@@ -129,7 +129,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.IffSmus.Instruments
 		/// Initialize the instrument
 		/// </summary>
 		/********************************************************************/
-		public void Setup(GlobalInfo globalInfo, GlobalPlayingInfo playingInfo, VoiceInfo voice, IChannel channel, int channelNumber)
+		public void Setup(GlobalInfo globalInfo, GlobalPlayingInfo playingInfo, VoiceInfo voice, IModuleChannel channel, int channelNumber)
 		{
 			SampledSoundPlayInfo playInfo = playingInfo.SamplePlayInfo[channelNumber];
 
@@ -258,7 +258,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.IffSmus.Instruments
 		/// Play the initialized instrument
 		/// </summary>
 		/********************************************************************/
-		public void Play(GlobalPlayingInfo playingInfo, VoiceInfo voice, IChannel channel, int channelNumber)
+		public void Play(GlobalPlayingInfo playingInfo, VoiceInfo voice, IModuleChannel channel, int channelNumber)
 		{
 			switch (voice.SetSampleSequence)
 			{

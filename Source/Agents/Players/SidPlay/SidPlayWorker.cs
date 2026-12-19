@@ -517,7 +517,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			while (todo > 0);
 
 			// Setup the NostalgicPlayer channel
-			IChannel channel = VirtualChannels[0];
+			IModuleChannel channel = VirtualChannels[0];
 			channel.PlayBuffer(leftOutputBuffer, 0, BufferSize, PlayBufferFlag._16Bit);
 
 			channel = VirtualChannels[1];

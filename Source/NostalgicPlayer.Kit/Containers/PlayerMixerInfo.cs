@@ -58,6 +58,6 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 		public bool[] ChannelsEnabled
 		{
 			get;
-		} = new bool[IChannel.MaxNumberOfChannels];
+		} = new bool[IModuleChannel.MaxNumberOfChannels];
 	}
 }

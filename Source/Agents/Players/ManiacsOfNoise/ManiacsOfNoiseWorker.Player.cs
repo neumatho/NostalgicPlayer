@@ -23,7 +23,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 			for (int i = 3; i >= 0; i--)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				if (IsVoiceMuted(voiceInfo))
 				{
@@ -88,7 +88,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Parse the next command in position list
 		/// </summary>
 		/********************************************************************/
-		private bool ParsePositionList(VoiceInfo voiceInfo, IChannel channel)
+		private bool ParsePositionList(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			int currentPosition = voiceInfo.PositionListIndex;
 
@@ -189,7 +189,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Parse the next command in track
 		/// </summary>
 		/********************************************************************/
-		private bool ParseTrack(VoiceInfo voiceInfo, IChannel channel)
+		private bool ParseTrack(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			int currentPosition = voiceInfo.TrackIndex;
 
@@ -483,7 +483,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Pause the voice
 		/// </summary>
 		/********************************************************************/
-		private void Pause(VoiceInfo voiceInfo, IChannel channel, ref int currentPosition)
+		private void Pause(VoiceInfo voiceInfo, IModuleChannel channel, ref int currentPosition)
 		{
 			byte rows = voiceInfo.Track[currentPosition++];
 			voiceInfo.NoteTickCounter = (ushort)(rows * playingInfo.CurrentSpeed);
@@ -522,7 +522,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Wait given number of ticks
 		/// </summary>
 		/********************************************************************/
-		private void Wait(VoiceInfo voiceInfo, IChannel channel, ref int currentPosition)
+		private void Wait(VoiceInfo voiceInfo, IModuleChannel channel, ref int currentPosition)
 		{
 			voiceInfo.NoteTickCounter = voiceInfo.Track[currentPosition++];
 
@@ -567,7 +567,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Play the given note
 		/// </summary>
 		/********************************************************************/
-		private void PlayNote(byte note, VoiceInfo voiceInfo, IChannel channel, ref int currentPosition)
+		private void PlayNote(byte note, VoiceInfo voiceInfo, IModuleChannel channel, ref int currentPosition)
 		{
 			voiceInfo.CurrentNote = (byte)(note + voiceInfo.Transpose);
 			ushort period = GetPeriod(voiceInfo.CurrentNote);
@@ -616,7 +616,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Run the different effects
 		/// </summary>
 		/********************************************************************/
-		private void DoEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (!voiceInfo.Playing || (voiceInfo.CurrentSample == null))
 				return;
@@ -906,7 +906,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Tell NostalgicPlayer what to play
 		/// </summary>
 		/********************************************************************/
-		private void SetupChannel(VoiceInfo voiceInfo, IChannel channel)
+		private void SetupChannel(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Sample sample = voiceInfo.CurrentSample;
 
@@ -954,7 +954,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Handle the waveform table
 		/// </summary>
 		/********************************************************************/
-		private void DoWaveform(VoiceInfo voiceInfo, IChannel channel, Sample sample)
+		private void DoWaveform(VoiceInfo voiceInfo, IModuleChannel channel, Sample sample)
 		{
 			if ((voiceInfo.VoiceState != 2) || (!voiceInfo.EffectFlag && (sample.Type == SampleType.WaveformContinue)))
 			{
@@ -1034,7 +1034,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 		/// Handle the sample sequence
 		/// </summary>
 		/********************************************************************/
-		private void DoSampleSequence(VoiceInfo voiceInfo, IChannel channel, Sample sample)
+		private void DoSampleSequence(VoiceInfo voiceInfo, IModuleChannel channel, Sample sample)
 		{
 			if (voiceInfo.VoiceState == 2)
 			{

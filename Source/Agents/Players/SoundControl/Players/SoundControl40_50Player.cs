@@ -184,7 +184,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo40_50 voiceInfo = voices[i];
-				IChannel channel = worker.VirtualChannels[i];
+				IModuleChannel channel = worker.VirtualChannels[i];
 
 				if (voiceInfo.Hardware_SampleData != null)
 				{
@@ -510,7 +510,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players
 		/// Will handle the sample commands on a single voice
 		/// </summary>
 		/********************************************************************/
-		private void HandleSampleCommands(VoiceInfo40_50 voiceInfo, IChannel channel)
+		private void HandleSampleCommands(VoiceInfo40_50 voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.SampleCommandList == null)
 				return;
@@ -738,7 +738,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo40_50 voiceInfo = voices[i];
-				IChannel channel = worker.VirtualChannels[i];
+				IModuleChannel channel = worker.VirtualChannels[i];
 
 				if (voiceInfo.EnvelopeCounter == 0)
 				{

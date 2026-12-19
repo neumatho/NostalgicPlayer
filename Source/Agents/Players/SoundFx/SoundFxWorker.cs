@@ -581,7 +581,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/// Parse one channel pattern line
 		/// </summary>
 		/********************************************************************/
-		private void PlayNote(Channel channel, IChannel virtChannel, uint patternData)
+		private void PlayNote(Channel channel, IModuleChannel virtChannel, uint patternData)
 		{
 			// Remember the pattern data
 			channel.PatternData = patternData;
@@ -695,7 +695,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/// Runs all the realtime effects
 		/// </summary>
 		/********************************************************************/
-		private void MakeEffects(Channel channel, IChannel virtChannel)
+		private void MakeEffects(Channel channel, IModuleChannel virtChannel)
 		{
 			if (channel.StepValue != 0)
 			{
@@ -855,7 +855,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/// Parse and run the arpeggio effect
 		/// </summary>
 		/********************************************************************/
-		private void Arpeggio(Channel channel, IChannel virtChannel)
+		private void Arpeggio(Channel channel, IModuleChannel virtChannel)
 		{
 			short index;
 

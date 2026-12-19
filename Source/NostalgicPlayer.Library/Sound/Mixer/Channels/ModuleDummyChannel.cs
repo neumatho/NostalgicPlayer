@@ -8,13 +8,13 @@ using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
-namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
+namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 {
 	/// <summary>
 	/// This class is an empty implementation of the IChannel and is
 	/// e.g. used when calculation duration of a module
 	/// </summary>
-	internal class DummyChannel : IChannel
+	internal class ModuleDummyChannel : IModuleChannel
 	{
 		private uint bufferLength;
 
@@ -275,7 +275,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Holds a handler to be called when a sample stops or repeats
 		/// </summary>
 		/********************************************************************/
-		public IChannel.InterruptHandler Interrupt
+		public IModuleChannel.InterruptHandler Interrupt
 		{
 			get; set;
 		}

@@ -1295,7 +1295,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 		/********************************************************************/
 		private void PlaySample(int voice, BpCurrent cur, SampleInstrument sampleInst)
 		{
-			IChannel channel = VirtualChannels[voice];
+			IModuleChannel channel = VirtualChannels[voice];
 
 			if (currentModuleType != ModuleType.SoundMon10)
 			{
@@ -1450,7 +1450,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 
 			if (cur.DmaRestart)
 			{
-				IChannel channel = VirtualChannels[voice];
+				IModuleChannel channel = VirtualChannels[voice];
 
 				channel.PlaySample((short)(cur.Instrument - 1), playingInfo.WaveTables, (uint)waveOffset, synthInst.WaveLength);
 				channel.SetLoop((uint)waveOffset, synthInst.WaveLength);

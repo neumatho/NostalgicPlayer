@@ -7,6 +7,7 @@ using System;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers;
 
 namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
@@ -15,7 +16,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 	/// Helper class for the mixer to parse the channel information given
 	/// by the player
 	/// </summary>
-	internal class ChannelParser : Channel
+	internal class ChannelParser : ModuleChannel
 	{
 		// A 16 bit sample value with the highest volume
 		private const double MaxLevel = 32768.0 * 256.0;

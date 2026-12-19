@@ -13,7 +13,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish.Containers
 	/// </summary>
 	internal class VoicePlaybackInfo : IDeepCloneable<VoicePlaybackInfo>
 	{
-		public delegate void HandleSample(VoicePlaybackInfo playbackInfo, IChannel channel, Sample sample);
+		public delegate void HandleSample(VoicePlaybackInfo playbackInfo, IModuleChannel channel, Sample sample);
 
 		public Sample PlayingSample { get; set; }
 		public byte SamplePlayTicksCounter { get; set; }

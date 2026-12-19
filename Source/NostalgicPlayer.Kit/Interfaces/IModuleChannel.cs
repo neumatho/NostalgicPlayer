@@ -13,7 +13,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 	/// <summary>
 	/// Interface used to trigger samples when playing modules
 	/// </summary>
-	public interface IChannel
+	public interface IModuleChannel
 	{
 		/// <summary>
 		/// The maximum number of channels supported

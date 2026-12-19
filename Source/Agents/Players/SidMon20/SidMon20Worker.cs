@@ -1104,7 +1104,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 		/// Playing the voice
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(VoiceInfo voiceInfo, IChannel channel)
+		private void PlayVoice(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.PitchBendValue = 0;
 
@@ -1174,7 +1174,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 		/// Handle effects
 		/// </summary>
 		/********************************************************************/
-		private void DoEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			DoAdsrCurve(voiceInfo, channel);
 			DoWaveForm(voiceInfo, channel);
@@ -1201,7 +1201,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 		/// Handle ADSR
 		/// </summary>
 		/********************************************************************/
-		private void DoAdsrCurve(VoiceInfo voiceInfo, IChannel channel)
+		private void DoAdsrCurve(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instrument = voiceInfo.Instrument;
 
@@ -1277,7 +1277,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 		/// Handle wave form list change
 		/// </summary>
 		/********************************************************************/
-		private void DoWaveForm(VoiceInfo voiceInfo, IChannel channel)
+		private void DoWaveForm(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instrument = voiceInfo.Instrument;
 
@@ -1454,7 +1454,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 		/// Handle SoundTracker effects
 		/// </summary>
 		/********************************************************************/
-		private void DoSoundTracker(VoiceInfo voiceInfo, IChannel channel)
+		private void DoSoundTracker(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			ushort effect = voiceInfo.CurrentEffect;
 			if (effect >= 0x70)

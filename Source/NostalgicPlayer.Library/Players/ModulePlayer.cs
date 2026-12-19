@@ -15,6 +15,7 @@ using Polycode.NostalgicPlayer.Library.Containers;
 using Polycode.NostalgicPlayer.Library.Loaders;
 using Polycode.NostalgicPlayer.Library.Sound;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels;
 
 namespace Polycode.NostalgicPlayer.Library.Players
 {
@@ -622,10 +623,10 @@ namespace Polycode.NostalgicPlayer.Library.Players
 				int mixerChannelCount = Enum.GetValues<SpeakerFlag>().Count(flag => (speakerFlags & flag) != 0);	// Count number of bits set
 				int virtualChannelCount = (currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferDirect) != 0 ? mixerChannelCount : currentPlayer.VirtualChannelCount;
 
-				currentPlayer.VirtualChannels = new IChannel[virtualChannelCount];
+				currentPlayer.VirtualChannels = new IModuleChannel[virtualChannelCount];
 
 				for (int i = 0; i < currentPlayer.VirtualChannels.Length; i++)
-					currentPlayer.VirtualChannels[i] = new DummyChannel();
+					currentPlayer.VirtualChannels[i] = new ModuleDummyChannel();
 
 				allSongsInfo = durationPlayer.CalculateDuration();
 				if ((allSongsInfo != null) && (allSongsInfo.Length == 0))

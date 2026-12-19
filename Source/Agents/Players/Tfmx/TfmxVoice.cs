@@ -30,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public TfmxVoice(IChannel channel, SampleInfo[] samples)
+		public TfmxVoice(IModuleChannel channel, SampleInfo[] samples)
 		{
 			paulaChannel = new PaulaChannel(channel);
 			channel.Interrupt = HandleInterrupt;

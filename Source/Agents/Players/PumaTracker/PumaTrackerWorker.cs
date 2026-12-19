@@ -844,7 +844,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.PumaTracker
 		/// Will parse the next track bytes for the given voice
 		/// </summary>
 		/********************************************************************/
-		private void GetNextTrackInfo(VoiceInfo voiceInfo, IChannel channel)
+		private void GetNextTrackInfo(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Track track = voiceInfo.Track[voiceInfo.TrackPosition];
 
@@ -907,7 +907,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.PumaTracker
 		/// Will run instrument commands and do all real time effects
 		/// </summary>
 		/********************************************************************/
-		private void EffectHandler(VoiceInfo voiceInfo, IChannel channel)
+		private void EffectHandler(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			DoInstrumentVolumeCommands(voiceInfo);
 			DoInstrumentFrequencyCommands(voiceInfo);
@@ -1209,7 +1209,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.PumaTracker
 		/// Will tell NostalgicPlayer what to play
 		/// </summary>
 		/********************************************************************/
-		private void SetupHardware(VoiceInfo voiceInfo, IChannel channel)
+		private void SetupHardware(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.Period = (ushort)(voiceInfo.Period + voiceInfo.PortamentoAddValue);
 

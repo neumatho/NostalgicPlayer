@@ -2744,7 +2744,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ArtOfNoise
 		/// Tell NostalgicPlayer what to play
 		/// </summary>
 		/********************************************************************/
-		private void SetupChannel(VoiceInfo voiceInfo, IChannel channel)
+		private void SetupChannel(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if ((voiceInfo.FxCom != Effect.ExtraEffects) || ((ExtraEffect)(voiceInfo.FxDat & 0xf0) != ExtraEffect.NoteDelay))
 			{

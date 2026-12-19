@@ -736,7 +736,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/// One step of music for one voice
 		/// </summary>
 		/********************************************************************/
-		private void MuStep(VoiceInfo voiceInfo, IChannel channel)
+		private void MuStep(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			int voiAdr = voiceInfo.VoiAdrIndex;
 
@@ -944,7 +944,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = playingInfo.VoiceInfo[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				voiceInfo.VoiEffect(voiceInfo, channel);
 				channel.SetAmigaVolume(voiceInfo.VoiVol);
@@ -1250,7 +1250,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/// Effect handler: No effect
 		/// </summary>
 		/********************************************************************/
-		private void NoEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void NoEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			channel.SetAmigaPeriod(voiceInfo.VoiNote);
 		}
@@ -1262,7 +1262,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/// Effect handler: Arpeggio
 		/// </summary>
 		/********************************************************************/
-		private void ArpeggioEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void ArpeggioEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			byte val1 = (byte)(voiceInfo.VoiValue & 0x00ff);
 			byte val2 = (byte)(voiceInfo.VoiValue >> 8);
@@ -1312,7 +1312,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/// Effect handler: Portamento
 		/// </summary>
 		/********************************************************************/
-		private void PortamentoEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void PortamentoEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			ushort newPeriod = voiceInfo.VoiNote;
 
@@ -1348,7 +1348,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/// Effect handler: Vibrato
 		/// </summary>
 		/********************************************************************/
-		private void VibratoEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void VibratoEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			int vibIndex = (voiceInfo.VoiVib / 4) & 0x1f;
 			byte vibValue = Tables.Sinus[vibIndex];
@@ -1373,7 +1373,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/// Effect handler: Volume slide
 		/// </summary>
 		/********************************************************************/
-		private void VolumeSlideEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void VolumeSlideEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			short newVolume = (short)(voiceInfo.VoiDVol + voiceInfo.VoiValue);
 
@@ -1393,7 +1393,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 		/// Effect handler: Tone slide
 		/// </summary>
 		/********************************************************************/
-		private void SlideEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void SlideEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			ushort newPeriod = voiceInfo.VoiNote;
 

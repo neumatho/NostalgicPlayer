@@ -1033,7 +1033,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusicAssembler
 		/// Take the next row and/or position if it is time to do so
 		/// </summary>
 		/********************************************************************/
-		private bool GetNextRowInTrack(VoiceInfo voiceInfo, IChannel channel)
+		private bool GetNextRowInTrack(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.RowDelayCounter--;
 
@@ -1177,7 +1177,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusicAssembler
 		/// sample
 		/// </summary>
 		/********************************************************************/
-		private void ForceRetrigger(VoiceInfo voiceInfo, IChannel channel)
+		private void ForceRetrigger(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.Flag &= VoiceFlag.Release;
 			voiceInfo.Flag |= VoiceFlag.Retrig;
@@ -1192,7 +1192,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusicAssembler
 		/// Setup a new note + run real-time effects on the voice
 		/// </summary>
 		/********************************************************************/
-		private void DoVoice(VoiceInfo voiceInfo, IChannel channel)
+		private void DoVoice(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instr = voiceInfo.CurrentInstrument;
 
@@ -1223,7 +1223,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusicAssembler
 		/// Setup the sample on the voice
 		/// </summary>
 		/********************************************************************/
-		private void SetupSample(Instrument instr, VoiceInfo voiceInfo, IChannel channel)
+		private void SetupSample(Instrument instr, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Sample sample = samples[instr.SampleNumber];
 

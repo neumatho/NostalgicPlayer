@@ -66,7 +66,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voice = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				DoArpeggio(voice);
 				DoVibrato(voice, channel);
@@ -111,7 +111,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 		/// Get the next track line
 		/// </summary>
 		/********************************************************************/
-		private void GetNote(SinglePositionInfo[] positionList, VoiceInfo voice, IChannel channel)
+		private void GetNote(SinglePositionInfo[] positionList, VoiceInfo voice, IModuleChannel channel)
 		{
 			SinglePositionInfo positionInfo = positionList[playingInfo.Position];
 
@@ -191,7 +191,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void NewInstrument(byte instrNum, VoiceInfo voice, IChannel channel)
+		private void NewInstrument(byte instrNum, VoiceInfo voice, IModuleChannel channel)
 		{
 			instrNum--;
 
@@ -502,7 +502,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void DoVibrato(VoiceInfo voice, IChannel channel)
+		private void DoVibrato(VoiceInfo voice, IModuleChannel channel)
 		{
 			ushort period = voice.OldArpeggio;
 

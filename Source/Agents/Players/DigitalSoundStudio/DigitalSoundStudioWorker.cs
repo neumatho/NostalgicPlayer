@@ -200,7 +200,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 				for (int i = 0; i < 4; i++)
 				{
 					VoiceInfo voiceInfo = voices[i];
-					IChannel channel = VirtualChannels[i];
+					IModuleChannel channel = VirtualChannels[i];
 
 					if (voiceInfo.Period != 0)
 						MakeEffects(voiceInfo, channel);
@@ -644,7 +644,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				SetupInstrument(pattern.Tracks[i, row], voiceInfo, channel);
 			}
@@ -652,7 +652,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				if (voiceInfo.Effect != Effect.NoteDelay)
 				{
@@ -701,7 +701,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Setup channel to play new instrument
 		/// </summary>
 		/********************************************************************/
-		private void SetupInstrument(TrackLine trackLine, VoiceInfo voiceInfo, IChannel channel)
+		private void SetupInstrument(TrackLine trackLine, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.Sample = trackLine.Sample;
 			voiceInfo.Period = trackLine.Period;
@@ -886,7 +886,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Will apply real-time effects
 		/// </summary>
 		/********************************************************************/
-		private void MakeEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void MakeEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg != 0)
 			{
@@ -977,7 +977,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Will set current volume for the channel
 		/// </summary>
 		/********************************************************************/
-		private void SetVolume(VoiceInfo voiceInfo, IChannel channel)
+		private void SetVolume(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			int newVolume = voiceInfo.Volume - playingInfo.InverseMasterVolume;
 			if (newVolume < 0)
@@ -1006,7 +1006,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Will add the given value to the volume for the channel
 		/// </summary>
 		/********************************************************************/
-		private void AddVolume(byte volumeAdd, VoiceInfo voiceInfo, IChannel channel)
+		private void AddVolume(byte volumeAdd, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.Volume += volumeAdd;
 
@@ -1023,7 +1023,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Will subtract the given value from the volume for the channel
 		/// </summary>
 		/********************************************************************/
-		private void SubVolume(byte volumeSub, VoiceInfo voiceInfo, IChannel channel)
+		private void SubVolume(byte volumeSub, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			int newVolume = voiceInfo.Volume - volumeSub;
 
@@ -1123,7 +1123,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Apply pitch period to the right channel
 		/// </summary>
 		/********************************************************************/
-		private void ApplyPitchPeriod(VoiceInfo voiceInfo, IChannel channel)
+		private void ApplyPitchPeriod(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			ushort period = voiceInfo.PitchPeriod;
 
@@ -1162,7 +1162,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Play current sample
 		/// </summary>
 		/********************************************************************/
-		private void PlaySample(VoiceInfo voiceInfo, IChannel channel)
+		private void PlaySample(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if ((voiceInfo.SampleData != null) && (voiceInfo.SampleLength > 0))
 			{
@@ -1180,7 +1180,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// Do the actual portamento
 		/// </summary>
 		/********************************************************************/
-		private void DoPortamento(VoiceInfo voiceInfo, IChannel channel)
+		private void DoPortamento(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.PortamentoEndPeriod != 0)
 			{
@@ -1220,7 +1220,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x00 - Arpeggio
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectArpeggio(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectArpeggio(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			int arpeggio = playingInfo.ArpeggioCounter - playingInfo.SongSpeedCounter;
 			int arpeggioOffset;
@@ -1257,7 +1257,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x01 - Slide up
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectSlideUp(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectSlideUp(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.PitchPeriod -= voiceInfo.EffectArg;
 
@@ -1274,7 +1274,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x02 - Slide down
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectSlideDown(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectSlideDown(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.PitchPeriod += voiceInfo.EffectArg;
 
@@ -1291,7 +1291,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x03 - Set volume
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectSetVolume(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectSetVolume(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.Volume = voiceInfo.EffectArg;
 
@@ -1372,7 +1372,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x08 - Pitch up
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectPitchUp(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectPitchUp(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg != 0)
 			{
@@ -1392,7 +1392,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x09 - Pitch down
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectPitchDown(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectPitchDown(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg != 0)
 			{
@@ -1446,7 +1446,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x0C - Volume up
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectVolumeUp(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectVolumeUp(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg != 0)
 				AddVolume(voiceInfo.EffectArg, voiceInfo, channel);
@@ -1459,7 +1459,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x0D - Volume down
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectVolumeDown(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectVolumeDown(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg != 0)
 				SubVolume(voiceInfo.EffectArg, voiceInfo, channel);
@@ -1472,7 +1472,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x0E - Volume slide up
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectVolumeSlideUp(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectVolumeSlideUp(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			AddVolume(voiceInfo.EffectArg, voiceInfo, channel);
 		}
@@ -1484,7 +1484,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x0F - Volume slide down
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectVolumeSlideDown(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectVolumeSlideDown(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			SubVolume(voiceInfo.EffectArg, voiceInfo, channel);
 		}
@@ -1591,7 +1591,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x16 - Retrig note
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectRetrigNote(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectRetrigNote(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg < playingInfo.CurrentSongSpeed)
 			{
@@ -1614,7 +1614,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x17 - Note delay
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectNoteDelay(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectNoteDelay(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg < playingInfo.CurrentSongSpeed)
 			{
@@ -1648,7 +1648,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x18 - Note cut
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectNoteCut(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectNoteCut(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg < playingInfo.CurrentSongSpeed)
 			{
@@ -1708,7 +1708,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x1B - Portamento
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectPortamento(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectPortamento(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EffectArg != 0)
 			{
@@ -1726,7 +1726,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x1C - Portamento + volume slide up
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectPortamentoVolumeSlideUp(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectPortamentoVolumeSlideUp(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			DoPortamento(voiceInfo, channel);
 			DoEffectVolumeSlideUp(voiceInfo, channel);
@@ -1739,7 +1739,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		/// 0x1D - Portamento + volume slide down
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectPortamentoVolumeSlideDown(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectPortamentoVolumeSlideDown(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			DoPortamento(voiceInfo, channel);
 			DoEffectVolumeSlideDown(voiceInfo, channel);

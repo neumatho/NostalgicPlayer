@@ -775,7 +775,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// Play a new note on a single channel
 		/// </summary>
 		/********************************************************************/
-		private void PlayNote(ChannelInfo channelInfo, IChannel channel, TrackLine trackLine)
+		private void PlayNote(ChannelInfo channelInfo, IModuleChannel channel, TrackLine trackLine)
 		{
 			channelInfo.TrackLine = trackLine;
 
@@ -856,7 +856,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// Run the current active effect on a single channel
 		/// </summary>
 		/********************************************************************/
-		private void PlayTickEffect(ChannelInfo channelInfo, IChannel channel)
+		private void PlayTickEffect(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			switch (channelInfo.TrackLine.Effect)
 			{
@@ -929,7 +929,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// Run the current active extra effect on a single channel
 		/// </summary>
 		/********************************************************************/
-		private void PlayTickExtraEffect(ChannelInfo channelInfo, IChannel channel)
+		private void PlayTickExtraEffect(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			switch ((ExtraEffect)(channelInfo.TrackLine.EffectArg & 0xf0))
 			{
@@ -960,7 +960,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// Run the effect on a single channel
 		/// </summary>
 		/********************************************************************/
-		private void PlayAfterPeriodEffect(ChannelInfo channelInfo, IChannel channel)
+		private void PlayAfterPeriodEffect(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			switch (channelInfo.TrackLine.Effect)
 			{
@@ -1015,7 +1015,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// Run the extra effect on a single channel
 		/// </summary>
 		/********************************************************************/
-		private void PlayAfterPeriodExtraEffect(ChannelInfo channelInfo, IChannel channel)
+		private void PlayAfterPeriodExtraEffect(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			switch ((ExtraEffect)(channelInfo.TrackLine.EffectArg & 0xf0))
 			{
@@ -1111,7 +1111,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x00 - Plays arpeggio or normal note
 		/// </summary>
 		/********************************************************************/
-		private void DoArpeggio(ChannelInfo channelInfo, IChannel channel)
+		private void DoArpeggio(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if (channelInfo.TrackLine.EffectArg != 0)
 			{
@@ -1145,7 +1145,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x01 - Slides the frequency up
 		/// </summary>
 		/********************************************************************/
-		private void DoSlideUp(ChannelInfo channelInfo, IChannel channel)
+		private void DoSlideUp(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.Period -= channelInfo.TrackLine.EffectArg;
 			if (channelInfo.Period < 113)
@@ -1161,7 +1161,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x02 - Slides the frequency down
 		/// </summary>
 		/********************************************************************/
-		private void DoSlideDown(ChannelInfo channelInfo, IChannel channel)
+		private void DoSlideDown(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.Period += channelInfo.TrackLine.EffectArg;
 			if (channelInfo.Period > 856)
@@ -1193,7 +1193,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x03 - Slides the frequency to the current note
 		/// </summary>
 		/********************************************************************/
-		private void DoTonePortamento(ChannelInfo channelInfo, IChannel channel)
+		private void DoTonePortamento(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if (channelInfo.WantedPeriod == 0)
 				return;
@@ -1211,7 +1211,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// Do the actual tone portamento
 		/// </summary>
 		/********************************************************************/
-		private void DoActualTonePortamento(ChannelInfo channelInfo, IChannel channel)
+		private void DoActualTonePortamento(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			ushort portSpeed = channelInfo.PortSpeed;
 
@@ -1266,7 +1266,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x04 - Vibrates the frequency
 		/// </summary>
 		/********************************************************************/
-		private void DoVibrato(ChannelInfo channelInfo, IChannel channel)
+		private void DoVibrato(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			byte arg = channelInfo.TrackLine.EffectArg;
 			if (arg != 0)
@@ -1288,7 +1288,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// Do the actual vibrato
 		/// </summary>
 		/********************************************************************/
-		private void DoActualVibrato(ChannelInfo channelInfo, IChannel channel)
+		private void DoActualVibrato(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.VibratoPosition += (ushort)(channelInfo.VibratoCommand >> 4);
 			channelInfo.VibratoPosition &= 0x3f;
@@ -1311,7 +1311,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x05 - Is both effect 0x03 and 0x0a
 		/// </summary>
 		/********************************************************************/
-		private void DoTonePortamentoAndVolumeSlide(ChannelInfo channelInfo, IChannel channel)
+		private void DoTonePortamentoAndVolumeSlide(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if (channelInfo.WantedPeriod != 0)
 				DoActualTonePortamento(channelInfo, channel);
@@ -1326,7 +1326,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x06 - Is both effect 0x04 and 0x0a
 		/// </summary>
 		/********************************************************************/
-		private void DoVibratoAndVolumeSlide(ChannelInfo channelInfo, IChannel channel)
+		private void DoVibratoAndVolumeSlide(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			DoActualVibrato(channelInfo, channel);
 			DoVolumeSlide(channelInfo, channel);
@@ -1339,7 +1339,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x07 - Makes vibrato on the volume
 		/// </summary>
 		/********************************************************************/
-		private void DoTremolo(ChannelInfo channelInfo, IChannel channel)
+		private void DoTremolo(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			byte arg = channelInfo.TrackLine.EffectArg;
 			if (arg != 0)
@@ -1372,7 +1372,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x09 - Starts the sample somewhere else, but the start
 		/// </summary>
 		/********************************************************************/
-		private void DoSetSampleOffset(ChannelInfo channelInfo, IChannel channel)
+		private void DoSetSampleOffset(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if (channelInfo.TrackLine.EffectArg != 0)
 				channelInfo.SampleOffset = channelInfo.TrackLine.EffectArg;
@@ -1401,7 +1401,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x0A - Slides the volume
 		/// </summary>
 		/********************************************************************/
-		private void DoVolumeSlide(ChannelInfo channelInfo, IChannel channel)
+		private void DoVolumeSlide(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			short newVolume = (short)channelInfo.Volume;
 
@@ -1444,7 +1444,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0x0C - Sets the channel volume
 		/// </summary>
 		/********************************************************************/
-		private void DoSetVolume(ChannelInfo channelInfo, IChannel channel)
+		private void DoSetVolume(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.Volume = channelInfo.TrackLine.EffectArg;
 			if (channelInfo.Volume > 64)
@@ -1511,7 +1511,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xE1 - Fine slide the frequency up
 		/// </summary>
 		/********************************************************************/
-		private void DoFineSlideUp(ChannelInfo channelInfo, IChannel channel)
+		private void DoFineSlideUp(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.Period -= (ushort)(channelInfo.TrackLine.EffectArg & 0x0f);
 			if (channelInfo.Period < 113)
@@ -1527,7 +1527,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xE2 - Fine slide the frequency down
 		/// </summary>
 		/********************************************************************/
-		private void DoFineSlideDown(ChannelInfo channelInfo, IChannel channel)
+		private void DoFineSlideDown(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.Period += (ushort)(channelInfo.TrackLine.EffectArg & 0x0f);
 			if (channelInfo.Period > 856)
@@ -1620,7 +1620,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xE9 - Retrigs the current note (initialize)
 		/// </summary>
 		/********************************************************************/
-		private void DoInitRetrig(ChannelInfo channelInfo, IChannel channel)
+		private void DoInitRetrig(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.Retrig = 0;
 			DoRetrigNote(channelInfo, channel);
@@ -1633,7 +1633,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xE9 - Retrigs the current note
 		/// </summary>
 		/********************************************************************/
-		private void DoRetrigNote(ChannelInfo channelInfo, IChannel channel)
+		private void DoRetrigNote(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			byte arg = (byte)(channelInfo.TrackLine.EffectArg & 0x0f);
 
@@ -1654,7 +1654,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xEA - Fine slide the volume up
 		/// </summary>
 		/********************************************************************/
-		private void DoFineVolumeSlideUp(ChannelInfo channelInfo, IChannel channel)
+		private void DoFineVolumeSlideUp(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			channelInfo.Volume += (ushort)(channelInfo.TrackLine.EffectArg & 0x0f);
 			if (channelInfo.Volume > 64)
@@ -1670,7 +1670,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xEB - Fine slide the volume down
 		/// </summary>
 		/********************************************************************/
-		private void DoFineVolumeSlideDown(ChannelInfo channelInfo, IChannel channel)
+		private void DoFineVolumeSlideDown(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			short newVolume = (short)(channelInfo.Volume - (channelInfo.TrackLine.EffectArg & 0x0f));
 			if (newVolume < 0)
@@ -1687,7 +1687,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xEC - Stops the current note from playing
 		/// </summary>
 		/********************************************************************/
-		private void DoNoteCut(ChannelInfo channelInfo, IChannel channel)
+		private void DoNoteCut(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if ((channelInfo.TrackLine.EffectArg & 0x0f) <= playingInfo.SpeedCount)
 			{
@@ -1703,7 +1703,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		/// 0xED - Waits a little while before playing
 		/// </summary>
 		/********************************************************************/
-		private void DoNoteDelay(ChannelInfo channelInfo, IChannel channel)
+		private void DoNoteDelay(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if (channelInfo.NoteNr >= 0)
 			{

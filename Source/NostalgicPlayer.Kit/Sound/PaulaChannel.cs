@@ -15,7 +15,7 @@ namespace Polycode.NostalgicPlayer.Kit.Sound
 	/// </summary>
 	public class PaulaChannel
 	{
-		private readonly IChannel channel;
+		private readonly IModuleChannel channel;
 
 		private bool dmaState;
 
@@ -29,7 +29,7 @@ namespace Polycode.NostalgicPlayer.Kit.Sound
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public PaulaChannel(IChannel channel)
+		public PaulaChannel(IModuleChannel channel)
 		{
 			this.channel = channel;
 			channel.Interrupt = Interrupt;

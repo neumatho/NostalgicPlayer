@@ -199,7 +199,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 				{
 					VoiceInfo voiceInfo = voices[i];
 					VoicePlaybackInfo playbackInfo = voicePlaybackInfo[i];
-					IChannel channel = VirtualChannels[i];
+					IModuleChannel channel = VirtualChannels[i];
 
 					HandleVoice(voiceInfo, playbackInfo, channel);
 				}
@@ -1407,7 +1407,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void HandleVoice(VoiceInfo voiceInfo, VoicePlaybackInfo playbackInfo, IChannel channel)
+		private void HandleVoice(VoiceInfo voiceInfo, VoicePlaybackInfo playbackInfo, IModuleChannel channel)
 		{
 			if (!voiceInfo.ChannelEnabled)
 				return;
@@ -1528,7 +1528,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Parse next commands in the track
 		/// </summary>
 		/********************************************************************/
-		private bool ParseTrack(VoiceInfo voiceInfo, VoicePlaybackInfo playbackInfo, IChannel channel)
+		private bool ParseTrack(VoiceInfo voiceInfo, VoicePlaybackInfo playbackInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.Track == null)
 			{
@@ -1753,7 +1753,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Will setup a channel to play a sample
 		/// </summary>
 		/********************************************************************/
-		private void SetupSample(VoicePlaybackInfo playbackInfo, IChannel channel, Sample sample, byte transposedNote, byte playTicks, short volume, ushort volumeSlideSpeed, short volumeSlideAddValue)
+		private void SetupSample(VoicePlaybackInfo playbackInfo, IModuleChannel channel, Sample sample, byte transposedNote, byte playTicks, short volume, ushort volumeSlideSpeed, short volumeSlideAddValue)
 		{
 			channel.Mute();
 
@@ -1816,7 +1816,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 			for (int i = 0; i < 4; i++)
 			{
 				VoicePlaybackInfo playbackInfo = voicePlaybackInfo[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				HandleVoiceEffects(playbackInfo, channel);
 			}
@@ -1829,7 +1829,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Handle realtime effects for a single channel
 		/// </summary>
 		/********************************************************************/
-		private void HandleVoiceEffects(VoicePlaybackInfo playbackInfo, IChannel channel)
+		private void HandleVoiceEffects(VoicePlaybackInfo playbackInfo, IModuleChannel channel)
 		{
 			if (playbackInfo.LoopDelayCounter != 0)
 			{
@@ -1879,7 +1879,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Will simulate Amiga Hardware when DMA is enabled
 		/// </summary>
 		/********************************************************************/
-		private void EnableDma(VoicePlaybackInfo playbackInfo, IChannel channel)
+		private void EnableDma(VoicePlaybackInfo playbackInfo, IModuleChannel channel)
 		{
 			if (!playbackInfo.DmaEnabled)
 			{
@@ -1899,7 +1899,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Will simulate Amiga Hardware to loop a sample and do volume fade
 		/// </summary>
 		/********************************************************************/
-		private void HandleSampleLoop(VoicePlaybackInfo playbackInfo, IChannel channel, Sample sample)
+		private void HandleSampleLoop(VoicePlaybackInfo playbackInfo, IModuleChannel channel, Sample sample)
 		{
 			if (playbackInfo.LoopDelayCounter < 0x8000)
 			{
@@ -1936,7 +1936,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Will do a volume fade on a sample
 		/// </summary>
 		/********************************************************************/
-		private void HandleSampleVolumeFade(VoicePlaybackInfo playbackInfo, IChannel channel, Sample sample)
+		private void HandleSampleVolumeFade(VoicePlaybackInfo playbackInfo, IModuleChannel channel, Sample sample)
 		{
 			playbackInfo.LoopDelayCounter = 0x8000;
 			playbackInfo.FinalVolume = (short)(playbackInfo.FinalVolume + sample.VolumeFadeSpeed);
@@ -1949,7 +1949,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Will simulate Amiga Hardware to only play the sample once
 		/// </summary>
 		/********************************************************************/
-		private void HandleSamplePlayOnce(VoicePlaybackInfo playbackInfo, IChannel channel, Sample sample)
+		private void HandleSamplePlayOnce(VoicePlaybackInfo playbackInfo, IModuleChannel channel, Sample sample)
 		{
 			if (playbackInfo.LoopDelayCounter < 0x8000)
 			{
@@ -2075,7 +2075,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 		/// Handle volume fade
 		/// </summary>
 		/********************************************************************/
-		private void DoVolumeFade(VoiceInfo voiceInfo, VoicePlaybackInfo playbackInfo, IChannel channel)
+		private void DoVolumeFade(VoiceInfo voiceInfo, VoicePlaybackInfo playbackInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.VolumeFadeRunning && (voiceInfo.VolumeFadeDurationCounter != 0))
 			{

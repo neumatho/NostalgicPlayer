@@ -1381,7 +1381,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon10
 		/// Play the next row
 		/// </summary>
 		/********************************************************************/
-		private void PlayNote(Sequence[] sequence, VoiceInfo voiceInfo, IChannel channel)
+		private void PlayNote(Sequence[] sequence, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			sbyte[] sampleAddress = null;
 			int loopStart = -1;

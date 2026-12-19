@@ -52,7 +52,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 			for (int i = 0; i < numberOfChannels; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				voiceInfo.WaveSampleRepeatPointer = voiceInfo.WaveSampleRepeatPointerOriginal;
 

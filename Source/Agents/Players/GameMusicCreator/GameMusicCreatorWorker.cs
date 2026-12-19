@@ -646,7 +646,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 			for (int i = 0; i < 4; i++)
 			{
 				ChannelInfo chanInfo = channelInfo[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				TrackLine trackLine = patterns[playingInfo.CurrentPattern].Tracks[i, playingInfo.PatternCount];
 
@@ -662,7 +662,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 		/// Set new instrument if required
 		/// </summary>
 		/********************************************************************/
-		private void SetInstrument(IChannel channel, ChannelInfo chanInfo, TrackLine trackLine)
+		private void SetInstrument(IModuleChannel channel, ChannelInfo chanInfo, TrackLine trackLine)
 		{
 			if (trackLine.Sample != 0)
 			{
@@ -768,7 +768,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 			for (int i = 0; i < 4; i++)
 			{
 				ChannelInfo chanInfo = channelInfo[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				chanInfo.Period = (ushort)(chanInfo.Period + chanInfo.Slide);
 

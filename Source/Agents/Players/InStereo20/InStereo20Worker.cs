@@ -947,7 +947,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				PlayVoice(voiceInfo, channel);
 			}
@@ -960,7 +960,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 		/// Initialize a single voice to play a sample
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(VoiceInfo voiceInfo, IChannel channel)
+		private void PlayVoice(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			SetEffects(voiceInfo);
 
@@ -1212,7 +1212,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 		/// Make sure the voice is silent
 		/// </summary>
 		/********************************************************************/
-		private void ForceQuiet(VoiceInfo voiceInfo, IChannel channel)
+		private void ForceQuiet(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			channel.Mute();
 
@@ -1244,7 +1244,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 		/// Set up the voice to play a sample instrument
 		/// </summary>
 		/********************************************************************/
-		private void SetSampleInstrument(VoiceInfo voiceInfo, IChannel channel, byte instrNum)
+		private void SetSampleInstrument(VoiceInfo voiceInfo, IModuleChannel channel, byte instrNum)
 		{
 			voiceInfo.PlayingMode = VoicePlayingMode.Sample;
 
@@ -1307,7 +1307,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 		/// Set up the voice to play a synth instrument
 		/// </summary>
 		/********************************************************************/
-		private void SetSynthInstrument(VoiceInfo voiceInfo, IChannel channel, byte instrNum)
+		private void SetSynthInstrument(VoiceInfo voiceInfo, IModuleChannel channel, byte instrNum)
 		{
 			voiceInfo.PlayingMode = VoicePlayingMode.Synth;
 
@@ -1391,7 +1391,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				UpdateVoiceEffect(voiceInfo, channel);
 			}
@@ -1404,7 +1404,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 		/// Run effects for a single channel
 		/// </summary>
 		/********************************************************************/
-		private void UpdateVoiceEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void UpdateVoiceEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.TransposedInstrument == 0)
 			{
@@ -1595,7 +1595,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 		/// Handle ADSR
 		/// </summary>
 		/********************************************************************/
-		private void DoAdsr(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void DoAdsr(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			if ((instr.AdsrLength + instr.AdsrRepeat) == 0)
 				channel.SetVolume(voiceInfo.CurrentVolume);
@@ -1635,7 +1635,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 		/// Handle envelope generator
 		/// </summary>
 		/********************************************************************/
-		private void DoEnvelopeGenerator(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void DoEnvelopeGenerator(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			if (instr.EnvelopeGeneratorMode != EnvelopeGeneratorMode.Disabled)
 			{

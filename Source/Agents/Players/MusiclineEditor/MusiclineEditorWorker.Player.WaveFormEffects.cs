@@ -19,7 +19,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void MoveLoop(VoiceInfo voiceInfo, IChannel channel)
+		private void MoveLoop(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.Effects1.Effect.HasFlag(InstrumentEffect1.Loop))
 			{

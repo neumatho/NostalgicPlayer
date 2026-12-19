@@ -455,7 +455,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players
 		/// Play a new sample
 		/// </summary>
 		/********************************************************************/
-		private void PlaySample(IChannel channel, byte sampleNumber, byte note, byte volume)
+		private void PlaySample(IModuleChannel channel, byte sampleNumber, byte note, byte volume)
 		{
 			Sample sample = moduleData.Samples[sampleNumber];
 

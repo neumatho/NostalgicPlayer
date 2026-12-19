@@ -859,7 +859,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo10
 		/// Initialize channel for a single row
 		/// </summary>
 		/********************************************************************/
-		private void PlayRow(VoiceInfo voiceInfo, IChannel channel)
+		private void PlayRow(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.CurrentVolume = 0;
 			voiceInfo.SlideSpeed = 0;
@@ -1091,7 +1091,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo10
 		/// Run effects for a single channel
 		/// </summary>
 		/********************************************************************/
-		private void DoEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			PeriodInfo periodInfo = DoArpeggio(voiceInfo);
 			DoPortamento(periodInfo, voiceInfo);
@@ -1208,7 +1208,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo10
 		/// Handle ADSR
 		/// </summary>
 		/********************************************************************/
-		private void DoAdsr(VoiceInfo voiceInfo, IChannel channel)
+		private void DoAdsr(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instr = instruments[voiceInfo.TransposedInstrument - 1];
 
@@ -1238,7 +1238,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo10
 		/// Handle envelope generator counter
 		/// </summary>
 		/********************************************************************/
-		private void DoEnvelopeGeneratorCounter(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEnvelopeGeneratorCounter(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.EnvelopeGeneratorCounterMode != EnvelopeGeneratorCounterMode.Off)
 			{

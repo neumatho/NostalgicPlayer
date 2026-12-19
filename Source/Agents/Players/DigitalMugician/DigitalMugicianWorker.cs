@@ -906,7 +906,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalMugician
 		private void PlayNote(int channelNumber)
 		{
 			VoiceInfo voiceInfo = playingInfo.VoiceInfo[channelNumber];
-			IChannel channel = VirtualChannels[channelNumber];
+			IModuleChannel channel = VirtualChannels[channelNumber];
 
 			if (playingInfo.NewPattern)
 			{
@@ -1070,7 +1070,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalMugician
 		private void DoEffects(int channelNumber)
 		{
 			VoiceInfo voiceInfo = playingInfo.VoiceInfo[channelNumber];
-			IChannel channel = VirtualChannels[channelNumber];
+			IModuleChannel channel = VirtualChannels[channelNumber];
 
 			if (voiceInfo.LastEffect == Effect.SwitchFilter)
 				AmigaFilter = !AmigaFilter;

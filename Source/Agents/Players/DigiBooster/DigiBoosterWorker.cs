@@ -742,7 +742,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Play the different voices with the right samples
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(ChannelInfo channelInfo, IChannel channel)
+		private void PlayVoice(ChannelInfo channelInfo, IModuleChannel channel)
 		{
 			if (channelInfo.MainPeriod != 0)
 			{

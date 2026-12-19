@@ -289,7 +289,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels[i];
 
 				if (voiceInfo.RestartDelayCounter != 0)
 				{
@@ -1221,7 +1221,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/// Handle and processing all real-time effects
 		/// </summary>
 		/********************************************************************/
-		private void DoEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			SetVolume(voiceInfo, channel);
 			DoSampleNumberList(voiceInfo, channel);
@@ -1250,7 +1250,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/// Set the volume on the given channel
 		/// </summary>
 		/********************************************************************/
-		private void SetVolume(VoiceInfo voiceInfo, IChannel channel)
+		private void SetVolume(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			DoEnvelope(voiceInfo);
 
@@ -1345,7 +1345,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/// Switch sample number to the next one in the list
 		/// </summary>
 		/********************************************************************/
-		private void DoSampleNumberList(VoiceInfo voiceInfo, IChannel channel)
+		private void DoSampleNumberList(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instr = voiceInfo.Instrument;
 
@@ -1545,7 +1545,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/// Handle all the track effects
 		/// </summary>
 		/********************************************************************/
-		private void HandleTrackEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void HandleTrackEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (playingInfo.SpeedCounter != 0)
 			{
@@ -1812,7 +1812,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/// 78: Mute
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectMute(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectMute(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if ((voiceInfo.EffectArgument != 0) && (playingInfo.SpeedCounter == 0))
 			{
@@ -1852,7 +1852,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/// 7A: Tremolo
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectTremolo(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectTremolo(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			ushort arg = voiceInfo.EffectArgument;
 
@@ -1914,7 +1914,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 		/// 7C: Set volume
 		/// </summary>
 		/********************************************************************/
-		private void DoEffectSetVolume(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffectSetVolume(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			short volume = (short)(voiceInfo.EffectArgument * 4);
 
