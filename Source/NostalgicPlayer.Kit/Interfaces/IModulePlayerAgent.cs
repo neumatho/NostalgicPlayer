@@ -107,7 +107,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// <summary>
 		/// Holds all the virtual channel instances used to play the samples
 		/// </summary>
-		IModuleChannel[] VirtualChannels { get; set; }
+		VirtualChannelInfo VirtualChannels { get; set; }
 
 		/// <summary>
 		/// Holds the channels used by visuals. Only needed for players using

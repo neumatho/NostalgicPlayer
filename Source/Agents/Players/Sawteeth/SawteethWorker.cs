@@ -579,10 +579,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 				ushort pan = (ushort)((((256 - voices[c].Left) * 256) + (256 * voices[c].Right)) / 512);
 
 				// Tell NostalgicPlayer what to play in this channel
-				VirtualChannels[c].PlayBuffer(outBuffers[c], 0, spsPal, PlayBufferFlag._16Bit);
-				VirtualChannels[c].SetFrequency(44100);
-				VirtualChannels[c].SetVolume(256);
-				VirtualChannels[c].SetPanning(pan);
+				VirtualChannels.ModuleChannels[c].PlayBuffer(outBuffers[c], 0, spsPal, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[c].SetFrequency(44100);
+				VirtualChannels.ModuleChannels[c].SetVolume(256);
+				VirtualChannels.ModuleChannels[c].SetPanning(pan);
 			}
 
 			// PAL looping

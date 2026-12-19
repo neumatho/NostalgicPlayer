@@ -746,7 +746,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 
 				// When the LFO is running, it has already set the period
 				if (cur.LfoControl == 0)
-					VirtualChannels[i].SetAmigaPeriod(cur.Period);
+					VirtualChannels.ModuleChannels[i].SetAmigaPeriod(cur.Period);
 
 				// Arpeggio
 				if ((cur.ArpValue != 0) || (cur.AutoArp != 0))
@@ -797,9 +797,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 
 				// Vibrato
 				if (cur.Vibrato != 0)
-					VirtualChannels[i].SetAmigaPeriod((ushort)(cur.Period + (Tables.VibratoTable[playingInfo.VibIndex] / cur.Vibrato)));
+					VirtualChannels.ModuleChannels[i].SetAmigaPeriod((ushort)(cur.Period + (Tables.VibratoTable[playingInfo.VibIndex] / cur.Vibrato)));
 				else
-					VirtualChannels[i].SetAmigaPeriod(cur.Period);
+					VirtualChannels.ModuleChannels[i].SetAmigaPeriod(cur.Period);
 
 				// Arpeggio
 				if ((cur.ArpValue != 0) || (cur.AutoArp != 0))
@@ -1042,7 +1042,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 
 					// Version 1.0 set the new period right away
 					if (currentModuleType == ModuleType.SoundMon10)
-						VirtualChannels[voice].SetAmigaPeriod(cur.Period);
+						VirtualChannels.ModuleChannels[voice].SetAmigaPeriod(cur.Period);
 
 					break;
 				}
@@ -1055,7 +1055,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 
 					// Version 1.0 set the new period right away
 					if (currentModuleType == ModuleType.SoundMon10)
-						VirtualChannels[voice].SetAmigaPeriod(cur.Period);
+						VirtualChannels.ModuleChannels[voice].SetAmigaPeriod(cur.Period);
 
 					break;
 				}
@@ -1214,7 +1214,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 				note += (cur.ArpValue & 0x0f) + (cur.AutoArp & 0x0f);
 
 			ushort period = GetPeriod((sbyte)note);
-			VirtualChannels[voice].SetAmigaPeriod(period);
+			VirtualChannels.ModuleChannels[voice].SetAmigaPeriod(period);
 
 			// Version 2.x also stores the period, so the auto slide and
 			// vibrato continue from the arpeggio note
@@ -1242,7 +1242,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 					// original player stops the voice, but never starts it
 					// again
 					cur.DmaRestart = false;
-					VirtualChannels[i].Mute();
+					VirtualChannels.ModuleChannels[i].Mute();
 				}
 			}
 		}
@@ -1265,7 +1265,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 			if ((currentModuleType == ModuleType.SoundMon11) && (cur.SynthOffset >= 0))
 				RestoreSynthBuffer(voice);
 
-			VirtualChannels[voice].SetAmigaPeriod(cur.Period);
+			VirtualChannels.ModuleChannels[voice].SetAmigaPeriod(cur.Period);
 
 			// Get the instrument address
 			if (cur.Instrument == 0)
@@ -1295,7 +1295,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 		/********************************************************************/
 		private void PlaySample(int voice, BpCurrent cur, SampleInstrument sampleInst)
 		{
-			IModuleChannel channel = VirtualChannels[voice];
+			IModuleChannel channel = VirtualChannels.ModuleChannels[voice];
 
 			if (currentModuleType != ModuleType.SoundMon10)
 			{
@@ -1450,7 +1450,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 
 			if (cur.DmaRestart)
 			{
-				IModuleChannel channel = VirtualChannels[voice];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[voice];
 
 				channel.PlaySample((short)(cur.Instrument - 1), playingInfo.WaveTables, (uint)waveOffset, synthInst.WaveLength);
 				channel.SetLoop((uint)waveOffset, synthInst.WaveLength);
@@ -1630,7 +1630,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 						tableValue /= synthInst.LfoDepth;
 
 					// Calculate and set the new period
-					VirtualChannels[voice].SetAmigaPeriod((ushort)(cur.Period + tableValue));
+					VirtualChannels.ModuleChannels[voice].SetAmigaPeriod((ushort)(cur.Period + tableValue));
 
 					// Update the LFO pointer
 					cur.LfoPtr++;
@@ -1950,7 +1950,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundMon
 		/********************************************************************/
 		private void SetVolume(int voice, int volume)
 		{
-			VirtualChannels[voice].SetAmigaVolume((ushort)Math.Min(volume, 64));
+			VirtualChannels.ModuleChannels[voice].SetAmigaVolume((ushort)Math.Min(volume, 64));
 		}
 
 

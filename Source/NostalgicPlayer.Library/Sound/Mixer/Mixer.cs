@@ -153,7 +153,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				for (int i = 0; i < virtualChannelCount; i++)
 					channels[i] = new ChannelParser();
 
-				currentPlayer.VirtualChannels = channels;
+				currentPlayer.VirtualChannels = new VirtualChannelInfo(channels);
 
 				// Initialize extra channels
 				InitializeExtraChannels(playerConfiguration.MixerConfiguration.ExtraChannels);
@@ -628,7 +628,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 							{
 								// virtualChannelNumber can be higher than ChannelsEnabled.Length for e.g. Impulse Tracker modules
 								bool channelEnabled = t < currentMixerInfo.ChannelsEnabled.Length ? currentMixerInfo.ChannelsEnabled[t] : true;
-								channelChanges[t] = ((ChannelParser)currentPlayer.VirtualChannels[t]).ParseInfo(channelInfo[t], click, channelEnabled, bufferMode);
+								channelChanges[t] = ((ChannelParser)currentPlayer.VirtualChannels.ModuleChannels[t]).ParseInfo(channelInfo[t], click, channelEnabled, bufferMode);
 							}
 
 							if (enableChannelVisualization)
@@ -720,7 +720,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						// enable/disable the channels depending on the user settings
 						for (int t = 0; t < virtualChannelCount; t++)
 						{
-							((ChannelParser)currentPlayer.VirtualChannels[t]).Active(currentMixer.IsActive(t));
+							((ChannelParser)currentPlayer.VirtualChannels.ModuleChannels[t]).Active(currentMixer.IsActive(t));
 
 							if (t < currentMixerInfo.ChannelsEnabled.Length)
 								currentMixer.EnableChannel(t, currentMixerInfo.ChannelsEnabled[t]);

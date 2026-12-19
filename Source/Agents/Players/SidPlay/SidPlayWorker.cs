@@ -517,10 +517,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			while (todo > 0);
 
 			// Setup the NostalgicPlayer channel
-			IModuleChannel channel = VirtualChannels[0];
+			IModuleChannel channel = VirtualChannels.ModuleChannels[0];
 			channel.PlayBuffer(leftOutputBuffer, 0, BufferSize, PlayBufferFlag._16Bit);
 
-			channel = VirtualChannels[1];
+			channel = VirtualChannels.ModuleChannels[1];
 			channel.PlayBuffer(rightOutputBuffer, 0, BufferSize, PlayBufferFlag._16Bit);
 		}
 		#endregion

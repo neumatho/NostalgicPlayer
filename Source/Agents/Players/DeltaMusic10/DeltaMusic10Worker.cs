@@ -623,10 +623,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10
 
 					if (inst.IsSample)
 					{
-						VirtualChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, 0, inst.SampleLength);
+						VirtualChannels.ModuleChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, 0, inst.SampleLength);
 
 						if (inst.RepeatLength > 1)
-							VirtualChannels[channelNumber].SetLoop(inst.RepeatStart, inst.RepeatLength);
+							VirtualChannels.ModuleChannels[channelNumber].SetLoop(inst.RepeatStart, inst.RepeatLength);
 					}
 					else
 						voiceInfo.RetriggerSound = true;
@@ -702,13 +702,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10
 
 					if (voiceInfo.RetriggerSound)
 					{
-						VirtualChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, data, inst.SampleLength);
+						VirtualChannels.ModuleChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, data, inst.SampleLength);
 						voiceInfo.RetriggerSound = false;
 					}
 					else
-						VirtualChannels[channelNumber].SetSample(inst.SampleData, data, inst.SampleLength);
+						VirtualChannels.ModuleChannels[channelNumber].SetSample(inst.SampleData, data, inst.SampleLength);
 
-					VirtualChannels[channelNumber].SetLoop(inst.SampleData, data, inst.SampleLength);
+					VirtualChannels.ModuleChannels[channelNumber].SetLoop(inst.SampleData, data, inst.SampleLength);
 					break;
 				}
 			}
@@ -1033,7 +1033,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10
 				voiceInfo.Period = 0;
 
 			newPeriod += voiceInfo.VibratoFrequency;
-			VirtualChannels[channelNumber].SetAmigaPeriod(newPeriod);
+			VirtualChannels.ModuleChannels[channelNumber].SetAmigaPeriod(newPeriod);
 		}
 
 
@@ -1113,7 +1113,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10
 			}
 
 			voiceInfo.ActualVolume = (byte)actualVolume;
-			VirtualChannels[channelNumber].SetAmigaVolume((ushort)actualVolume);
+			VirtualChannels.ModuleChannels[channelNumber].SetAmigaVolume((ushort)actualVolume);
 		}
 
 

@@ -93,7 +93,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 
 							// Add the tick time
 							if (bufferMode)
-								currentTotalTime += (VirtualChannels[0].GetSampleLength() * 1000.0f) / mixerFreq;
+								currentTotalTime += (VirtualChannels.ModuleChannels[0].GetSampleLength() * 1000.0f) / mixerFreq;
 							else
 								currentTotalTime += 1000.0f / PlayingFrequency;
 						}
@@ -166,7 +166,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 			SetSnapshot(positionInfo.Snapshot, out _);
 
 			for (int i = VirtualChannelCount - 1; i >= 0; i--)
-				VirtualChannels[i].Mute();
+				VirtualChannels.ModuleChannels[i].Mute();
 		}
 
 

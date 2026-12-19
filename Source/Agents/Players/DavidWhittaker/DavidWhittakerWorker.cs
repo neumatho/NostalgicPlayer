@@ -279,7 +279,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 			for (int i = 0; i < numberOfChannels; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				voiceInfo.SpeedCounter--;
 
@@ -2246,7 +2246,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 			playingInfo.GlobalVolumeFadeSpeed = 0;
 
 			for (int i = 0; i < numberOfChannels; i++)
-				VirtualChannels[i].Mute();
+				VirtualChannels.ModuleChannels[i].Mute();
 
 			InitializeChannelInfo(currentSong);
 			InitializeSquareWaveform();

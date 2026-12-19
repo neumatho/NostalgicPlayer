@@ -360,7 +360,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 			channels = new PaulaChannel[4];
 
 			for (int i = 0; i < 4; i++)
-				channels[i] = new PaulaChannel(VirtualChannels[i]);
+				channels[i] = new PaulaChannel(VirtualChannels.ModuleChannels[i]);
 
 			// Clear all pulse waveform sample data
 			foreach (Sample sample in samples.Values.Where(x => x.Type != 0))

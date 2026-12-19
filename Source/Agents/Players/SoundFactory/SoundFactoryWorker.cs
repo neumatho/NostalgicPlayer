@@ -191,7 +191,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 			for (int i = 3; i >= 0; i--)	// Need to take the voices backward, else will short.psf won't play correctly
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				if (voiceInfo.VoiceEnabled)
 					PlayVoice(voiceInfo, channel);
@@ -1012,7 +1012,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 							for (int i = 0; i < 4; i++)
 							{
 								voices[i].VoiceEnabled = false;
-								VirtualChannels[i].Mute();
+								VirtualChannels.ModuleChannels[i].Mute();
 							}
 
 							OnEndReachedOnAllChannels(0);

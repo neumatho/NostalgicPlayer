@@ -623,10 +623,11 @@ namespace Polycode.NostalgicPlayer.Library.Players
 				int mixerChannelCount = Enum.GetValues<SpeakerFlag>().Count(flag => (speakerFlags & flag) != 0);	// Count number of bits set
 				int virtualChannelCount = (currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferDirect) != 0 ? mixerChannelCount : currentPlayer.VirtualChannelCount;
 
-				currentPlayer.VirtualChannels = new IModuleChannel[virtualChannelCount];
+				IModuleChannel[] moduleChannels = new IModuleChannel[virtualChannelCount];
+				currentPlayer.VirtualChannels = new VirtualChannelInfo(moduleChannels);
 
-				for (int i = 0; i < currentPlayer.VirtualChannels.Length; i++)
-					currentPlayer.VirtualChannels[i] = new ModuleDummyChannel();
+				for (int i = 0; i < moduleChannels.Length; i++)
+					moduleChannels[i] = new ModuleDummyChannel();
 
 				allSongsInfo = durationPlayer.CalculateDuration();
 				if ((allSongsInfo != null) && (allSongsInfo.Length == 0))

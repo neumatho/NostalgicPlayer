@@ -197,7 +197,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Implementation
 				ModuleTrack mt = modSynth.Tracks[track];
 
 				if (!mt.IsOn)
-					worker.VirtualChannels[track].Mute();
+					worker.VirtualChannels.ModuleChannels[track].Mute();
 			}
 
 			if (endReached)
@@ -215,7 +215,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Implementation
 					if (modSynth.GlobalVolume == 0)
 					{
 						for (int track = 0; track < modSynth.Module.NumberOfTracks; track++)
-							worker.VirtualChannels[track].Mute();
+							worker.VirtualChannels.ModuleChannels[track].Mute();
 					}
 
 					modSynth.GlobalVolume = 64;
@@ -367,13 +367,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Implementation
 			uint length = (uint)(mt.SampleLength - mt.TriggerOffset);
 			if (length > 0)
 			{
-				worker.VirtualChannels[channel].PlaySample((short)(mt.Instrument - 1), mt.SampleData, (uint)mt.TriggerOffset, length, playFlag);
+				worker.VirtualChannels.ModuleChannels[channel].PlaySample((short)(mt.Instrument - 1), mt.SampleData, (uint)mt.TriggerOffset, length, playFlag);
 
 				if (mt.SampleLoopLength > 0)
-					worker.VirtualChannels[channel].SetLoop(mt.SampleLoopStartOffset, mt.SampleLoopLength, mt.SampleLoopType);
+					worker.VirtualChannels.ModuleChannels[channel].SetLoop(mt.SampleLoopStartOffset, mt.SampleLoopLength, mt.SampleLoopType);
 			}
 			else
-				worker.VirtualChannels[channel].Mute();
+				worker.VirtualChannels.ModuleChannels[channel].Mute();
 
 			mt.VibratoCounter = 0;
 			mt.IsOn = true;
@@ -491,7 +491,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Implementation
 								int32_t tempoPitch = 256;//(mSyn.Tempo * 256) / 125;
 
 								frequency = (3546895 / pitch) * tempoPitch / 64;
-								worker.VirtualChannels[channel].SetFrequency((uint)frequency);
+								worker.VirtualChannels.ModuleChannels[channel].SetFrequency((uint)frequency);
 							}
 							else
 							{
@@ -516,7 +516,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Implementation
 								uint64_t frequency64 = (uint64_t)mis.C3Frequency * beta * alpha;
 								frequency64 >>= 19 - octave;
 								uint32_t frequency = (uint32_t)(frequency64 / 65536);
-								worker.VirtualChannels[channel].SetFrequency(frequency);
+								worker.VirtualChannels.ModuleChannels[channel].SetFrequency(frequency);
 							}
 							break;
 						}
@@ -1845,8 +1845,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Implementation
 				pan += p2;
 
 				// Tell NostalgicPlayer about volume/panning
-				worker.VirtualChannels[track].SetVolume((ushort)(volc / 64));
-				worker.VirtualChannels[track].SetPanning((ushort)((pan + 16384) / 128));
+				worker.VirtualChannels.ModuleChannels[track].SetVolume((ushort)(volc / 64));
+				worker.VirtualChannels.ModuleChannels[track].SetPanning((ushort)((pan + 16384) / 128));
 			}
 		}
 

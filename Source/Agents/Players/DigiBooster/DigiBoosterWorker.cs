@@ -271,7 +271,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 			}
 
 			for (int i = 0; i < numberOfChannels; i++)
-				PlayVoice(voices[i], VirtualChannels[i]);
+				PlayVoice(voices[i], VirtualChannels.ModuleChannels[i]);
 
 			for (int i = 0; i < numberOfChannels; i++)
 				ParseVoice(voices[i], playingInfo.CurrentRow[i]);
@@ -713,7 +713,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 			voices = ArrayHelper.InitializeArray<VoiceInfo>(numberOfChannels);
 
 			for (int i = 0; i < numberOfChannels; i++)
-				VirtualChannels[i].SetPanning((ushort)panPos[i]);
+				VirtualChannels.ModuleChannels[i].SetPanning((ushort)panPos[i]);
 
 			SetBpmTempo(playingInfo.CiaTempo);
 		}

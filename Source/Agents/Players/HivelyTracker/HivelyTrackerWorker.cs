@@ -2403,10 +2403,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		/********************************************************************/
 		private void PlayBuffer()
 		{
-			VirtualChannels[0].PlayBuffer(leftBuffer, 0, (uint)leftBuffer.Length, PlayBufferFlag._16Bit);
+			VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, (uint)leftBuffer.Length, PlayBufferFlag._16Bit);
 
 			if (mixerChannels != 1)
-				VirtualChannels[1].PlayBuffer(rightBuffer, 0, (uint)rightBuffer.Length, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, (uint)rightBuffer.Length, PlayBufferFlag._16Bit);
 		}
 
 

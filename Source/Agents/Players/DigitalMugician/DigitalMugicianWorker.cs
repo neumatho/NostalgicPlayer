@@ -467,13 +467,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalMugician
 				// The first sub-song only use the first 3 voices, which will be played
 				// normally. The second sub-song will use all 4 voices, which will be
 				// mixed into one
-				VirtualChannels[0].SetPanning((ushort)ChannelPanningType.Left);
-				VirtualChannels[1].SetPanning((ushort)ChannelPanningType.Right);
-				VirtualChannels[2].SetPanning((ushort)ChannelPanningType.Right);
-				VirtualChannels[3].SetPanning((ushort)ChannelPanningType.Left);
-				VirtualChannels[4].SetPanning((ushort)ChannelPanningType.Left);
-				VirtualChannels[5].SetPanning((ushort)ChannelPanningType.Left);
-				VirtualChannels[6].SetPanning((ushort)ChannelPanningType.Left);
+				VirtualChannels.ModuleChannels[0].SetPanning((ushort)ChannelPanningType.Left);
+				VirtualChannels.ModuleChannels[1].SetPanning((ushort)ChannelPanningType.Right);
+				VirtualChannels.ModuleChannels[2].SetPanning((ushort)ChannelPanningType.Right);
+				VirtualChannels.ModuleChannels[3].SetPanning((ushort)ChannelPanningType.Left);
+				VirtualChannels.ModuleChannels[4].SetPanning((ushort)ChannelPanningType.Left);
+				VirtualChannels.ModuleChannels[5].SetPanning((ushort)ChannelPanningType.Left);
+				VirtualChannels.ModuleChannels[6].SetPanning((ushort)ChannelPanningType.Left);
 			}
 
 			return true;
@@ -906,7 +906,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalMugician
 		private void PlayNote(int channelNumber)
 		{
 			VoiceInfo voiceInfo = playingInfo.VoiceInfo[channelNumber];
-			IModuleChannel channel = VirtualChannels[channelNumber];
+			IModuleChannel channel = VirtualChannels.ModuleChannels[channelNumber];
 
 			if (playingInfo.NewPattern)
 			{
@@ -1070,7 +1070,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalMugician
 		private void DoEffects(int channelNumber)
 		{
 			VoiceInfo voiceInfo = playingInfo.VoiceInfo[channelNumber];
-			IModuleChannel channel = VirtualChannels[channelNumber];
+			IModuleChannel channel = VirtualChannels.ModuleChannels[channelNumber];
 
 			if (voiceInfo.LastEffect == Effect.SwitchFilter)
 				AmigaFilter = !AmigaFilter;

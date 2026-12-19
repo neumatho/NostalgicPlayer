@@ -448,7 +448,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 
 			for (byte i = 0; i < voices.Length; i++)
 			{
-				TfmxVoice voice = new TfmxVoice(VirtualChannels[i], samples);
+				TfmxVoice voice = new TfmxVoice(VirtualChannels.ModuleChannels[i], samples);
 
 				voices[i] = voice;
 				decoder.SetPaulaVoice(i, voice);

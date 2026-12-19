@@ -718,7 +718,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/********************************************************************/
 		private void PlayBuffer(Xmp_Frame_Info frameInfo)
 		{
-			bool realSurroundEnabled = VirtualChannels.Length == 4;
+			bool realSurroundEnabled = VirtualChannels.ModuleChannels.Length == 4;
 
 			int bufferSize = frameInfo.Buffer_Size / 2 / 2;
 			Span<short> buffer = MemoryMarshal.Cast<sbyte, short>(frameInfo.Buffer.AsSpan());
@@ -749,10 +749,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 					rightRearBuffer[i] = bufferRear[j++];
 				}
 
-				VirtualChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels[2].PlayBuffer(leftRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels[3].PlayBuffer(rightRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[2].PlayBuffer(leftRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[3].PlayBuffer(rightRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
 			}
 			else
 			{
@@ -762,8 +762,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 					rightBuffer[i] = buffer[j++];
 				}
 
-				VirtualChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
 			}
 		}
 

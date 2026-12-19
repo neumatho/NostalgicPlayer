@@ -208,7 +208,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 						voiceInfo.VoiCpt--;
 
 						if (voiceInfo.VoiCpt == 0)
-							MuStep(voiceInfo, VirtualChannels[i]);
+							MuStep(voiceInfo, VirtualChannels.ModuleChannels[i]);
 					}
 				}
 			}
@@ -944,7 +944,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = playingInfo.VoiceInfo[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				voiceInfo.VoiEffect(voiceInfo, channel);
 				channel.SetAmigaVolume(voiceInfo.VoiVol);

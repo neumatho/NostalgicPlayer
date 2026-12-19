@@ -308,8 +308,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ArtOfNoise
 
 			for (int i = 0; i < numberOfChannels; i++)
 			{
-				SetupChannel(voices[i], VirtualChannels[i]);
-				VirtualChannels[i].SetPanning((ushort)(pannings[i]));
+				SetupChannel(voices[i], VirtualChannels.ModuleChannels[i]);
+				VirtualChannels.ModuleChannels[i].SetPanning((ushort)(pannings[i]));
 			}
 
 			// Have we reached the end of the module

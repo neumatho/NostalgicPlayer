@@ -734,7 +734,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 			playingInfo.SpeedCount = 0;
 
 			for (int i = 0; i < 4; i++)
-				PlayNote(voices[i], VirtualChannels[i], playingInfo.CurrentPattern[i, playingInfo.RowCount]);
+				PlayNote(voices[i], VirtualChannels.ModuleChannels[i], playingInfo.CurrentPattern[i, playingInfo.RowCount]);
 		}
 
 
@@ -846,7 +846,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer
 		private void RunTickEffects()
 		{
 			for (int i = 0; i < 4; i++)
-				PlayTickEffect(voices[i], VirtualChannels[i]);
+				PlayTickEffect(voices[i], VirtualChannels.ModuleChannels[i]);
 		}
 
 

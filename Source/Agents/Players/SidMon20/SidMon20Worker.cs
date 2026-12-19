@@ -891,7 +891,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 					GetNote(playingInfo.VoiceInfo[i]);
 
 				for (int i = 0; i < 4; i++)
-					PlayVoice(playingInfo.VoiceInfo[i], VirtualChannels[i]);
+					PlayVoice(playingInfo.VoiceInfo[i], VirtualChannels.ModuleChannels[i]);
 
 				DoNegation();
 
@@ -919,7 +919,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon20
 			}
 
 			for (int i = 0; i < 4; i++)
-				DoEffect(playingInfo.VoiceInfo[i], VirtualChannels[i]);
+				DoEffect(playingInfo.VoiceInfo[i], VirtualChannels.ModuleChannels[i]);
 
 			if (playingInfo.CurrentRast != 0)
 				DoNegation();

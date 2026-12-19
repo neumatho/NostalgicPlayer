@@ -699,10 +699,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 					{
 						if (inst.IsSample)
 						{
-							VirtualChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, 0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, 0, inst.SampleLength);
 
 							if (inst.RepeatLength > 1)
-								VirtualChannels[channelNumber].SetLoop(inst.RepeatStart, inst.RepeatLength);
+								VirtualChannels.ModuleChannels[channelNumber].SetLoop(inst.RepeatStart, inst.RepeatLength);
 						}
 						else
 							voiceInfo.RetriggerSound = true;
@@ -720,7 +720,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 						voiceInfo.VibratoSustain = inst.VibratoTable[0].Sustain;
 					}
 					else
-						VirtualChannels[channelNumber].Mute();
+						VirtualChannels.ModuleChannels[channelNumber].Mute();
 				}
 
 				ParseEffect(voiceInfo, block.Effect, block.EffectArg);
@@ -740,7 +740,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 				voiceInfo.VibratoPeriod -= (ushort)(inst.PitchBend - voiceInfo.PitchBend);
 
 				ushort newPeriod = (ushort)(voiceInfo.FinalPeriod + voiceInfo.VibratoPeriod);
-				VirtualChannels[channelNumber].SetAmigaPeriod(newPeriod);
+				VirtualChannels.ModuleChannels[channelNumber].SetAmigaPeriod(newPeriod);
 
 				byte newVolume = (byte)((voiceInfo.ActualVolume >> 2) & 0x3f);
 
@@ -750,7 +750,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 				if (newVolume > playingInfo.GlobalVolume)
 					newVolume = playingInfo.GlobalVolume;
 
-				VirtualChannels[channelNumber].SetAmigaVolume(newVolume);
+				VirtualChannels.ModuleChannels[channelNumber].SetAmigaVolume(newVolume);
 			}
 		}
 
@@ -846,11 +846,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 					{
 						if (inst.SampleLength > 0)
 						{
-							VirtualChannels[channelNumber].PlaySample(inst.Number, waveforms[data], 0, inst.SampleLength);
-							VirtualChannels[channelNumber].SetLoop(0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].PlaySample(inst.Number, waveforms[data], 0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].SetLoop(0, inst.SampleLength);
 						}
 						else
-							VirtualChannels[channelNumber].Mute();
+							VirtualChannels.ModuleChannels[channelNumber].Mute();
 
 						voiceInfo.RetriggerSound = false;
 					}
@@ -858,8 +858,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 					{
 						if (inst.SampleLength > 0)
 						{
-							VirtualChannels[channelNumber].SetSample(waveforms[data], 0, inst.SampleLength);
-							VirtualChannels[channelNumber].SetLoop(0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].SetSample(waveforms[data], 0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].SetLoop(0, inst.SampleLength);
 						}
 					}
 

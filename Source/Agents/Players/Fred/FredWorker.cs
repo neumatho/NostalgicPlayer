@@ -360,7 +360,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 				// Check to see if we need to get the next track line
 				if (voiceInfo.TrackDuration == 0)
 				{
-					byte retVal = DoNewLine(voiceInfo, VirtualChannels[i]);
+					byte retVal = DoNewLine(voiceInfo, VirtualChannels.ModuleChannels[i]);
 
 					if (retVal == 1)	// Take the next voice
 						continue;
@@ -375,10 +375,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 				{
 					// Check to see if we need to mute the channel
 					if ((voiceInfo.TrackDuration == 1) && (voiceInfo.TrackTable[voiceInfo.TrackPosition] < TrackMaxCode))
-						VirtualChannels[i].Mute();
+						VirtualChannels.ModuleChannels[i].Mute();
 				}
 
-				ModifySound(voiceInfo, VirtualChannels[i]);
+				ModifySound(voiceInfo, VirtualChannels.ModuleChannels[i]);
 			}
 		}
 		#endregion

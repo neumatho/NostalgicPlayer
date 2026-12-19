@@ -224,7 +224,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// Holds all the virtual channel instances used to play the samples
 		/// </summary>
 		/********************************************************************/
-		public virtual IModuleChannel[] VirtualChannels
+		public VirtualChannelInfo VirtualChannels
 		{
 			get; set;
 		}

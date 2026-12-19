@@ -238,7 +238,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RonKlaren
 			else
 			{
 				for (int i = 0; i < 4; i++)
-					ProcessVoice(voices[i], VirtualChannels[i]);
+					ProcessVoice(voices[i], VirtualChannels.ModuleChannels[i]);
 			}
 		}
 		#endregion

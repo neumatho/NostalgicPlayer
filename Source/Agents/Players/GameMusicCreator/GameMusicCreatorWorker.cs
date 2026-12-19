@@ -646,7 +646,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				TrackLine trackLine = patterns[playingInfo.CurrentPattern].Tracks[i, playingInfo.PatternCount];
 
@@ -768,7 +768,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				voiceInfo.Period = (ushort)(voiceInfo.Period + voiceInfo.Slide);
 

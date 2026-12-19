@@ -200,7 +200,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 				for (int i = 0; i < 4; i++)
 				{
 					VoiceInfo voiceInfo = voices[i];
-					IModuleChannel channel = VirtualChannels[i];
+					IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 					if (voiceInfo.Period != 0)
 						MakeEffects(voiceInfo, channel);
@@ -644,7 +644,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				SetupInstrument(pattern.Tracks[i, row], voiceInfo, channel);
 			}
@@ -652,7 +652,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				if (voiceInfo.Effect != Effect.NoteDelay)
 				{
@@ -996,7 +996,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigitalSoundStudio
 		private void SetVolumeOnAllChannels()
 		{
 			for (int i = 0; i < 4; i++)
-				SetVolume(voices[i], VirtualChannels[i]);
+				SetVolume(voices[i], VirtualChannels.ModuleChannels[i]);
 		}
 
 

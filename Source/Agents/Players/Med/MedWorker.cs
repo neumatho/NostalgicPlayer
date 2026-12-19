@@ -1400,7 +1400,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Med
 						{
 							if (effectArg == 0xff)		// Note off
 							{
-								VirtualChannels[i].Mute();
+								VirtualChannels.ModuleChannels[i].Mute();
 								setHardware = false;
 								break;
 							}
@@ -1460,8 +1460,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Med
 					if (newPeriod == 0)
 						newPeriod = playingInfo.PreviousPeriod[i];
 
-					VirtualChannels[i].SetAmigaPeriod(newPeriod);
-					VirtualChannels[i].SetAmigaVolume(playingInfo.PreviousVolumes[i]);
+					VirtualChannels.ModuleChannels[i].SetAmigaPeriod(newPeriod);
+					VirtualChannels.ModuleChannels[i].SetAmigaVolume(playingInfo.PreviousVolumes[i]);
 				}
 			}
 		}
@@ -1562,7 +1562,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Med
 
 			PlaySampleInfo toPlay = GetSampleData(sample, newNote);
 
-			IModuleChannel channel = VirtualChannels[trackNumber];
+			IModuleChannel channel = VirtualChannels.ModuleChannels[trackNumber];
 			channel.PlaySample((short)(sampleNumber - 1), sample.SampleData, toPlay.StartOffset, toPlay.Length - toPlay.StartOffset);
 
 			if (toPlay.LoopLength > 2)

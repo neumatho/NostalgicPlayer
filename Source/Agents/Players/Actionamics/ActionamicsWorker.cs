@@ -289,7 +289,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Actionamics
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				if (voiceInfo.RestartDelayCounter != 0)
 				{

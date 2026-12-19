@@ -392,7 +392,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 			channels = new PaulaChannel[4];
 
 			for (int i = 0; i < 4; i++)
-				channels[i] = new PaulaChannel(VirtualChannels[i]);
+				channels[i] = new PaulaChannel(VirtualChannels.ModuleChannels[i]);
 		}
 
 

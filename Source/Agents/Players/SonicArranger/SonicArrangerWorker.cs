@@ -1143,7 +1143,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				int position = voiceInfo.StartTrackRow + playingInfo.RowPosition;
 				TrackLine trackLine = position < trackLines.Length ? trackLines[position] : new TrackLine();
@@ -1387,7 +1387,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				UpdateVoiceEffect(voiceInfo, channel);
 			}

@@ -884,7 +884,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 			}
 
 			for (int i = 0; i < 4; i++)
-				PlayRow(voices[i], VirtualChannels[i]);
+				PlayRow(voices[i], VirtualChannels.ModuleChannels[i]);
 
 			playingInfo.RowPosition++;
 		}
@@ -1162,7 +1162,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 		private void DoEffectsAndSynths()
 		{
 			for (int i = 0; i < 4; i++)
-				DoEffects(voices[i], VirtualChannels[i]);
+				DoEffects(voices[i], VirtualChannels.ModuleChannels[i]);
 		}
 
 

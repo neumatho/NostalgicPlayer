@@ -947,7 +947,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				PlayVoice(voiceInfo, channel);
 			}
@@ -1391,7 +1391,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.InStereo20
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				UpdateVoiceEffect(voiceInfo, channel);
 			}

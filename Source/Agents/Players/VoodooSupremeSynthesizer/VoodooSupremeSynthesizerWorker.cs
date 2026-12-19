@@ -385,7 +385,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 
 				voices[i] = voiceInfo;
 
-				PaulaChannel channel = new PaulaChannel(VirtualChannels[i]);
+				PaulaChannel channel = new PaulaChannel(VirtualChannels.ModuleChannels[i]);
 				channel.Length = 0x10;
 				channel.Volume = 0;
 				channel.SetAddress(-1, Tables.EmptySample.Data, 0, false);
@@ -394,7 +394,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 				channels[i] = channel;
 
 				int index = i;
-				VirtualChannels[i].Interrupt = () => AudioInterrupt(index);
+				VirtualChannels.ModuleChannels[i].Interrupt = () => AudioInterrupt(index);
 			}
 
 			endReached = false;

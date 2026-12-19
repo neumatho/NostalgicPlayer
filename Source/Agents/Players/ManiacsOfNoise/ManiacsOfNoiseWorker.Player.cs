@@ -23,7 +23,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 			for (int i = 3; i >= 0; i--)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				if (IsVoiceMuted(voiceInfo))
 				{
@@ -174,7 +174,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 						playingInfo.EnablePlaying = false;
 
 						for (int i = 0; i < 4; i++)
-							VirtualChannels[i].Mute();
+							VirtualChannels.ModuleChannels[i].Mute();
 
 						return true;
 					}
@@ -1144,7 +1144,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 				if (playingInfo.MasterVolume == 0)
 				{
 					for (int i = 0; i < 4; i++)
-						VirtualChannels[i].Mute();
+						VirtualChannels.ModuleChannels[i].Mute();
 
 					playingInfo.EnablePlaying = false;
 				}

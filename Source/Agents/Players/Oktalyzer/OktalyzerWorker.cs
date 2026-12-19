@@ -526,7 +526,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 			// Set the channel panning + create the channel index
 			for (int i = 0, panNum = 0; i < chanNum; i++, panNum++)
 			{
-				VirtualChannels[i].SetPanning((ushort)Tables.PanPos[panNum]);
+				VirtualChannels.ModuleChannels[i].SetPanning((ushort)Tables.PanPos[panNum]);
 				chanIndex[i] = (byte)(panNum / 2);
 
 				if (!channelFlags[panNum / 2])
@@ -935,7 +935,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 					return;
 
 				// Just play the sample. Samples doesn't loop in mixed channels
-				VirtualChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
+				VirtualChannels.ModuleChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
 
 				voiceInfo.ReleaseStart = 0;
 				voiceInfo.ReleaseLength = 0;
@@ -955,7 +955,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				if (samp.RepeatLength == 0)
 				{
 					// No
-					VirtualChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
+					VirtualChannels.ModuleChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
 
 					voiceInfo.ReleaseStart = 0;
 					voiceInfo.ReleaseLength = 0;
@@ -963,8 +963,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				else
 				{
 					// Yes
-					VirtualChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, (uint)samp.RepeatStart + samp.RepeatLength);
-					VirtualChannels[channelNum].SetLoop(samp.RepeatStart, samp.RepeatLength);
+					VirtualChannels.ModuleChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, (uint)samp.RepeatStart + samp.RepeatLength);
+					VirtualChannels.ModuleChannels[channelNum].SetLoop(samp.RepeatStart, samp.RepeatLength);
 
 					voiceInfo.ReleaseStart = (uint)samp.RepeatStart + samp.RepeatLength;
 					voiceInfo.ReleaseLength = samp.Length - voiceInfo.ReleaseStart;
@@ -975,7 +975,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 			voiceInfo.CurrNote = note;
 			voiceInfo.CurrPeriod = Tables.Periods[note];
 
-			VirtualChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
+			VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 		}
 
 
@@ -996,10 +996,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 			// Now set the volume
 			for (int i = 0, j = 0; i < 4; i++, j++)
 			{
-				VirtualChannels[j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
+				VirtualChannels.ModuleChannels[j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
 
 				if (channelFlags[i])
-					VirtualChannels[++j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
+					VirtualChannels.ModuleChannels[++j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
 			}
 		}
 
@@ -1043,7 +1043,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 					if (voiceInfo.CurrPeriod < 113)
 						voiceInfo.CurrPeriod = 113;
 
-					VirtualChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
+					VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 					break;
 				}
 
@@ -1054,7 +1054,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 					if (voiceInfo.CurrPeriod > 856)
 						voiceInfo.CurrPeriod = 856;
 
-					VirtualChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
+					VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 					break;
 				}
 
@@ -1215,7 +1215,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				case 27:
 				{
 					if ((voiceInfo.ReleaseStart != 0) && (voiceInfo.ReleaseLength != 0))
-						VirtualChannels[channelNum].SetSample(voiceInfo.ReleaseStart, voiceInfo.ReleaseLength);
+						VirtualChannels.ModuleChannels[channelNum].SetSample(voiceInfo.ReleaseStart, voiceInfo.ReleaseLength);
 
 					break;
 				}
@@ -1325,7 +1325,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 
 			// Play the note
 			voiceInfo.CurrPeriod = Tables.Periods[note];
-			VirtualChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
+			VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 		}
 
 

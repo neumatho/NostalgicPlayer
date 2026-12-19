@@ -184,14 +184,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusicAssembler
 
 				for (int i = 0; i < 4; i++)
 				{
-					if (GetNextRowInTrack(voices[i], VirtualChannels[i]))
-						DoVoice(voices[i], VirtualChannels[i]);
+					if (GetNextRowInTrack(voices[i], VirtualChannels.ModuleChannels[i]))
+						DoVoice(voices[i], VirtualChannels.ModuleChannels[i]);
 				}
 			}
 			else
 			{
 				for (int i = 0; i < 4; i++)
-					DoVoice(voices[i], VirtualChannels[i]);
+					DoVoice(voices[i], VirtualChannels.ModuleChannels[i]);
 			}
 		}
 		#endregion

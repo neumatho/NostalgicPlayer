@@ -251,7 +251,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.PumaTracker
 					{
 						voiceInfo.TrackPosition++;
 
-						GetNextTrackInfo(voiceInfo, VirtualChannels[i]);
+						GetNextTrackInfo(voiceInfo, VirtualChannels.ModuleChannels[i]);
 					}
 				}
 			}
@@ -261,7 +261,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.PumaTracker
 				VoiceInfo voiceInfo = voices[i];
 
 				if (voiceInfo.VoiceFlag.HasFlag(VoiceFlag.VoiceRunning))
-					EffectHandler(voiceInfo, VirtualChannels[i]);
+					EffectHandler(voiceInfo, VirtualChannels.ModuleChannels[i]);
 			}
 		}
 		#endregion

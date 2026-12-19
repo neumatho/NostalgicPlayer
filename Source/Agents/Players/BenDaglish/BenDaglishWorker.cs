@@ -186,7 +186,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 				RestartSong();
 
 				for (int i = 0; i < 4; i++)
-					VirtualChannels[i].Mute();
+					VirtualChannels.ModuleChannels[i].Mute();
 
 				return;
 			}
@@ -199,7 +199,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 				{
 					VoiceInfo voiceInfo = voices[i];
 					VoicePlaybackInfo playbackInfo = voicePlaybackInfo[i];
-					IModuleChannel channel = VirtualChannels[i];
+					IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 					HandleVoice(voiceInfo, playbackInfo, channel);
 				}
@@ -1816,7 +1816,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 			for (int i = 0; i < 4; i++)
 			{
 				VoicePlaybackInfo playbackInfo = voicePlaybackInfo[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				HandleVoiceEffects(playbackInfo, channel);
 			}
@@ -2131,7 +2131,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.BenDaglish
 						playingInfo.EnablePlaying = false;
 
 						for (int i = 0; i < 4; i++)
-							VirtualChannels[i].Mute();
+							VirtualChannels.ModuleChannels[i].Mute();
 					}
 				}
 			}

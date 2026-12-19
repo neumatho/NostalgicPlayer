@@ -280,10 +280,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			else
 			{
 				// Run any realtime effects
-				MakeEffects(voices[0], VirtualChannels[0]);
-				MakeEffects(voices[1], VirtualChannels[1]);
-				MakeEffects(voices[2], VirtualChannels[2]);
-				MakeEffects(voices[3], VirtualChannels[3]);
+				MakeEffects(voices[0], VirtualChannels.ModuleChannels[0]);
+				MakeEffects(voices[1], VirtualChannels.ModuleChannels[1]);
+				MakeEffects(voices[2], VirtualChannels.ModuleChannels[2]);
+				MakeEffects(voices[3], VirtualChannels.ModuleChannels[3]);
 			}
 
 			// Have we reached the end of the module
@@ -538,10 +538,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			uint[] patternAdr = patterns[orders[playingInfo.TrackPos]];
 
 			// Parse the pattern data
-			PlayNote(voices[0], VirtualChannels[0], patternAdr[playingInfo.PosCounter]);
-			PlayNote(voices[1], VirtualChannels[1], patternAdr[playingInfo.PosCounter + 1]);
-			PlayNote(voices[2], VirtualChannels[2], patternAdr[playingInfo.PosCounter + 2]);
-			PlayNote(voices[3], VirtualChannels[3], patternAdr[playingInfo.PosCounter + 3]);
+			PlayNote(voices[0], VirtualChannels.ModuleChannels[0], patternAdr[playingInfo.PosCounter]);
+			PlayNote(voices[1], VirtualChannels.ModuleChannels[1], patternAdr[playingInfo.PosCounter + 1]);
+			PlayNote(voices[2], VirtualChannels.ModuleChannels[2], patternAdr[playingInfo.PosCounter + 2]);
+			PlayNote(voices[3], VirtualChannels.ModuleChannels[3], patternAdr[playingInfo.PosCounter + 3]);
 
 			// Do we need to break the current pattern?
 			if (playingInfo.BreakFlag)

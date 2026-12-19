@@ -551,11 +551,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 
 			for (byte i = 0; i < voices.Length; i++)
 			{
-				TfmxVoice voice = new TfmxVoice(VirtualChannels[i], sampleInfo);
+				TfmxVoice voice = new TfmxVoice(VirtualChannels.ModuleChannels[i], sampleInfo);
 
 				voices[i] = voice;
 				decoder.SetPaulaVoice(i, voice);
-				VirtualChannels[i].SetPanning((ushort)pannings[i]);
+				VirtualChannels.ModuleChannels[i].SetPanning((ushort)pannings[i]);
 			}
 		}
 

@@ -672,7 +672,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 			INostalgicPlayer nostalgicPlayer = (INostalgicPlayer)module.Get_Interface("nostalgicplayer");
 
 			uint samplesPerTick = nostalgicPlayer.GetSamplesPerTick();
-			bool realSurroundEnabled = VirtualChannels.Length == 4;
+			bool realSurroundEnabled = VirtualChannels.ModuleChannels.Length == 4;
 
 			if ((leftBuffer == null) || (leftBuffer.Length < samplesPerTick))
 			{
@@ -695,10 +695,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 					endReached = true;
 				else
 				{
-					VirtualChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels[2].PlayBuffer(leftRearBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels[3].PlayBuffer(rightRearBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.ModuleChannels[2].PlayBuffer(leftRearBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.ModuleChannels[3].PlayBuffer(rightRearBuffer, 0, read, PlayBufferFlag._16Bit);
 				}
 			}
 			else
@@ -708,8 +708,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 					endReached = true;
 				else
 				{
-					VirtualChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
 				}
 			}
 		}

@@ -207,7 +207,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidMon10
 		public override void Play()
 		{
 			for (int i = 0; i < 4; i++)
-				PlayNote(sequences[i], playingInfo.VoiceInfo[i], VirtualChannels[i]);
+				PlayNote(sequences[i], playingInfo.VoiceInfo[i], VirtualChannels.ModuleChannels[i]);
 
 			playingInfo.SpeedCounter++;
 			if (playingInfo.SpeedCounter > playingInfo.Speed)

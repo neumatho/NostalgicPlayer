@@ -256,7 +256,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			// Set volume on all channels
 			for (int i = 0; i < channelNum; i++)
 			{
-				IModuleChannel chan = VirtualChannels[i];
+				IModuleChannel chan = VirtualChannels.ModuleChannels[i];
 				VoiceInfo voiceInfo = voices[i];
 
 				chan.SetVolume((ushort)(voiceInfo.Volume * voiceInfo.StarVolume * voiceInfo.HmnVolume * globalVolume / 262144));
@@ -1532,7 +1532,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		{
 			for (int i = 0; i < channelNum; i++)
 			{
-				IModuleChannel chan = VirtualChannels[i];
+				IModuleChannel chan = VirtualChannels.ModuleChannels[i];
 				VoiceInfo voiceInfo = voices[i];
 
 				CheckEffects(chan, voiceInfo);
@@ -1569,7 +1569,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				ushort trkNum = sequences[i, positions[curSongPos]];
 				TrackLine trackData = tracks[trkNum][curPattPos];
 
-				IModuleChannel chan = VirtualChannels[i];
+				IModuleChannel chan = VirtualChannels.ModuleChannels[i];
 				VoiceInfo voiceInfo = voices[i];
 
 				PlayVoice(trackData, chan, voiceInfo);
@@ -2410,7 +2410,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 					AmSample amSamp = amData?[voiceInfo.SampleNumber];
 					if (amSamp != null)
 					{
-						IModuleChannel chan = VirtualChannels[i];
+						IModuleChannel chan = VirtualChannels.ModuleChannels[i];
 
 						switch (voiceInfo.AmToDo)
 						{

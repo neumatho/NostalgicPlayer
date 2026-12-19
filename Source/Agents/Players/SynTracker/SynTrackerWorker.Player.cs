@@ -37,7 +37,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 				}
 
 				for (int i = 0; i < 4; i++)
-					GetNote(positionLists[i], voices[i], VirtualChannels[i]);
+					GetNote(positionLists[i], voices[i], VirtualChannels.ModuleChannels[i]);
 
 				playingInfo.TrackPosition++;
 
@@ -66,7 +66,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voice = voices[i];
-				IModuleChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				DoArpeggio(voice);
 				DoVibrato(voice, channel);
