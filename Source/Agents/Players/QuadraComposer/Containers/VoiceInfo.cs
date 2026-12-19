@@ -8,9 +8,9 @@ using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer.Containers
 {
 	/// <summary>
-	/// Contains work information for one channel
+	/// Contains work information for one voice
 	/// </summary>
-	internal class ChannelInfo : IDeepCloneable<ChannelInfo>
+	internal class VoiceInfo : IDeepCloneable<VoiceInfo>
 	{
 		public TrackLine TrackLine { get; set; }
 		public uint Loop { get; set; }
@@ -40,9 +40,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.QuadraComposer.Containers
 		/// Make a deep copy of the current object
 		/// </summary>
 		/********************************************************************/
-		public ChannelInfo MakeDeepClone()
+		public VoiceInfo MakeDeepClone()
 		{
-			return (ChannelInfo)MemberwiseClone();
+			return (VoiceInfo)MemberwiseClone();
 		}
 	}
 }

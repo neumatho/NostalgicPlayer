@@ -43,7 +43,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		private int currentSong;
 
 		private GlobalPlayingInfo playingInfo;
-		private ChannelInfo[] channels;
+		private VoiceInfo[] voices;
 
 		private const int InfoPositionLine = 3;
 		private const int InfoTrackLine = 4;
@@ -352,15 +352,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 			// Well, play all channels
 			for (int i = 0; i < 4; i++)
 			{
-				ChannelInfo chanInfo = channels[i];
+				VoiceInfo voiceInfo = voices[i];
 
 				// Decrement the note delay counter
-				chanInfo.TrackDuration--;
+				voiceInfo.TrackDuration--;
 
 				// Check to see if we need to get the next track line
-				if (chanInfo.TrackDuration == 0)
+				if (voiceInfo.TrackDuration == 0)
 				{
-					byte retVal = DoNewLine(chanInfo, VirtualChannels[i]);
+					byte retVal = DoNewLine(voiceInfo, VirtualChannels[i]);
 
 					if (retVal == 1)	// Take the next voice
 						continue;
@@ -374,11 +374,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 				else
 				{
 					// Check to see if we need to mute the channel
-					if ((chanInfo.TrackDuration == 1) && (chanInfo.TrackTable[chanInfo.TrackPosition] < TrackMaxCode))
+					if ((voiceInfo.TrackDuration == 1) && (voiceInfo.TrackTable[voiceInfo.TrackPosition] < TrackMaxCode))
 						VirtualChannels[i].Mute();
 				}
 
-				ModifySound(chanInfo, VirtualChannels[i]);
+				ModifySound(voiceInfo, VirtualChannels[i]);
 			}
 		}
 		#endregion
@@ -549,7 +549,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/********************************************************************/
 		protected override ISnapshot CreateSnapshot()
 		{
-			return new Snapshot(playingInfo, channels);
+			return new Snapshot(playingInfo, voices);
 		}
 
 
@@ -565,10 +565,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 
 			// Start to make a clone of the snapshot
 			Snapshot currentSnapshot = (Snapshot)snapshot;
-			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Channels);
+			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Voices);
 
 			playingInfo = clonedSnapshot.PlayingInfo;
-			channels = clonedSnapshot.Channels;
+			voices = clonedSnapshot.Voices;
 
 			UpdateModuleInformation();
 
@@ -664,13 +664,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 			};
 
 			// Initialize the channel structure
-			channels = new ChannelInfo[4];
+			voices = new VoiceInfo[4];
 
 			for (int i = 0; i < 4; i++)
 			{
 				sbyte[] positionTable = positions[songNumber][i];
 
-				channels[i] = new ChannelInfo
+				voices[i] = new VoiceInfo
 				{
 					ChanNum = i,
 					PositionTable = positionTable,
@@ -728,7 +728,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 			instruments = null;
 
 			playingInfo = null;
-			channels = null;
+			voices = null;
 		}
 
 
@@ -738,37 +738,37 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/// Take the next track line and parse it
 		/// </summary>
 		/********************************************************************/
-		private byte DoNewLine(ChannelInfo chanInfo, IModuleChannel channel)
+		private byte DoNewLine(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			bool instChange = false;
 
 			// For channels that does not contain any notes, mark them as done immediately
-			if (!hasNotes[currentSong, chanInfo.ChanNum])
-				OnEndReached(chanInfo.ChanNum);
+			if (!hasNotes[currentSong, voiceInfo.ChanNum])
+				OnEndReached(voiceInfo.ChanNum);
 
 			// Get the current track position
-			ushort trackPos = chanInfo.TrackPosition;
+			ushort trackPos = voiceInfo.TrackPosition;
 
 			for (;;)
 			{
-				byte cmd = chanInfo.TrackTable[trackPos++];
+				byte cmd = voiceInfo.TrackTable[trackPos++];
 
 				// Is the command a note?
 				if (cmd < 0x80)
 				{
 					// Yes, play it
-					Instrument inst = chanInfo.Instrument;
+					Instrument inst = voiceInfo.Instrument;
 
 					// Store the new position
-					chanInfo.TrackPosition = trackPos;
+					voiceInfo.TrackPosition = trackPos;
 
 					// Do we play an invalid instrument?
 					if (inst == null)
 					{
 						// Stop all effects
-						chanInfo.PortRunning = false;
-						chanInfo.VibFlags = 0;
-						chanInfo.TrackVolume = 0;
+						voiceInfo.PortRunning = false;
+						voiceInfo.VibFlags = 0;
+						voiceInfo.TrackVolume = 0;
 						channel.Mute();
 
 						// Take the next channel
@@ -776,26 +776,26 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 					}
 
 					// Initialize the channel
-					chanInfo.TrackNote = cmd;
-					chanInfo.ArpPosition = 0;
-					chanInfo.ArpSpeed = inst.ArpSpeed;
-					chanInfo.VibDelay = inst.VibDelay;
-					chanInfo.VibSpeed = inst.VibSpeed;
-					chanInfo.VibAmpl = inst.VibAmpl;
-					chanInfo.VibFlags = VibFlags.VibDirection | VibFlags.PeriodDirection;
-					chanInfo.VibValue = 0;
+					voiceInfo.TrackNote = cmd;
+					voiceInfo.ArpPosition = 0;
+					voiceInfo.ArpSpeed = inst.ArpSpeed;
+					voiceInfo.VibDelay = inst.VibDelay;
+					voiceInfo.VibSpeed = inst.VibSpeed;
+					voiceInfo.VibAmpl = inst.VibAmpl;
+					voiceInfo.VibFlags = VibFlags.VibDirection | VibFlags.PeriodDirection;
+					voiceInfo.VibValue = 0;
 
 					// Create synth sample if the instrument used is a synth instrument
 					if ((inst.InstType == InstrumentType.Pulse) && (instChange || ((inst.InstSync & SynchronizeFlag.PulseSync) != 0)))
-						CreateSynthSamplePulse(inst, chanInfo);
+						CreateSynthSamplePulse(inst, voiceInfo);
 					else
 					{
 						if ((inst.InstType == InstrumentType.Blend) && (instChange || ((inst.InstSync & SynchronizeFlag.BlendSync) != 0)))
-							CreateSynthSampleBlend(inst, chanInfo);
+							CreateSynthSampleBlend(inst, voiceInfo);
 					}
 
 					// Set the track duration (speed)
-					chanInfo.TrackDuration = playingInfo.CurrentTempo;
+					voiceInfo.TrackDuration = playingInfo.CurrentTempo;
 
 					// Play the instrument
 					if (inst.InstType == InstrumentType.Sample)
@@ -816,27 +816,27 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 					else
 					{
 						// Play synth sound
-						channel.PlaySample(inst.InstrumentNumber, chanInfo.SynthSample, 0, inst.Length);
+						channel.PlaySample(inst.InstrumentNumber, voiceInfo.SynthSample, 0, inst.Length);
 						channel.SetLoop(0, inst.Length);
 					}
 
 					// Set the volume (mute the channel)
 					channel.SetVolume(0);
 
-					chanInfo.TrackVolume = 0;
-					chanInfo.EnvState = EnvelopeState.Attack;
-					chanInfo.SustainDelay = inst.SustainDelay;
+					voiceInfo.TrackVolume = 0;
+					voiceInfo.EnvState = EnvelopeState.Attack;
+					voiceInfo.SustainDelay = inst.SustainDelay;
 
 					// Set the period
-					chanInfo.TrackPeriod = (ushort)((Tables.PeriodTable[chanInfo.TrackNote] * inst.Period) / 1024);
-					channel.SetAmigaPeriod(chanInfo.TrackPeriod);
+					voiceInfo.TrackPeriod = (ushort)((Tables.PeriodTable[voiceInfo.TrackNote] * inst.Period) / 1024);
+					channel.SetAmigaPeriod(voiceInfo.TrackPeriod);
 
 					// Initialize portamento
-					if (chanInfo.PortRunning && (chanInfo.PortStartPeriod == 0))
+					if (voiceInfo.PortRunning && (voiceInfo.PortStartPeriod == 0))
 					{
-						chanInfo.PeriodDiff = (short)(chanInfo.PortLimit - chanInfo.TrackPeriod);
-						chanInfo.PortCounter = 1;
-						chanInfo.PortStartPeriod = chanInfo.TrackPeriod;
+						voiceInfo.PeriodDiff = (short)(voiceInfo.PortLimit - voiceInfo.TrackPeriod);
+						voiceInfo.PortCounter = 1;
+						voiceInfo.PortStartPeriod = voiceInfo.TrackPeriod;
 					}
 
 					// Take the next channel
@@ -849,17 +849,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 					// Change instrument
 					case TrackInstCode:
 					{
-						byte newInst = chanInfo.TrackTable[trackPos++];
+						byte newInst = voiceInfo.TrackTable[trackPos++];
 
 						if (newInst >= instNum)
-							chanInfo.Instrument = null;
+							voiceInfo.Instrument = null;
 						else
 						{
 							// Find the instrument information
-							chanInfo.Instrument = instruments[newInst];
+							voiceInfo.Instrument = instruments[newInst];
 
-							if (chanInfo.Instrument.InstType == InstrumentType.Unused)
-								chanInfo.Instrument = null;
+							if (voiceInfo.Instrument.InstType == InstrumentType.Unused)
+								voiceInfo.Instrument = null;
 							else
 								instChange = true;
 						}
@@ -870,7 +870,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 					// Change tempo
 					case TrackTempoCode:
 					{
-						playingInfo.CurrentTempo = chanInfo.TrackTable[trackPos++];
+						playingInfo.CurrentTempo = voiceInfo.TrackTable[trackPos++];
 
 						ShowSpeed();
 						break;
@@ -881,23 +881,23 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 					{
 						ushort instPeriod = 428;
 
-						if (chanInfo.Instrument != null)
-							instPeriod = chanInfo.Instrument.Period;
+						if (voiceInfo.Instrument != null)
+							instPeriod = voiceInfo.Instrument.Period;
 
-						chanInfo.PortSpeed = (ushort)(chanInfo.TrackTable[trackPos++] * playingInfo.CurrentTempo);
-						chanInfo.PortTargetNote = chanInfo.TrackTable[trackPos++];
-						chanInfo.PortLimit = (ushort)((Tables.PeriodTable[chanInfo.PortTargetNote] * instPeriod) / 1024);
-						chanInfo.PortStartPeriod = 0;
-						chanInfo.PortDelay = (ushort)(chanInfo.TrackTable[trackPos++] * playingInfo.CurrentTempo);
-						chanInfo.PortRunning = true;
+						voiceInfo.PortSpeed = (ushort)(voiceInfo.TrackTable[trackPos++] * playingInfo.CurrentTempo);
+						voiceInfo.PortTargetNote = voiceInfo.TrackTable[trackPos++];
+						voiceInfo.PortLimit = (ushort)((Tables.PeriodTable[voiceInfo.PortTargetNote] * instPeriod) / 1024);
+						voiceInfo.PortStartPeriod = 0;
+						voiceInfo.PortDelay = (ushort)(voiceInfo.TrackTable[trackPos++] * playingInfo.CurrentTempo);
+						voiceInfo.PortRunning = true;
 						break;
 					}
 
 					// Execute pause
 					case TrackPauseCode:
 					{
-						chanInfo.TrackDuration = playingInfo.CurrentTempo;
-						chanInfo.TrackPosition = trackPos;
+						voiceInfo.TrackDuration = playingInfo.CurrentTempo;
+						voiceInfo.TrackPosition = trackPos;
 						channel.Mute();
 
 						// Take the next channel
@@ -907,32 +907,32 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 					// End, goto next pattern
 					case TrackEndCode:
 					{
-						chanInfo.Position++;
+						voiceInfo.Position++;
 
 						for (;;)
 						{
 							// If the song ends, start it over
-							if (chanInfo.PositionTable[chanInfo.Position] == -1)
+							if (voiceInfo.PositionTable[voiceInfo.Position] == -1)
 							{
-								chanInfo.Position = 0;
+								voiceInfo.Position = 0;
 								playingInfo.CurrentTempo = startTempos[currentSong];
 
 								ShowSpeed();
 
 								// Tell NostalgicPlayer that the channel has ended
-								OnEndReached(chanInfo.ChanNum);
+								OnEndReached(voiceInfo.ChanNum);
 								continue;
 							}
 
-							if (chanInfo.PositionTable[chanInfo.Position] < 0)
+							if (voiceInfo.PositionTable[voiceInfo.Position] < 0)
 							{
 								// Jump to a new position
-								ushort oldPosition = chanInfo.Position;
-								chanInfo.Position = (ushort)(chanInfo.PositionTable[chanInfo.Position] & 0x7f);
+								ushort oldPosition = voiceInfo.Position;
+								voiceInfo.Position = (ushort)(voiceInfo.PositionTable[voiceInfo.Position] & 0x7f);
 
 								// Do we jump back in the song
-								if (chanInfo.Position < oldPosition)
-									OnEndReached(chanInfo.ChanNum);
+								if (voiceInfo.Position < oldPosition)
+									OnEndReached(voiceInfo.ChanNum);
 
 								continue;
 							}
@@ -942,9 +942,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 						}
 
 						// Find new track
-						chanInfo.TrackTable = tracks[chanInfo.PositionTable[chanInfo.Position]];
-						chanInfo.TrackPosition = 0;
-						chanInfo.TrackDuration = 1;
+						voiceInfo.TrackTable = tracks[voiceInfo.PositionTable[voiceInfo.Position]];
+						voiceInfo.TrackPosition = 0;
+						voiceInfo.TrackDuration = 1;
 
 						ShowChannelPositions();
 						ShowTracks();
@@ -956,8 +956,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 					// Note delay
 					default:
 					{
-						chanInfo.TrackDuration = (ushort)(-(sbyte)cmd * playingInfo.CurrentTempo);
-						chanInfo.TrackPosition = trackPos;
+						voiceInfo.TrackDuration = (ushort)(-(sbyte)cmd * playingInfo.CurrentTempo);
+						voiceInfo.TrackPosition = trackPos;
 
 						// Take the next channel
 						return 0;
@@ -973,23 +973,23 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/// Create a pulse synth sample
 		/// </summary>
 		/********************************************************************/
-		private void CreateSynthSamplePulse(Instrument inst, ChannelInfo chanInfo)
+		private void CreateSynthSamplePulse(Instrument inst, VoiceInfo voiceInfo)
 		{
 			// Initialize the pulse variables
-			chanInfo.PulseShot = inst.PulseShotCounter;
-			chanInfo.PulseDelay = inst.PulseDelay;
-			chanInfo.PulseSpeed = inst.PulseSpeed;
-			chanInfo.PulseWay = false;
-			chanInfo.PulsePosition = inst.PulseStart;
+			voiceInfo.PulseShot = inst.PulseShotCounter;
+			voiceInfo.PulseDelay = inst.PulseDelay;
+			voiceInfo.PulseSpeed = inst.PulseSpeed;
+			voiceInfo.PulseWay = false;
+			voiceInfo.PulsePosition = inst.PulseStart;
 
 			// Create first part of the sample
 			int i;
 			for (i = 0; i < inst.PulseStart; i++)
-				chanInfo.SynthSample[i] = inst.PulseRateMin;
+				voiceInfo.SynthSample[i] = inst.PulseRateMin;
 
 			// Create the second part
 			for (; i < inst.Length; i++)
-				chanInfo.SynthSample[i] = inst.PulseRatePlus;
+				voiceInfo.SynthSample[i] = inst.PulseRatePlus;
 		}
 
 
@@ -999,16 +999,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/// Create a blend synth sample
 		/// </summary>
 		/********************************************************************/
-		private void CreateSynthSampleBlend(Instrument inst, ChannelInfo chanInfo)
+		private void CreateSynthSampleBlend(Instrument inst, VoiceInfo voiceInfo)
 		{
 			// Initialize the blend variables
-			chanInfo.BlendWay = false;
-			chanInfo.BlendPosition = 1;
-			chanInfo.BlendShot = inst.BlendShotCounter;
-			chanInfo.BlendDelay = inst.BlendDelay;
+			voiceInfo.BlendWay = false;
+			voiceInfo.BlendPosition = 1;
+			voiceInfo.BlendShot = inst.BlendShotCounter;
+			voiceInfo.BlendDelay = inst.BlendDelay;
 
 			for (int i = 0; i < 32; i++)
-				chanInfo.SynthSample[i] = inst.SampleAddr[i];
+				voiceInfo.SynthSample[i] = inst.SampleAddr[i];
 		}
 
 
@@ -1018,86 +1018,86 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/// Runs all the effects on the sound
 		/// </summary>
 		/********************************************************************/
-		private void ModifySound(ChannelInfo chanInfo, IModuleChannel channel)
+		private void ModifySound(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
-			Instrument inst = chanInfo.Instrument;
+			Instrument inst = voiceInfo.Instrument;
 
 			// If the channel doesn't have any instruments, don't do anything
 			if (inst == null)
 				return;
 
 			// Arpeggio
-			byte newNote = (byte)(chanInfo.TrackNote + inst.Arpeggio[chanInfo.ArpPosition]);
+			byte newNote = (byte)(voiceInfo.TrackNote + inst.Arpeggio[voiceInfo.ArpPosition]);
 
-			chanInfo.ArpSpeed--;
-			if (chanInfo.ArpSpeed == 0)
+			voiceInfo.ArpSpeed--;
+			if (voiceInfo.ArpSpeed == 0)
 			{
-				chanInfo.ArpSpeed = inst.ArpSpeed;
+				voiceInfo.ArpSpeed = inst.ArpSpeed;
 
 				// Go the the next position
-				chanInfo.ArpPosition++;
+				voiceInfo.ArpPosition++;
 
-				if (chanInfo.ArpPosition >= inst.ArpCount)
-					chanInfo.ArpPosition = 0;
+				if (voiceInfo.ArpPosition >= inst.ArpCount)
+					voiceInfo.ArpPosition = 0;
 			}
 
 			// Find the new period
-			chanInfo.TrackPeriod = (ushort)((Tables.PeriodTable[newNote] * inst.Period) / 1024);
+			voiceInfo.TrackPeriod = (ushort)((Tables.PeriodTable[newNote] * inst.Period) / 1024);
 
 			// Portamento
-			if (chanInfo.PortRunning)
+			if (voiceInfo.PortRunning)
 			{
 				// Should we delay the portamento?
-				if (chanInfo.PortDelay != 0)
-					chanInfo.PortDelay--;
+				if (voiceInfo.PortDelay != 0)
+					voiceInfo.PortDelay--;
 				else
 				{
 					// Do it, calculate the new period
-					chanInfo.TrackPeriod = (ushort)(chanInfo.TrackPeriod + (chanInfo.PortCounter * chanInfo.PeriodDiff / chanInfo.PortSpeed));
+					voiceInfo.TrackPeriod = (ushort)(voiceInfo.TrackPeriod + (voiceInfo.PortCounter * voiceInfo.PeriodDiff / voiceInfo.PortSpeed));
 
-					chanInfo.PortCounter++;
+					voiceInfo.PortCounter++;
 
-					if (chanInfo.PortCounter > chanInfo.PortSpeed)
+					if (voiceInfo.PortCounter > voiceInfo.PortSpeed)
 					{
-						chanInfo.TrackNote = chanInfo.PortTargetNote;
-						chanInfo.PortRunning = false;
+						voiceInfo.TrackNote = voiceInfo.PortTargetNote;
+						voiceInfo.PortRunning = false;
 					}
 				}
 			}
 
 			// Vibrato
-			ushort period = chanInfo.TrackPeriod;
+			ushort period = voiceInfo.TrackPeriod;
 
-			if (chanInfo.VibDelay != 0)
-				chanInfo.VibDelay--;
+			if (voiceInfo.VibDelay != 0)
+				voiceInfo.VibDelay--;
 			else
 			{
-				if (chanInfo.VibFlags != VibFlags.None)
+				if (voiceInfo.VibFlags != VibFlags.None)
 				{
 					// Vibrato is running, now check the vibrato direction
-					if ((chanInfo.VibFlags & VibFlags.VibDirection) != 0)
+					if ((voiceInfo.VibFlags & VibFlags.VibDirection) != 0)
 					{
-						chanInfo.VibValue += chanInfo.VibSpeed;
+						voiceInfo.VibValue += voiceInfo.VibSpeed;
 
-						if (chanInfo.VibValue == chanInfo.VibAmpl)
-							chanInfo.VibFlags &= ~VibFlags.VibDirection;
+						if (voiceInfo.VibValue == voiceInfo.VibAmpl)
+							voiceInfo.VibFlags &= ~VibFlags.VibDirection;
 					}
 					else
 					{
-						chanInfo.VibValue -= chanInfo.VibSpeed;
+						voiceInfo.VibValue -= voiceInfo.VibSpeed;
 
-						if (chanInfo.VibValue == 0)
-							chanInfo.VibFlags |= VibFlags.VibDirection;
+						if (voiceInfo.VibValue == 0)
+							voiceInfo.VibFlags |= VibFlags.VibDirection;
 					}
 
 					// Change the direction of the period
-					if (chanInfo.VibValue == 0)
-						chanInfo.VibFlags ^= VibFlags.PeriodDirection;
+					if (voiceInfo.VibValue == 0)
+						voiceInfo.VibFlags ^= VibFlags.PeriodDirection;
 
-					if ((chanInfo.VibFlags & VibFlags.PeriodDirection) != 0)
-						period = (ushort)(period + chanInfo.VibValue);
+					if ((voiceInfo.VibFlags & VibFlags.PeriodDirection) != 0)
+						period = (ushort)(period + voiceInfo.VibValue);
 					else
-						period = (ushort)(period - chanInfo.VibValue);
+						period = (ushort)(period - voiceInfo.VibValue);
 				}
 			}
 
@@ -1105,16 +1105,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 			channel.SetAmigaPeriod(period);
 
 			// Envelope
-			switch (chanInfo.EnvState)
+			switch (voiceInfo.EnvState)
 			{
 				case EnvelopeState.Attack:
 				{
-					chanInfo.TrackVolume += inst.AttackSpeed;
+					voiceInfo.TrackVolume += inst.AttackSpeed;
 
-					if (chanInfo.TrackVolume >= inst.AttackVolume)
+					if (voiceInfo.TrackVolume >= inst.AttackVolume)
 					{
-						chanInfo.TrackVolume = inst.AttackVolume;
-						chanInfo.EnvState = EnvelopeState.Decay;
+						voiceInfo.TrackVolume = inst.AttackVolume;
+						voiceInfo.EnvState = EnvelopeState.Decay;
 					}
 
 					break;
@@ -1122,12 +1122,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 
 				case EnvelopeState.Decay:
 				{
-					chanInfo.TrackVolume -= inst.DecaySpeed;
+					voiceInfo.TrackVolume -= inst.DecaySpeed;
 
-					if (chanInfo.TrackVolume <= inst.DecayVolume)
+					if (voiceInfo.TrackVolume <= inst.DecayVolume)
 					{
-						chanInfo.TrackVolume = inst.DecayVolume;
-						chanInfo.EnvState = EnvelopeState.Sustain;
+						voiceInfo.TrackVolume = inst.DecayVolume;
+						voiceInfo.EnvState = EnvelopeState.Sustain;
 					}
 
 					break;
@@ -1135,22 +1135,22 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 
 				case EnvelopeState.Sustain:
 				{
-					if (chanInfo.SustainDelay == 0)
-						chanInfo.EnvState = EnvelopeState.Release;
+					if (voiceInfo.SustainDelay == 0)
+						voiceInfo.EnvState = EnvelopeState.Release;
 					else
-						chanInfo.SustainDelay--;
+						voiceInfo.SustainDelay--;
 
 					break;
 				}
 
 				case EnvelopeState.Release:
 				{
-					chanInfo.TrackVolume -= inst.ReleaseSpeed;
+					voiceInfo.TrackVolume -= inst.ReleaseSpeed;
 
-					if (chanInfo.TrackVolume <= inst.ReleaseVolume)
+					if (voiceInfo.TrackVolume <= inst.ReleaseVolume)
 					{
-						chanInfo.TrackVolume = inst.ReleaseVolume;
-						chanInfo.EnvState = EnvelopeState.Done;
+						voiceInfo.TrackVolume = inst.ReleaseVolume;
+						voiceInfo.EnvState = EnvelopeState.Done;
 					}
 
 					break;
@@ -1158,54 +1158,54 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 			}
 
 			// Set the volume
-			channel.SetVolume((ushort)(inst.EnvVol * chanInfo.TrackVolume / 256));
+			channel.SetVolume((ushort)(inst.EnvVol * voiceInfo.TrackVolume / 256));
 
 			// Pulse on synth samples
 			if (inst.InstType == InstrumentType.Pulse)
 			{
-				if (chanInfo.PulseDelay != 0)
-					chanInfo.PulseDelay--;
+				if (voiceInfo.PulseDelay != 0)
+					voiceInfo.PulseDelay--;
 				else
 				{
-					if (chanInfo.PulseSpeed != 0)
-						chanInfo.PulseSpeed--;
+					if (voiceInfo.PulseSpeed != 0)
+						voiceInfo.PulseSpeed--;
 					else
 					{
-						if (((inst.InstSync & SynchronizeFlag.PulseXShot) == 0) || (chanInfo.PulseShot != 0))
+						if (((inst.InstSync & SynchronizeFlag.PulseXShot) == 0) || (voiceInfo.PulseShot != 0))
 						{
-							chanInfo.PulseSpeed = inst.PulseSpeed;
+							voiceInfo.PulseSpeed = inst.PulseSpeed;
 
 							for (;;)
 							{
-								if (chanInfo.PulseWay)
+								if (voiceInfo.PulseWay)
 								{
-									if (chanInfo.PulsePosition >= inst.PulseStart)
+									if (voiceInfo.PulsePosition >= inst.PulseStart)
 									{
 										// Change the sample at the pulse position
-										chanInfo.SynthSample[chanInfo.PulsePosition] = inst.PulseRatePlus;
-										chanInfo.PulsePosition--;
+										voiceInfo.SynthSample[voiceInfo.PulsePosition] = inst.PulseRatePlus;
+										voiceInfo.PulsePosition--;
 										break;
 									}
 
 									// Switch direction
-									chanInfo.PulseWay = false;
-									chanInfo.PulseShot--;
-									chanInfo.PulsePosition++;
+									voiceInfo.PulseWay = false;
+									voiceInfo.PulseShot--;
+									voiceInfo.PulsePosition++;
 								}
 								else
 								{
-									if (chanInfo.PulsePosition <= inst.PulseEnd)
+									if (voiceInfo.PulsePosition <= inst.PulseEnd)
 									{
 										// Change the sample at the pulse position
-										chanInfo.SynthSample[chanInfo.PulsePosition] = inst.PulseRateMin;
-										chanInfo.PulsePosition++;
+										voiceInfo.SynthSample[voiceInfo.PulsePosition] = inst.PulseRateMin;
+										voiceInfo.PulsePosition++;
 										break;
 									}
 
 									// Switch direction
-									chanInfo.PulseWay = true;
-									chanInfo.PulseShot--;
-									chanInfo.PulsePosition--;
+									voiceInfo.PulseWay = true;
+									voiceInfo.PulseShot--;
+									voiceInfo.PulsePosition--;
 								}
 							}
 						}
@@ -1216,35 +1216,35 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 			// Blend on synth samples
 			if (inst.InstType == InstrumentType.Blend)
 			{
-				if (chanInfo.BlendDelay != 0)
-					chanInfo.BlendDelay--;
+				if (voiceInfo.BlendDelay != 0)
+					voiceInfo.BlendDelay--;
 				else
 				{
 					for (;;)
 					{
-						if (((inst.InstSync & SynchronizeFlag.BlendXShot) == 0) || (chanInfo.BlendShot != 0))
+						if (((inst.InstSync & SynchronizeFlag.BlendXShot) == 0) || (voiceInfo.BlendShot != 0))
 						{
-							if (chanInfo.BlendWay)
+							if (voiceInfo.BlendWay)
 							{
-								if (chanInfo.BlendPosition == 1)
+								if (voiceInfo.BlendPosition == 1)
 								{
-									chanInfo.BlendWay = false;
-									chanInfo.BlendShot--;
+									voiceInfo.BlendWay = false;
+									voiceInfo.BlendShot--;
 									continue;
 								}
 
-								chanInfo.BlendPosition--;
+								voiceInfo.BlendPosition--;
 								break;
 							}
 
-							if (chanInfo.BlendPosition == (1 << inst.Blend))
+							if (voiceInfo.BlendPosition == (1 << inst.Blend))
 							{
-								chanInfo.BlendWay = true;
-								chanInfo.BlendShot--;
+								voiceInfo.BlendWay = true;
+								voiceInfo.BlendShot--;
 								continue;
 							}
 
-							chanInfo.BlendPosition++;
+							voiceInfo.BlendPosition++;
 							break;
 						}
 
@@ -1253,7 +1253,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 
 					// Create new synth sample
 					for (int i = 0; i < 32; i++)
-						chanInfo.SynthSample[i] = (sbyte)(((chanInfo.BlendPosition * inst.SampleAddr[i + 32]) >> inst.Blend) + inst.SampleAddr[i]);
+						voiceInfo.SynthSample[i] = (sbyte)(((voiceInfo.BlendPosition * inst.SampleAddr[i + 32]) >> inst.Blend) + inst.SampleAddr[i]);
 				}
 			}
 		}
@@ -1329,7 +1329,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			return FormatChannelValues(4, i => channels[i].Position);
+			return FormatChannelValues(4, i => voices[i].Position);
 		}
 
 
@@ -1341,7 +1341,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Fred
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelValues(4, i => channels[i].PositionTable[channels[i].Position]);
+			return FormatChannelValues(4, i => voices[i].PositionTable[voices[i].Position]);
 		}
 		#endregion
 	}

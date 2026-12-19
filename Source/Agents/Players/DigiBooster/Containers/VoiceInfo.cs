@@ -9,9 +9,9 @@ using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster.Containers
 {
 	/// <summary>
-	/// Contains work information for one channel
+	/// Contains work information for one voice
 	/// </summary>
-	internal class ChannelInfo : IDeepCloneable<ChannelInfo>
+	internal class VoiceInfo : IDeepCloneable<VoiceInfo>
 	{
 		public byte Volume { get; set; }
 		public byte SlideVolumeOld { get; set; }
@@ -54,9 +54,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster.Containers
 		/// Make a deep copy of the current object
 		/// </summary>
 		/********************************************************************/
-		public ChannelInfo MakeDeepClone()
+		public VoiceInfo MakeDeepClone()
 		{
-			ChannelInfo clone = (ChannelInfo)MemberwiseClone();
+			VoiceInfo clone = (VoiceInfo)MemberwiseClone();
 
 			if (RobotBuffers != null)
 				clone.RobotBuffers = ArrayHelper.CloneArray(RobotBuffers);

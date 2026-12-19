@@ -53,7 +53,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		private HmnSynthData[] hmnSynthData;
 
 		private GlobalPlayingInfo playingInfo;
-		private ModChannel[] channels;
+		private VoiceInfo[] voices;
 
 		private bool endReached;
 		private bool restartSong;
@@ -147,7 +147,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				return false;
 
 			// Initialize structures
-			channels = new ModChannel[channelNum];
+			voices = new VoiceInfo[channelNum];
 
 			return true;
 		}
@@ -257,9 +257,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			for (int i = 0; i < channelNum; i++)
 			{
 				IModuleChannel chan = VirtualChannels[i];
-				ModChannel modChan = channels[i];
+				VoiceInfo voiceInfo = voices[i];
 
-				chan.SetVolume((ushort)(modChan.Volume * modChan.StarVolume * modChan.HmnVolume * globalVolume / 262144));
+				chan.SetVolume((ushort)(voiceInfo.Volume * voiceInfo.StarVolume * voiceInfo.HmnVolume * globalVolume / 262144));
 			}
 
 			// Have we reached the end of the module
@@ -479,7 +479,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/********************************************************************/
 		protected override ISnapshot CreateSnapshot()
 		{
-			return new Snapshot(playingInfo, channels);
+			return new Snapshot(playingInfo, voices);
 		}
 
 
@@ -495,10 +495,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 
 			// Start to make a clone of the snapshot
 			Snapshot currentSnapshot = (Snapshot)snapshot;
-			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Channels);
+			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Voices);
 
 			playingInfo = clonedSnapshot.PlayingInfo;
-			channels = clonedSnapshot.Channels;
+			voices = clonedSnapshot.Voices;
 
 			UpdateModuleInformation();
 
@@ -1357,52 +1357,52 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 
 			for (int i = 0; i < channelNum; i++)
 			{
-				ModChannel modChan = channels[i] = new ModChannel();
+				VoiceInfo voiceInfo = voices[i] = new VoiceInfo();
 
-				modChan.TrackLine.Note = 0;
-				modChan.TrackLine.Sample = 0;
-				modChan.TrackLine.Effect = 0;
-				modChan.TrackLine.EffectArg = 0;
+				voiceInfo.TrackLine.Note = 0;
+				voiceInfo.TrackLine.Sample = 0;
+				voiceInfo.TrackLine.Effect = 0;
+				voiceInfo.TrackLine.EffectArg = 0;
 
-				modChan.SampleNumber = 0;
-				modChan.SampleData = null;
-				modChan.Offset = 0;
-				modChan.Length = 0;
-				modChan.LoopStart = 0;
-				modChan.LoopLength = 0;
-				modChan.StartOffset = 0;
-				modChan.Period = 0;
-				modChan.FineTune = 0;
-				modChan.Volume = 0;
-				modChan.TonePortDirec = 0;
-				modChan.TonePortSpeed = 0;
-				modChan.WantedPeriod = 0;
-				modChan.VibratoCmd = 0;
-				modChan.VibratoPos = 0;
-				modChan.TremoloCmd = 0;
-				modChan.TremoloPos = 0;
-				modChan.WaveControl = 0;
-				modChan.GlissFunk = 0;
-				modChan.SampleOffset = 0;
-				modChan.LoopPattPos = 0;
-				modChan.DoLoopPattPos = -1;
-				modChan.LoopCount = 0;
-				modChan.FunkOffset = 0;
-				modChan.WaveStart = 0;
-				modChan.AutoSlide = false;
-				modChan.AutoSlideArg = 0;
+				voiceInfo.SampleNumber = 0;
+				voiceInfo.SampleData = null;
+				voiceInfo.Offset = 0;
+				voiceInfo.Length = 0;
+				voiceInfo.LoopStart = 0;
+				voiceInfo.LoopLength = 0;
+				voiceInfo.StartOffset = 0;
+				voiceInfo.Period = 0;
+				voiceInfo.FineTune = 0;
+				voiceInfo.Volume = 0;
+				voiceInfo.TonePortDirec = 0;
+				voiceInfo.TonePortSpeed = 0;
+				voiceInfo.WantedPeriod = 0;
+				voiceInfo.VibratoCmd = 0;
+				voiceInfo.VibratoPos = 0;
+				voiceInfo.TremoloCmd = 0;
+				voiceInfo.TremoloPos = 0;
+				voiceInfo.WaveControl = 0;
+				voiceInfo.GlissFunk = 0;
+				voiceInfo.SampleOffset = 0;
+				voiceInfo.LoopPattPos = 0;
+				voiceInfo.DoLoopPattPos = -1;
+				voiceInfo.LoopCount = 0;
+				voiceInfo.FunkOffset = 0;
+				voiceInfo.WaveStart = 0;
+				voiceInfo.AutoSlide = false;
+				voiceInfo.AutoSlideArg = 0;
 
-				modChan.SynthSample = false;
+				voiceInfo.SynthSample = false;
 
-				modChan.AmToDo = AmToDo.None;
-				modChan.VibDegree = 0;
-				modChan.SustainCounter = 0;
-				modChan.StarVolume = 0;
-				modChan.SynthPeriod = 0;
+				voiceInfo.AmToDo = AmToDo.None;
+				voiceInfo.VibDegree = 0;
+				voiceInfo.SustainCounter = 0;
+				voiceInfo.StarVolume = 0;
+				voiceInfo.SynthPeriod = 0;
 
-				modChan.DataCounter = 0;
-				modChan.HmnVolume = 0;
-				modChan.SynthData = null;
+				voiceInfo.DataCounter = 0;
+				voiceInfo.HmnVolume = 0;
+				voiceInfo.SynthData = null;
 			}
 
 			SetBpmTempo(initTempo);
@@ -1423,7 +1423,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			tracks = null;
 			sequences = null;
 
-			channels = null;
+			voices = null;
 			playingInfo = null;
 		}
 
@@ -1510,12 +1510,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// Set the period in NostalgicPlayer
 		/// </summary>
 		/********************************************************************/
-		private void SetPeriod(ushort period, IModuleChannel chan, ModChannel modChan)
+		private void SetPeriod(ushort period, IModuleChannel chan, VoiceInfo voiceInfo)
 		{
 			if (currentModuleType == ModuleType.HisMastersNoise)
 			{
 				// Do special fine tuning
-				period = (ushort)(period + ((period * modChan.FineTuneHmn) / 256));
+				period = (ushort)(period + ((period * voiceInfo.FineTuneHmn) / 256));
 			}
 
 			chan.SetAmigaPeriod(period);
@@ -1533,18 +1533,18 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			for (int i = 0; i < channelNum; i++)
 			{
 				IModuleChannel chan = VirtualChannels[i];
-				ModChannel modChan = channels[i];
+				VoiceInfo voiceInfo = voices[i];
 
-				CheckEffects(chan, modChan);
+				CheckEffects(chan, voiceInfo);
 
 				if (currentModuleType == ModuleType.HisMastersNoise)
 				{
-					ProgHandler(modChan);
+					ProgHandler(voiceInfo);
 
-					if (modChan.SynthSample)
+					if (voiceInfo.SynthSample)
 					{
-						chan.SetSample(modChan.SynthData.WaveData, modChan.LoopStart, (uint)(modChan.LoopLength * 2));
-						chan.SetLoop(modChan.LoopStart, (uint)modChan.LoopLength * 2);
+						chan.SetSample(voiceInfo.SynthData.WaveData, voiceInfo.LoopStart, (uint)(voiceInfo.LoopLength * 2));
+						chan.SetLoop(voiceInfo.LoopStart, (uint)voiceInfo.LoopLength * 2);
 					}
 				}
 			}
@@ -1570,12 +1570,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				TrackLine trackData = tracks[trkNum][curPattPos];
 
 				IModuleChannel chan = VirtualChannels[i];
-				ModChannel modChan = channels[i];
+				VoiceInfo voiceInfo = voices[i];
 
-				PlayVoice(trackData, chan, modChan);
+				PlayVoice(trackData, chan, voiceInfo);
 
 				if (currentModuleType == ModuleType.HisMastersNoise)
-					ProgHandler(modChan);
+					ProgHandler(voiceInfo);
 			}
 		}
 
@@ -1586,48 +1586,48 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// Parses one pattern line for one channel
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(TrackLine trackData, IModuleChannel chan, ModChannel modChan)
+		private void PlayVoice(TrackLine trackData, IModuleChannel chan, VoiceInfo voiceInfo)
 		{
 			// Check for any note or effect running
-			if ((modChan.TrackLine.Note == 0) && (modChan.TrackLine.Sample == 0) && (modChan.TrackLine.Effect == 0) && (modChan.TrackLine.EffectArg == 0))
+			if ((voiceInfo.TrackLine.Note == 0) && (voiceInfo.TrackLine.Sample == 0) && (voiceInfo.TrackLine.Effect == 0) && (voiceInfo.TrackLine.EffectArg == 0))
 			{
 				// Nothing runs, so set the period
-				SetPeriod(modChan.Period, chan, modChan);
+				SetPeriod(voiceInfo.Period, chan, voiceInfo);
 			}
 
 			// Copy pattern line to fields in our channel structure
-			modChan.TrackLine.Note = trackData.Note;
-			modChan.TrackLine.Sample = trackData.Sample;
-			modChan.TrackLine.Effect = trackData.Effect;
-			modChan.TrackLine.EffectArg = trackData.EffectArg;
+			voiceInfo.TrackLine.Note = trackData.Note;
+			voiceInfo.TrackLine.Sample = trackData.Sample;
+			voiceInfo.TrackLine.Effect = trackData.Effect;
+			voiceInfo.TrackLine.EffectArg = trackData.EffectArg;
 
-			byte sampNum = modChan.TrackLine.Sample;
+			byte sampNum = voiceInfo.TrackLine.Sample;
 			if ((sampNum != 0) && (sampNum <= sampleNum))
 			{
 				// New sample
 				Sample sample = samples[sampNum - 1];
 
-				modChan.SampleNumber = (short)(sampNum - 1);
-				modChan.SynthSample = false;
+				voiceInfo.SampleNumber = (short)(sampNum - 1);
+				voiceInfo.SynthSample = false;
 
-				modChan.SampleData = sample.Data;
-				modChan.Offset = 0;
-				modChan.Length = sample.Length;
-				modChan.StartOffset = 0;
-				modChan.FineTune = sample.FineTune;
-				modChan.FineTuneHmn = sample.FineTuneHmn;
-				modChan.Volume = (sbyte)sample.Volume;
-				modChan.HmnVolume = 64;
-				modChan.StarVolume = 256;
+				voiceInfo.SampleData = sample.Data;
+				voiceInfo.Offset = 0;
+				voiceInfo.Length = sample.Length;
+				voiceInfo.StartOffset = 0;
+				voiceInfo.FineTune = sample.FineTune;
+				voiceInfo.FineTuneHmn = sample.FineTuneHmn;
+				voiceInfo.Volume = (sbyte)sample.Volume;
+				voiceInfo.HmnVolume = 64;
+				voiceInfo.StarVolume = 256;
 
 				if (IsStarTrekker())
 				{
 					AmSample amSamp = amData?[sampNum - 1];
 					if ((amSamp != null) && (amSamp.Mark == 0x414d))	// AM
 					{
-						modChan.StarVolume = (short)amSamp.StartAmp;
-						modChan.Volume = 64;
-						modChan.SynthSample = true;
+						voiceInfo.StarVolume = (short)amSamp.StartAmp;
+						voiceInfo.Volume = 64;
+						voiceInfo.SynthSample = true;
 					}
 				}
 
@@ -1642,27 +1642,27 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 					if (currentModuleType <= ModuleType.SoundTracker2x)
 					{
 						// Only plays the loop part. Loop start has been converted to words in loader
-						modChan.Offset = sample.LoopStart * 2U;
-						modChan.LoopStart = modChan.Offset;
-						modChan.WaveStart = modChan.Offset;
-						modChan.Length = sample.LoopLength;
-						modChan.LoopLength = modChan.Length;
+						voiceInfo.Offset = sample.LoopStart * 2U;
+						voiceInfo.LoopStart = voiceInfo.Offset;
+						voiceInfo.WaveStart = voiceInfo.Offset;
+						voiceInfo.Length = sample.LoopLength;
+						voiceInfo.LoopLength = voiceInfo.Length;
 					}
 					else
 					{
-						modChan.LoopStart = sample.LoopStart * 2U;
-						modChan.WaveStart = modChan.LoopStart;
+						voiceInfo.LoopStart = sample.LoopStart * 2U;
+						voiceInfo.WaveStart = voiceInfo.LoopStart;
 
-						modChan.Length = (ushort)(sample.LoopStart + sample.LoopLength);
-						modChan.LoopLength = sample.LoopLength;
+						voiceInfo.Length = (ushort)(sample.LoopStart + sample.LoopLength);
+						voiceInfo.LoopLength = sample.LoopLength;
 					}
 				}
 				else
 				{
 					// No loop
-					modChan.LoopStart = sample.LoopStart * 2U;
-					modChan.WaveStart = modChan.LoopStart;
-					modChan.LoopLength = sample.LoopLength;
+					voiceInfo.LoopStart = sample.LoopStart * 2U;
+					voiceInfo.WaveStart = voiceInfo.LoopStart;
+					voiceInfo.LoopLength = sample.LoopLength;
 				}
 
 				if (currentModuleType == ModuleType.HisMastersNoise)
@@ -1672,39 +1672,39 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						HmnSynthData synthData = hmnSynthData[sampNum - 1];
 						if (synthData != null)
 						{
-							modChan.SynthSample = true;
-							modChan.SampleData = synthData.WaveData;
-							modChan.LoopStart = (ushort)(synthData.Data[0] * 32);
-							modChan.LoopLength = 16;
-							modChan.SynthData = synthData;
+							voiceInfo.SynthSample = true;
+							voiceInfo.SampleData = synthData.WaveData;
+							voiceInfo.LoopStart = (ushort)(synthData.Data[0] * 32);
+							voiceInfo.LoopLength = 16;
+							voiceInfo.SynthData = synthData;
 
-							modChan.HmnVolume = (short)(synthData.VolumeData[0] & 0x7f);
+							voiceInfo.HmnVolume = (short)(synthData.VolumeData[0] & 0x7f);
 						}
 					}
 				}
 			}
 
 			// Check for some commands
-			if (modChan.TrackLine.Note != 0)
+			if (voiceInfo.TrackLine.Note != 0)
 			{
 				// There is a new note to play
-				Effect cmd = modChan.TrackLine.Effect;
+				Effect cmd = voiceInfo.TrackLine.Effect;
 
-				if (!modChan.SynthSample || !IsStarTrekker())
+				if (!voiceInfo.SynthSample || !IsStarTrekker())
 				{
 					if ((currentModuleType == ModuleType.SoundTrackerII) || (currentModuleType == ModuleType.SoundTrackerVI))
 					{
 						if ((Effect2)cmd == Effect2.AutoVolumeSlide)
 						{
-							modChan.AutoSlide = true;
-							modChan.AutoSlideArg = modChan.TrackLine.EffectArg;
+							voiceInfo.AutoSlide = true;
+							voiceInfo.AutoSlideArg = voiceInfo.TrackLine.EffectArg;
 						}
 						else
 						{
-							if (modChan.TrackLine.EffectArg == 0)
+							if (voiceInfo.TrackLine.EffectArg == 0)
 							{
-								modChan.AutoSlide = false;
-								modChan.AutoSlideArg = 0;
+								voiceInfo.AutoSlide = false;
+								voiceInfo.AutoSlideArg = 0;
 							}
 						}
 					}
@@ -1713,8 +1713,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						if (IsNoiseTracker() || IsProTracker())
 						{
 							// Check for SetFineTune
-							if (IsProTracker() && (cmd == Effect.ExtraEffect) && ((ExtraEffect)(modChan.TrackLine.EffectArg & 0xf0) == ExtraEffect.SetFineTune))
-								SetFineTune(modChan);
+							if (IsProTracker() && (cmd == Effect.ExtraEffect) && ((ExtraEffect)(voiceInfo.TrackLine.EffectArg & 0xf0) == ExtraEffect.SetFineTune))
+								SetFineTune(voiceInfo);
 							else
 							{
 								switch (cmd)
@@ -1722,14 +1722,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 									case Effect.TonePortamento:
 									case Effect.TonePort_VolSlide:
 									{
-										SetTonePorta(modChan);
-										CheckMoreEffects(chan, modChan);
+										SetTonePorta(voiceInfo);
+										CheckMoreEffects(chan, voiceInfo);
 										return;
 									}
 
 									case Effect.SampleOffset:
 									{
-										CheckMoreEffects(chan, modChan);
+										CheckMoreEffects(chan, voiceInfo);
 										break;
 									}
 								}
@@ -1739,59 +1739,59 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				}
 
 				// Set the period
-				modChan.Period = Tables.Periods[modChan.FineTune, modChan.TrackLine.Note - 1];
+				voiceInfo.Period = Tables.Periods[voiceInfo.FineTune, voiceInfo.TrackLine.Note - 1];
 
-				if (!IsProTracker() || (cmd != Effect.ExtraEffect) || ((ExtraEffect)(modChan.TrackLine.EffectArg & 0xf0) != ExtraEffect.NoteDelay))
+				if (!IsProTracker() || (cmd != Effect.ExtraEffect) || ((ExtraEffect)(voiceInfo.TrackLine.EffectArg & 0xf0) != ExtraEffect.NoteDelay))
 				{
-					if ((modChan.WaveControl & 4) == 0)
-						modChan.VibratoPos = 0;
+					if ((voiceInfo.WaveControl & 4) == 0)
+						voiceInfo.VibratoPos = 0;
 
-					if ((modChan.WaveControl & 64) == 0)
-						modChan.TremoloPos = 0;
+					if ((voiceInfo.WaveControl & 64) == 0)
+						voiceInfo.TremoloPos = 0;
 
-					if (modChan.SynthSample)
+					if (voiceInfo.SynthSample)
 					{
 						if (IsStarTrekker())
 						{
 							// Setup AM sample
-							AmSample amSample = amData?[modChan.SampleNumber];
+							AmSample amSample = amData?[voiceInfo.SampleNumber];
 							if (amSample != null)
 							{
-								modChan.SampleData = Tables.AmWaveforms[amSample.Waveform];
-								modChan.Offset = 0;
-								modChan.StartOffset = 0;
-								modChan.Length = 16;
-								modChan.LoopStart = 0;
-								modChan.LoopLength = 16;
+								voiceInfo.SampleData = Tables.AmWaveforms[amSample.Waveform];
+								voiceInfo.Offset = 0;
+								voiceInfo.StartOffset = 0;
+								voiceInfo.Length = 16;
+								voiceInfo.LoopStart = 0;
+								voiceInfo.LoopLength = 16;
 
-								modChan.AmToDo = AmToDo.Attack1;
-								modChan.StarVolume = (short)amSample.StartAmp;
-								modChan.VibDegree = 0;
-								modChan.Period = (ushort)(modChan.Period << amSample.BaseFreq);
-								modChan.SynthPeriod = modChan.Period;
+								voiceInfo.AmToDo = AmToDo.Attack1;
+								voiceInfo.StarVolume = (short)amSample.StartAmp;
+								voiceInfo.VibDegree = 0;
+								voiceInfo.Period = (ushort)(voiceInfo.Period << amSample.BaseFreq);
+								voiceInfo.SynthPeriod = voiceInfo.Period;
 							}
 						}
 						else if (currentModuleType == ModuleType.HisMastersNoise)
 						{
-							modChan.DataCounter = 0;
+							voiceInfo.DataCounter = 0;
 
-							modChan.StartOffset = modChan.LoopStart;
-							modChan.Length = modChan.LoopLength;
+							voiceInfo.StartOffset = voiceInfo.LoopStart;
+							voiceInfo.Length = voiceInfo.LoopLength;
 						}
 					}
 
 					// Fill out the channel
-					if ((modChan.Length > 0) && (modChan.SampleData != null))
+					if ((voiceInfo.Length > 0) && (voiceInfo.SampleData != null))
 					{
-						uint offset = modChan.Offset + modChan.StartOffset;
-						chan.PlaySample(modChan.SampleNumber, modChan.SampleData, offset, (uint)(modChan.Length * 2));
-						SetPeriod(modChan.Period, chan, modChan);
+						uint offset = voiceInfo.Offset + voiceInfo.StartOffset;
+						chan.PlaySample(voiceInfo.SampleNumber, voiceInfo.SampleData, offset, (uint)(voiceInfo.Length * 2));
+						SetPeriod(voiceInfo.Period, chan, voiceInfo);
 
 						// Setup loop
-						if (modChan.LoopLength > 0)
+						if (voiceInfo.LoopLength > 0)
 						{
-							SetSampleForLoop(chan, modChan, offset);
-							chan.SetLoop(modChan.LoopStart, (uint)modChan.LoopLength * 2);
+							SetSampleForLoop(chan, voiceInfo, offset);
+							chan.SetLoop(voiceInfo.LoopStart, (uint)voiceInfo.LoopLength * 2);
 						}
 					}
 					else
@@ -1799,7 +1799,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				}
 			}
 
-			CheckMoreEffects(chan, modChan);
+			CheckMoreEffects(chan, voiceInfo);
 		}
 
 
@@ -1809,12 +1809,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// Check one channel to see if there are some commands to run
 		/// </summary>
 		/********************************************************************/
-		private void CheckEffects(IModuleChannel chan, ModChannel modChan)
+		private void CheckEffects(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			UpdateFunk(modChan);
+			UpdateFunk(voiceInfo);
 
-			Effect cmd = modChan.TrackLine.Effect;
-			if ((cmd != 0) || (modChan.TrackLine.EffectArg != 0))
+			Effect cmd = voiceInfo.TrackLine.Effect;
+			if ((cmd != 0) || (voiceInfo.TrackLine.EffectArg != 0))
 			{
 				if ((currentModuleType == ModuleType.UltimateSoundTracker10) || (currentModuleType == ModuleType.UltimateSoundTracker18))
 				{
@@ -1822,21 +1822,21 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 					{
 						case UltraEffect.Arpreggio:
 						{
-							Arpeggio(chan, modChan);
+							Arpeggio(chan, voiceInfo);
 							break;
 						}
 
 						case UltraEffect.PitchBend:
 						{
-							PitchBend(chan, modChan);
+							PitchBend(chan, voiceInfo);
 							break;
 						}
 					}
 				}
 				else if ((currentModuleType == ModuleType.SoundTrackerII) || (currentModuleType == ModuleType.SoundTrackerVI))
 				{
-					if (modChan.AutoSlide)
-						VolumeSlide(modChan, modChan.AutoSlideArg);
+					if (voiceInfo.AutoSlide)
+						VolumeSlide(voiceInfo, voiceInfo.AutoSlideArg);
 
 					switch ((Effect2)cmd)
 					{
@@ -1846,7 +1846,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 //						case Effect2.ModulateVolumePeriod:
 						{
 							// Arpeggio or normal note
-							Arpeggio(chan, modChan);
+							Arpeggio(chan, voiceInfo);
 							break;
 						}
 
@@ -1855,7 +1855,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 //						case Effect2.ModulatePeriodSlideUp:
 //						case Effect2.ModulateVolumePeriodSlideUp:
 						{
-							PortaUp(chan, modChan);
+							PortaUp(chan, voiceInfo);
 							break;
 						}
 
@@ -1864,13 +1864,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 //						case Effect2.ModulatePeriodSlideDown:
 //						case Effect2.ModulateVolumePeriodSlideDown:
 						{
-							PortaDown(chan, modChan);
+							PortaDown(chan, voiceInfo);
 							break;
 						}
 
 						case Effect2.VolumeSlide:
 						{
-							VolumeSlide(modChan, modChan.TrackLine.EffectArg);
+							VolumeSlide(voiceInfo, voiceInfo.TrackLine.EffectArg);
 							break;
 						}
 					}
@@ -1882,58 +1882,58 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						case Effect.Arpeggio:
 						{
 							// Arpeggio or normal note
-							Arpeggio(chan, modChan);
+							Arpeggio(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SlideUp:
 						{
-							PortaUp(chan, modChan);
+							PortaUp(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SlideDown:
 						{
-							PortaDown(chan, modChan);
+							PortaDown(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.TonePortamento:
 						{
-							TonePortamento(chan, modChan);
+							TonePortamento(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.Vibrato:
 						{
-							Vibrato(chan, modChan);
+							Vibrato(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.TonePort_VolSlide:
 						{
-							TonePlusVolSlide(chan, modChan);
+							TonePlusVolSlide(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.Vibrato_VolSlide:
 						{
-							VibratoPlusVolSlide(chan, modChan);
+							VibratoPlusVolSlide(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.MegaArp:
 						{
-							MegaArpeggio(chan, modChan);
+							MegaArpeggio(chan, voiceInfo);
 							break;
 						}
 
 						default:
 						{
-							SetPeriod(modChan.Period, chan, modChan);
+							SetPeriod(voiceInfo.Period, chan, voiceInfo);
 
 							if (cmd == Effect.VolumeSlide)
-								VolumeSlide(modChan, modChan.TrackLine.EffectArg);
+								VolumeSlide(voiceInfo, voiceInfo.TrackLine.EffectArg);
 
 							break;
 						}
@@ -1946,40 +1946,40 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						case Effect.Arpeggio:
 						{
 							// Arpeggio or normal note
-							Arpeggio(chan, modChan);
+							Arpeggio(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SlideUp:
 						{
-							PortaUp(chan, modChan);
+							PortaUp(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SlideDown:
 						{
-							PortaDown(chan, modChan);
+							PortaDown(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.TonePortamento:
 						{
-							TonePortamento(chan, modChan);
+							TonePortamento(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.Vibrato:
 						{
-							Vibrato(chan, modChan);
+							Vibrato(chan, voiceInfo);
 							break;
 						}
 
 						default:
 						{
-							SetPeriod(modChan.Period, chan, modChan);
+							SetPeriod(voiceInfo.Period, chan, voiceInfo);
 
 							if (cmd == Effect.VolumeSlide)
-								VolumeSlide(modChan, modChan.TrackLine.EffectArg);
+								VolumeSlide(voiceInfo, voiceInfo.TrackLine.EffectArg);
 
 							break;
 						}
@@ -1992,62 +1992,62 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						case Effect.Arpeggio:
 						{
 							// Arpeggio or normal note
-							Arpeggio(chan, modChan);
+							Arpeggio(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SlideUp:
 						{
-							PortaUp(chan, modChan);
+							PortaUp(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SlideDown:
 						{
-							PortaDown(chan, modChan);
+							PortaDown(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.TonePortamento:
 						{
-							TonePortamento(chan, modChan);
+							TonePortamento(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.Vibrato:
 						{
-							Vibrato(chan, modChan);
+							Vibrato(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.TonePort_VolSlide:
 						{
-							TonePlusVolSlide(chan, modChan);
+							TonePlusVolSlide(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.Vibrato_VolSlide:
 						{
-							VibratoPlusVolSlide(chan, modChan);
+							VibratoPlusVolSlide(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.ExtraEffect:
 						{
-							ECommands(chan, modChan);
+							ECommands(chan, voiceInfo);
 							break;
 						}
 
 						default:
 						{
-							SetPeriod(modChan.Period, chan, modChan);
+							SetPeriod(voiceInfo.Period, chan, voiceInfo);
 
 							if (cmd == Effect.Tremolo)
-								Tremolo(modChan);
+								Tremolo(voiceInfo);
 							else
 							{
 								if (cmd == Effect.VolumeSlide)
-									VolumeSlide(modChan, modChan.TrackLine.EffectArg);
+									VolumeSlide(voiceInfo, voiceInfo.TrackLine.EffectArg);
 							}
 
 							break;
@@ -2064,31 +2064,31 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// Check one channel to see if there are some commands to run
 		/// </summary>
 		/********************************************************************/
-		private void CheckMoreEffects(IModuleChannel chan, ModChannel modChan)
+		private void CheckMoreEffects(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
 			switch (currentModuleType)
 			{
 				case ModuleType.UltimateSoundTracker10:
 				case ModuleType.UltimateSoundTracker18:
 				{
-					SetPeriod(modChan.Period, chan, modChan);
+					SetPeriod(voiceInfo.Period, chan, voiceInfo);
 					break;
 				}
 
 				case ModuleType.SoundTrackerII:
 				case ModuleType.SoundTrackerVI:
 				{
-					switch ((Effect2)modChan.TrackLine.Effect)
+					switch ((Effect2)voiceInfo.TrackLine.Effect)
 					{
 						case Effect2.SetVolume:
 						{
-							VolumeChange(modChan);
+							VolumeChange(voiceInfo);
 							break;
 						}
 
 						case Effect2.SetSpeed:
 						{
-							SetSpeed(modChan);
+							SetSpeed(voiceInfo);
 							break;
 						}
 					}
@@ -2099,29 +2099,29 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				case ModuleType.SoundTrackerIX:
 				case ModuleType.MasterSoundTracker10:
 				{
-					switch (modChan.TrackLine.Effect)
+					switch (voiceInfo.TrackLine.Effect)
 					{
 						case Effect.SetVolume:
 						{
-							VolumeChange(modChan);
+							VolumeChange(voiceInfo);
 							break;
 						}
 
 						case Effect.ExtraEffect:
 						{
-							ECommands(chan, modChan);
+							ECommands(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SetSpeed:
 						{
-							SetSpeed(modChan);
+							SetSpeed(voiceInfo);
 							break;
 						}
 
 						default:
 						{
-							SetPeriod(modChan.Period, chan, modChan);
+							SetPeriod(voiceInfo.Period, chan, voiceInfo);
 							break;
 						}
 					}
@@ -2131,49 +2131,49 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 
 				default:
 				{
-					switch (modChan.TrackLine.Effect)
+					switch (voiceInfo.TrackLine.Effect)
 					{
 						case Effect.SampleOffset:
 						{
 							if (!IsNoiseTracker() && !IsSoundTracker())
-								SampleOffset(modChan);
+								SampleOffset(voiceInfo);
 
 							break;
 						}
 
 						case Effect.PosJump:
 						{
-							PositionJump(modChan);
+							PositionJump(voiceInfo);
 							break;
 						}
 
 						case Effect.SetVolume:
 						{
-							VolumeChange(modChan);
+							VolumeChange(voiceInfo);
 							break;
 						}
 
 						case Effect.PatternBreak:
 						{
-							PatternBreak(modChan);
+							PatternBreak(voiceInfo);
 							break;
 						}
 
 						case Effect.ExtraEffect:
 						{
-							ECommands(chan, modChan);
+							ECommands(chan, voiceInfo);
 							break;
 						}
 
 						case Effect.SetSpeed:
 						{
-							SetSpeed(modChan);
+							SetSpeed(voiceInfo);
 							break;
 						}
 
 						default:
 						{
-							SetPeriod(modChan.Period, chan, modChan);
+							SetPeriod(voiceInfo.Period, chan, voiceInfo);
 							break;
 						}
 					}
@@ -2191,111 +2191,111 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// to run
 		/// </summary>
 		/********************************************************************/
-		private void ECommands(IModuleChannel chan, ModChannel modChan)
+		private void ECommands(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
 			if (currentModuleType >= ModuleType.SoundTrackerIX)
 			{
-				if ((currentModuleType == ModuleType.IceTracker) && ((ExtraEffect)(modChan.TrackLine.EffectArg & 0xf0) == ExtraEffect.InvertLoop))
-					FunkIt(modChan);
+				if ((currentModuleType == ModuleType.IceTracker) && ((ExtraEffect)(voiceInfo.TrackLine.EffectArg & 0xf0) == ExtraEffect.InvertLoop))
+					FunkIt(voiceInfo);
 				else if (IsSoundTracker() || IsNoiseTracker())
-					FilterOnOff(modChan);
+					FilterOnOff(voiceInfo);
 				else
 				{
-					switch ((ExtraEffect)(modChan.TrackLine.EffectArg & 0xf0))
+					switch ((ExtraEffect)(voiceInfo.TrackLine.EffectArg & 0xf0))
 					{
 						case ExtraEffect.SetFilter:
 						{
-							FilterOnOff(modChan);
+							FilterOnOff(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.FineSlideUp:
 						{
-							FinePortaUp(chan, modChan);
+							FinePortaUp(chan, voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.FineSlideDown:
 						{
-							FinePortaDown(chan, modChan);
+							FinePortaDown(chan, voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.GlissandoCtrl:
 						{
-							SetGlissControl(modChan);
+							SetGlissControl(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.VibratoWaveform:
 						{
-							SetVibratoControl(modChan);
+							SetVibratoControl(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.SetFineTune:
 						{
-							SetFineTune(modChan);
+							SetFineTune(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.JumpToLoop:
 						{
-							JumpLoop(modChan);
+							JumpLoop(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.TremoloWaveform:
 						{
-							SetTremoloControl(modChan);
+							SetTremoloControl(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.KarplusStrong:
 						{
-							KarplusStrong(modChan);
+							KarplusStrong(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.Retrig:
 						{
-							RetrigNote(chan, modChan);
+							RetrigNote(chan, voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.FineVolSlideUp:
 						{
-							VolumeFineUp(modChan);
+							VolumeFineUp(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.FineVolSlideDown:
 						{
-							VolumeFineDown(modChan);
+							VolumeFineDown(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.NoteCut:
 						{
-							NoteCut(modChan);
+							NoteCut(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.NoteDelay:
 						{
-							NoteDelay(chan, modChan);
+							NoteDelay(chan, voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.PatternDelay:
 						{
-							PatternDelay(modChan);
+							PatternDelay(voiceInfo);
 							break;
 						}
 
 						case ExtraEffect.InvertLoop:
 						{
-							FunkIt(modChan);
+							FunkIt(voiceInfo);
 							break;
 						}
 					}
@@ -2310,14 +2310,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// Sets the portamento frequency
 		/// </summary>
 		/********************************************************************/
-		private void SetTonePorta(ModChannel modChan)
+		private void SetTonePorta(VoiceInfo voiceInfo)
 		{
-			ushort period = Tables.Periods[0, modChan.TrackLine.Note - 1];
+			ushort period = Tables.Periods[0, voiceInfo.TrackLine.Note - 1];
 
 			int i;
 			for (i = 0; i < NumberOfNotes; i++)
 			{
-				if (Tables.Periods[modChan.FineTune, i] <= period)
+				if (Tables.Periods[voiceInfo.FineTune, i] <= period)
 				{
 					i++;
 					break;
@@ -2328,20 +2328,20 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			// This is because if the loop goes all the way through
 			i--;
 
-			if ((modChan.FineTune > 7) && (i != 0))
+			if ((voiceInfo.FineTune > 7) && (i != 0))
 				i--;
 
-			period = Tables.Periods[modChan.FineTune, i];
+			period = Tables.Periods[voiceInfo.FineTune, i];
 
-			modChan.WantedPeriod = period;
-			modChan.TonePortDirec = 0;
+			voiceInfo.WantedPeriod = period;
+			voiceInfo.TonePortDirec = 0;
 
-			if (modChan.Period == period)
-				modChan.WantedPeriod = 0;
+			if (voiceInfo.Period == period)
+				voiceInfo.WantedPeriod = 0;
 			else
 			{
-				if (modChan.Period > period)
-					modChan.TonePortDirec = 1;
+				if (voiceInfo.Period > period)
+					voiceInfo.TonePortDirec = 1;
 			}
 		}
 
@@ -2352,25 +2352,25 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// Updates funk?
 		/// </summary>
 		/********************************************************************/
-		private void UpdateFunk(ModChannel modChan)
+		private void UpdateFunk(VoiceInfo voiceInfo)
 		{
-			byte glissFunk = (byte)(modChan.GlissFunk >> 4);
+			byte glissFunk = (byte)(voiceInfo.GlissFunk >> 4);
 			if (glissFunk != 0)
 			{
-				modChan.FunkOffset += Tables.FunkTable[glissFunk];
-				if (modChan.FunkOffset >= 128)
+				voiceInfo.FunkOffset += Tables.FunkTable[glissFunk];
+				if (voiceInfo.FunkOffset >= 128)
 				{
-					modChan.FunkOffset = 0;
+					voiceInfo.FunkOffset = 0;
 
-					uint waveStart = modChan.WaveStart + 1;
-					if (waveStart >= (modChan.LoopStart + modChan.LoopLength * 2))
-						waveStart = modChan.LoopStart;
+					uint waveStart = voiceInfo.WaveStart + 1;
+					if (waveStart >= (voiceInfo.LoopStart + voiceInfo.LoopLength * 2))
+						waveStart = voiceInfo.LoopStart;
 
-					modChan.WaveStart = waveStart;
+					voiceInfo.WaveStart = waveStart;
 
 					// Invert the sample data
-					if (modChan.SampleData != null)
-						modChan.SampleData[waveStart] = (sbyte)~modChan.SampleData[waveStart];
+					if (voiceInfo.SampleData != null)
+						voiceInfo.SampleData[waveStart] = (sbyte)~voiceInfo.SampleData[waveStart];
 				}
 			}
 		}
@@ -2403,39 +2403,39 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		{
 			for (int i = 0; i < channelNum; i++)
 			{
-				ModChannel modChan = channels[i];
+				VoiceInfo voiceInfo = voices[i];
 
-				if (modChan.SynthSample)
+				if (voiceInfo.SynthSample)
 				{
-					AmSample amSamp = amData?[modChan.SampleNumber];
+					AmSample amSamp = amData?[voiceInfo.SampleNumber];
 					if (amSamp != null)
 					{
 						IModuleChannel chan = VirtualChannels[i];
 
-						switch (modChan.AmToDo)
+						switch (voiceInfo.AmToDo)
 						{
 							case AmToDo.Attack1:
 							{
-								if (modChan.StarVolume == amSamp.Attack1Level)
-									modChan.AmToDo = AmToDo.Attack2;
+								if (voiceInfo.StarVolume == amSamp.Attack1Level)
+									voiceInfo.AmToDo = AmToDo.Attack2;
 								else
 								{
-									if (modChan.StarVolume < amSamp.Attack1Level)
+									if (voiceInfo.StarVolume < amSamp.Attack1Level)
 									{
-										modChan.StarVolume += (short)amSamp.Attack1Speed;
-										if (modChan.StarVolume >= amSamp.Attack1Level)
+										voiceInfo.StarVolume += (short)amSamp.Attack1Speed;
+										if (voiceInfo.StarVolume >= amSamp.Attack1Level)
 										{
-											modChan.StarVolume = (short)amSamp.Attack1Level;
-											modChan.AmToDo = AmToDo.Attack2;
+											voiceInfo.StarVolume = (short)amSamp.Attack1Level;
+											voiceInfo.AmToDo = AmToDo.Attack2;
 										}
 									}
 									else
 									{
-										modChan.StarVolume -= (short)amSamp.Attack1Speed;
-										if (modChan.StarVolume <= amSamp.Attack1Level)
+										voiceInfo.StarVolume -= (short)amSamp.Attack1Speed;
+										if (voiceInfo.StarVolume <= amSamp.Attack1Level)
 										{
-											modChan.StarVolume = (short)amSamp.Attack1Level;
-											modChan.AmToDo = AmToDo.Attack2;
+											voiceInfo.StarVolume = (short)amSamp.Attack1Level;
+											voiceInfo.AmToDo = AmToDo.Attack2;
 										}
 									}
 								}
@@ -2445,26 +2445,26 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 
 							case AmToDo.Attack2:
 							{
-								if (modChan.StarVolume == amSamp.Attack2Level)
-									modChan.AmToDo = AmToDo.Sustain;
+								if (voiceInfo.StarVolume == amSamp.Attack2Level)
+									voiceInfo.AmToDo = AmToDo.Sustain;
 								else
 								{
-									if (modChan.StarVolume < amSamp.Attack2Level)
+									if (voiceInfo.StarVolume < amSamp.Attack2Level)
 									{
-										modChan.StarVolume += (short)amSamp.Attack2Speed;
-										if (modChan.StarVolume >= amSamp.Attack2Level)
+										voiceInfo.StarVolume += (short)amSamp.Attack2Speed;
+										if (voiceInfo.StarVolume >= amSamp.Attack2Level)
 										{
-											modChan.StarVolume = (short)amSamp.Attack2Level;
-											modChan.AmToDo = AmToDo.Sustain;
+											voiceInfo.StarVolume = (short)amSamp.Attack2Level;
+											voiceInfo.AmToDo = AmToDo.Sustain;
 										}
 									}
 									else
 									{
-										modChan.StarVolume -= (short)amSamp.Attack2Speed;
-										if (modChan.StarVolume <= amSamp.Attack2Level)
+										voiceInfo.StarVolume -= (short)amSamp.Attack2Speed;
+										if (voiceInfo.StarVolume <= amSamp.Attack2Level)
 										{
-											modChan.StarVolume = (short)amSamp.Attack2Level;
-											modChan.AmToDo = AmToDo.Sustain;
+											voiceInfo.StarVolume = (short)amSamp.Attack2Level;
+											voiceInfo.AmToDo = AmToDo.Sustain;
 										}
 									}
 								}
@@ -2474,31 +2474,31 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 
 							case AmToDo.Sustain:
 							{
-								if (modChan.StarVolume == amSamp.SustainLevel)
+								if (voiceInfo.StarVolume == amSamp.SustainLevel)
 								{
-									modChan.SustainCounter = (short)amSamp.SustainTime;
-									modChan.AmToDo = AmToDo.SustainDecay;
+									voiceInfo.SustainCounter = (short)amSamp.SustainTime;
+									voiceInfo.AmToDo = AmToDo.SustainDecay;
 								}
 								else
 								{
-									if (modChan.StarVolume < amSamp.SustainLevel)
+									if (voiceInfo.StarVolume < amSamp.SustainLevel)
 									{
-										modChan.StarVolume += (short)amSamp.DecaySpeed;
-										if (modChan.StarVolume >= amSamp.SustainLevel)
+										voiceInfo.StarVolume += (short)amSamp.DecaySpeed;
+										if (voiceInfo.StarVolume >= amSamp.SustainLevel)
 										{
-											modChan.StarVolume = (short)amSamp.SustainLevel;
-											modChan.SustainCounter = (short)amSamp.SustainTime;
-											modChan.AmToDo = AmToDo.SustainDecay;
+											voiceInfo.StarVolume = (short)amSamp.SustainLevel;
+											voiceInfo.SustainCounter = (short)amSamp.SustainTime;
+											voiceInfo.AmToDo = AmToDo.SustainDecay;
 										}
 									}
 									else
 									{
-										modChan.StarVolume -= (short)amSamp.DecaySpeed;
-										if (modChan.StarVolume <= amSamp.SustainLevel)
+										voiceInfo.StarVolume -= (short)amSamp.DecaySpeed;
+										if (voiceInfo.StarVolume <= amSamp.SustainLevel)
 										{
-											modChan.StarVolume = (short)amSamp.SustainLevel;
-											modChan.SustainCounter = (short)amSamp.SustainTime;
-											modChan.AmToDo = AmToDo.SustainDecay;
+											voiceInfo.StarVolume = (short)amSamp.SustainLevel;
+											voiceInfo.SustainCounter = (short)amSamp.SustainTime;
+											voiceInfo.AmToDo = AmToDo.SustainDecay;
 										}
 									}
 								}
@@ -2508,21 +2508,21 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 
 							case AmToDo.SustainDecay:
 							{
-								modChan.SustainCounter--;
-								if (modChan.SustainCounter < 0)
-									modChan.AmToDo = AmToDo.Release;
+								voiceInfo.SustainCounter--;
+								if (voiceInfo.SustainCounter < 0)
+									voiceInfo.AmToDo = AmToDo.Release;
 
 								break;
 							}
 
 							case AmToDo.Release:
 							{
-								modChan.StarVolume -= (short)amSamp.ReleaseSpeed;
-								if (modChan.StarVolume <= 0)
+								voiceInfo.StarVolume -= (short)amSamp.ReleaseSpeed;
+								if (voiceInfo.StarVolume <= 0)
 								{
-									modChan.AmToDo = AmToDo.None;
-									modChan.StarVolume = 0;
-									modChan.SynthSample = false;
+									voiceInfo.AmToDo = AmToDo.None;
+									voiceInfo.StarVolume = 0;
+									voiceInfo.SynthSample = false;
 
 									chan.Mute();
 								}
@@ -2532,15 +2532,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						}
 
 						// Do the pitch fall
-						modChan.SynthPeriod += amSamp.PitchFall;
-						modChan.Period += amSamp.PitchFall;
+						voiceInfo.SynthPeriod += amSamp.PitchFall;
+						voiceInfo.Period += amSamp.PitchFall;
 
 						// Do vibrato
 						int vibVal = amSamp.VibAmp;
 						if (vibVal != 0)
 						{
 							bool flag = false;
-							ushort degree = modChan.VibDegree;
+							ushort degree = voiceInfo.VibDegree;
 
 							if (degree >= 180)
 							{
@@ -2554,11 +2554,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						}
 
 						// Set new frequency
-						SetPeriod((ushort)(modChan.SynthPeriod + vibVal), chan, modChan);
+						SetPeriod((ushort)(voiceInfo.SynthPeriod + vibVal), chan, voiceInfo);
 
-						modChan.VibDegree += amSamp.VibSpeed;
-						if (modChan.VibDegree >= 360)
-							modChan.VibDegree -= 360;
+						voiceInfo.VibDegree += amSamp.VibSpeed;
+						if (voiceInfo.VibDegree >= 360)
+							voiceInfo.VibDegree -= 360;
 					}
 				}
 			}
@@ -2575,20 +2575,20 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// Handles His Master's Noise synth samples
 		/// </summary>
 		/********************************************************************/
-		private void ProgHandler(ModChannel modChan)
+		private void ProgHandler(VoiceInfo voiceInfo)
 		{
-			if (modChan.SynthSample)
+			if (voiceInfo.SynthSample)
 			{
-				byte dataCounter = modChan.DataCounter;
+				byte dataCounter = voiceInfo.DataCounter;
 
-				modChan.HmnVolume = (short)(modChan.SynthData.VolumeData[dataCounter] & 0x7f);
-				modChan.LoopStart = (ushort)(modChan.SynthData.Data[dataCounter] * 32);
+				voiceInfo.HmnVolume = (short)(voiceInfo.SynthData.VolumeData[dataCounter] & 0x7f);
+				voiceInfo.LoopStart = (ushort)(voiceInfo.SynthData.Data[dataCounter] * 32);
 
 				dataCounter++;
-				if (dataCounter > modChan.SynthData.DataLoopEnd)
-					dataCounter = modChan.SynthData.DataLoopStart;
+				if (dataCounter > voiceInfo.SynthData.DataLoopEnd)
+					dataCounter = voiceInfo.SynthData.DataLoopStart;
 
-				modChan.DataCounter = dataCounter;
+				voiceInfo.DataCounter = dataCounter;
 			}
 		}
 
@@ -2599,11 +2599,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x01 for Ultimate SoundTracker
 		/// </summary>
 		/********************************************************************/
-		private void Arpeggio(IModuleChannel chan, ModChannel modChan)
+		private void Arpeggio(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
 			ushort period;
 
-			if (modChan.TrackLine.EffectArg != 0)
+			if (voiceInfo.TrackLine.EffectArg != 0)
 			{
 				byte arp;
 				byte modulus = (byte)(playingInfo.Counter % 3);
@@ -2612,13 +2612,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				{
 					case 1:
 					{
-						arp = (byte)(modChan.TrackLine.EffectArg >> 4);
+						arp = (byte)(voiceInfo.TrackLine.EffectArg >> 4);
 						break;
 					}
 
 					case 2:
 					{
-						arp = (byte)(modChan.TrackLine.EffectArg & 0x0f);
+						arp = (byte)(voiceInfo.TrackLine.EffectArg & 0x0f);
 						break;
 					}
 
@@ -2633,22 +2633,22 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				int i;
 				for (i = 0; i < NumberOfNotes; i++)
 				{
-					if (Tables.Periods[modChan.FineTune, i] <= modChan.Period)
+					if (Tables.Periods[voiceInfo.FineTune, i] <= voiceInfo.Period)
 						break;
 				}
 
 				// Get the period
 				int note = i + arp >= NumberOfNotes ? NumberOfNotes - 1 : i + arp;
-				period = Tables.Periods[modChan.FineTune, note];
+				period = Tables.Periods[voiceInfo.FineTune, note];
 			}
 			else
 			{
 				// Normal note
-				period = modChan.Period;
+				period = voiceInfo.Period;
 			}
 
-			modChan.SynthPeriod = period;
-			SetPeriod(period, chan, modChan);
+			voiceInfo.SynthPeriod = period;
+			SetPeriod(period, chan, voiceInfo);
 		}
 
 
@@ -2658,22 +2658,22 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x01 - Slides the frequency up or down (Ultimate SoundTracker)
 		/// </summary>
 		/********************************************************************/
-		private void PitchBend(IModuleChannel chan, ModChannel modChan)
+		private void PitchBend(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			if ((modChan.TrackLine.EffectArg & 0xf0) == 0)
+			if ((voiceInfo.TrackLine.EffectArg & 0xf0) == 0)
 			{
-				modChan.Period -= (ushort)(modChan.TrackLine.EffectArg & 0x0f);
-				if (modChan.Period < MinPeriod)
-					modChan.Period = MinPeriod;
+				voiceInfo.Period -= (ushort)(voiceInfo.TrackLine.EffectArg & 0x0f);
+				if (voiceInfo.Period < MinPeriod)
+					voiceInfo.Period = MinPeriod;
 			}
 			else
 			{
-				modChan.Period += (ushort)((modChan.TrackLine.EffectArg & 0xf0) >> 4);
-				if (modChan.Period > MaxPeriod)
-					modChan.Period = MaxPeriod;
+				voiceInfo.Period += (ushort)((voiceInfo.TrackLine.EffectArg & 0xf0) >> 4);
+				if (voiceInfo.Period > MaxPeriod)
+					voiceInfo.Period = MaxPeriod;
 			}
 
-			SetPeriod(modChan.Period, chan, modChan);
+			SetPeriod(voiceInfo.Period, chan, voiceInfo);
 		}
 
 
@@ -2683,16 +2683,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x01 - Slides the frequency up
 		/// </summary>
 		/********************************************************************/
-		private void PortaUp(IModuleChannel chan, ModChannel modChan)
+		private void PortaUp(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			modChan.Period -= (ushort)(modChan.TrackLine.EffectArg & playingInfo.LowMask);
-			if (modChan.Period < MinPeriod)
-				modChan.Period = MinPeriod;
+			voiceInfo.Period -= (ushort)(voiceInfo.TrackLine.EffectArg & playingInfo.LowMask);
+			if (voiceInfo.Period < MinPeriod)
+				voiceInfo.Period = MinPeriod;
 
 			playingInfo.LowMask = 0xff;
 
-			modChan.SynthPeriod = modChan.Period;
-			SetPeriod(modChan.Period, chan, modChan);
+			voiceInfo.SynthPeriod = voiceInfo.Period;
+			SetPeriod(voiceInfo.Period, chan, voiceInfo);
 		}
 
 
@@ -2702,16 +2702,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x02 - Slides the frequency down
 		/// </summary>
 		/********************************************************************/
-		private void PortaDown(IModuleChannel chan, ModChannel modChan)
+		private void PortaDown(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			modChan.Period += (ushort)(modChan.TrackLine.EffectArg & playingInfo.LowMask);
-			if (modChan.Period > MaxPeriod)
-				modChan.Period = MaxPeriod;
+			voiceInfo.Period += (ushort)(voiceInfo.TrackLine.EffectArg & playingInfo.LowMask);
+			if (voiceInfo.Period > MaxPeriod)
+				voiceInfo.Period = MaxPeriod;
 
 			playingInfo.LowMask = 0xff;
 
-			modChan.SynthPeriod = modChan.Period;
-			SetPeriod(modChan.Period, chan, modChan);
+			voiceInfo.SynthPeriod = voiceInfo.Period;
+			SetPeriod(voiceInfo.Period, chan, voiceInfo);
 		}
 
 
@@ -2721,68 +2721,68 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x03 - Slides the frequency to the current note
 		/// </summary>
 		/********************************************************************/
-		private void TonePortamento(IModuleChannel chan, ModChannel modChan, bool skip = false)
+		private void TonePortamento(IModuleChannel chan, VoiceInfo voiceInfo, bool skip = false)
 		{
 			if (!skip)
 			{
-				if (modChan.TrackLine.EffectArg != 0)
+				if (voiceInfo.TrackLine.EffectArg != 0)
 				{
 					// Set the slide speed
-					modChan.TonePortSpeed = modChan.TrackLine.EffectArg;
-					modChan.TrackLine.EffectArg = 0;
+					voiceInfo.TonePortSpeed = voiceInfo.TrackLine.EffectArg;
+					voiceInfo.TrackLine.EffectArg = 0;
 				}
 			}
 
 			// Is slide mode enabled?
-			if (modChan.WantedPeriod != 0)
+			if (voiceInfo.WantedPeriod != 0)
 			{
 				int period;
 
-				if (modChan.TonePortDirec != 0)
+				if (voiceInfo.TonePortDirec != 0)
 				{
 					// Slide up
-					period = modChan.Period - modChan.TonePortSpeed;
-					if (modChan.WantedPeriod >= period)
+					period = voiceInfo.Period - voiceInfo.TonePortSpeed;
+					if (voiceInfo.WantedPeriod >= period)
 					{
 						// Set to the final period and disable slide
-						period = modChan.WantedPeriod;
-						modChan.WantedPeriod = 0;
+						period = voiceInfo.WantedPeriod;
+						voiceInfo.WantedPeriod = 0;
 					}
 
-					modChan.Period = (ushort)period;
+					voiceInfo.Period = (ushort)period;
 				}
 				else
 				{
 					// Slide down
-					period = modChan.Period + modChan.TonePortSpeed;
-					if (modChan.WantedPeriod <= period)
+					period = voiceInfo.Period + voiceInfo.TonePortSpeed;
+					if (voiceInfo.WantedPeriod <= period)
 					{
 						// Set to final period and disable slide
-						period = modChan.WantedPeriod;
-						modChan.WantedPeriod = 0;
+						period = voiceInfo.WantedPeriod;
+						voiceInfo.WantedPeriod = 0;
 					}
 
-					modChan.Period = (ushort)period;
+					voiceInfo.Period = (ushort)period;
 				}
 
 				// Is glissando enabled?
-				if ((modChan.GlissFunk & 0x0f) != 0)
+				if ((voiceInfo.GlissFunk & 0x0f) != 0)
 				{
 					int i;
 					for (i = 0; i < NumberOfNotes; i++)
 					{
-						if (Tables.Periods[modChan.FineTune, i] <= period)
+						if (Tables.Periods[voiceInfo.FineTune, i] <= period)
 						{
 							i++;
 							break;
 						}
 					}
 
-					period = Tables.Periods[modChan.FineTune, i - 1];
+					period = Tables.Periods[voiceInfo.FineTune, i - 1];
 				}
 
-				modChan.SynthPeriod = (ushort)period;
-				SetPeriod((ushort)period, chan, modChan);
+				voiceInfo.SynthPeriod = (ushort)period;
+				SetPeriod((ushort)period, chan, voiceInfo);
 			}
 		}
 
@@ -2793,15 +2793,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x04 - Vibrates the frequency
 		/// </summary>
 		/********************************************************************/
-		private void Vibrato(IModuleChannel chan, ModChannel modChan, bool skip = false)
+		private void Vibrato(IModuleChannel chan, VoiceInfo voiceInfo, bool skip = false)
 		{
 			// Get the effect argument
-			byte effArg = modChan.TrackLine.EffectArg;
+			byte effArg = voiceInfo.TrackLine.EffectArg;
 
 			// Setup vibrato command
 			if (!skip && (effArg != 0))
 			{
-				byte vibCmd = modChan.VibratoCmd;
+				byte vibCmd = voiceInfo.VibratoCmd;
 
 				if (IsProTracker())
 				{
@@ -2812,12 +2812,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 						vibCmd = (byte)((vibCmd & 0x0f) | (effArg & 0xf0));
 				}
 
-				modChan.VibratoCmd = vibCmd;
+				voiceInfo.VibratoCmd = vibCmd;
 			}
 
 			// Calculate new position
-			byte vibPos = (byte)((modChan.VibratoPos / 4) & 0x1f);
-			byte waveCtrl = (byte)(modChan.WaveControl & 0x03);
+			byte vibPos = (byte)((voiceInfo.VibratoPos / 4) & 0x1f);
+			byte waveCtrl = (byte)(voiceInfo.WaveControl & 0x03);
 
 			byte addVal;
 
@@ -2829,7 +2829,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				else
 				{
 					// Ramp down vibrato
-					if (modChan.VibratoPos < 0)
+					if (voiceInfo.VibratoPos < 0)
 						addVal = (byte)(255 - vibPos);
 					else
 						addVal = vibPos;
@@ -2842,18 +2842,18 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			}
 
 			// Set the vibrato
-			addVal = (byte)(addVal * (modChan.VibratoCmd & 0x0f) / 128);
-			ushort period = modChan.Period;
+			addVal = (byte)(addVal * (voiceInfo.VibratoCmd & 0x0f) / 128);
+			ushort period = voiceInfo.Period;
 
-			if (modChan.VibratoPos < 0)
+			if (voiceInfo.VibratoPos < 0)
 				period -= addVal;
 			else
 				period += addVal;
 
-			modChan.SynthPeriod = period;
-			SetPeriod(period, chan, modChan);
+			voiceInfo.SynthPeriod = period;
+			SetPeriod(period, chan, voiceInfo);
 
-			modChan.VibratoPos += (sbyte)((modChan.VibratoCmd / 4) & 0x3c);
+			voiceInfo.VibratoPos += (sbyte)((voiceInfo.VibratoCmd / 4) & 0x3c);
 		}
 
 
@@ -2863,10 +2863,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x05 - Is both effect 0x03 and 0x0a
 		/// </summary>
 		/********************************************************************/
-		private void TonePlusVolSlide(IModuleChannel chan, ModChannel modChan)
+		private void TonePlusVolSlide(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			TonePortamento(chan, modChan, true);
-			VolumeSlide(modChan, modChan.TrackLine.EffectArg);
+			TonePortamento(chan, voiceInfo, true);
+			VolumeSlide(voiceInfo, voiceInfo.TrackLine.EffectArg);
 		}
 
 
@@ -2876,10 +2876,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x06 - Is both effect 0x04 and 0x0a
 		/// </summary>
 		/********************************************************************/
-		private void VibratoPlusVolSlide(IModuleChannel chan, ModChannel modChan)
+		private void VibratoPlusVolSlide(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			Vibrato(chan, modChan, true);
-			VolumeSlide(modChan, modChan.TrackLine.EffectArg);
+			Vibrato(chan, voiceInfo, true);
+			VolumeSlide(voiceInfo, voiceInfo.TrackLine.EffectArg);
 		}
 
 
@@ -2889,27 +2889,27 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x07 - Plays mega arpeggio
 		/// </summary>
 		/********************************************************************/
-		private void MegaArpeggio(IModuleChannel chan, ModChannel modChan)
+		private void MegaArpeggio(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			sbyte vibPos = (sbyte)(modChan.VibratoPos & 0x0f);
-			modChan.VibratoPos++;
+			sbyte vibPos = (sbyte)(voiceInfo.VibratoPos & 0x0f);
+			voiceInfo.VibratoPos++;
 
 			// Get the effect argument
-			byte effArg = (byte)(modChan.TrackLine.EffectArg & 0x0f);
+			byte effArg = (byte)(voiceInfo.TrackLine.EffectArg & 0x0f);
 			byte arp = Tables.MegaArps[effArg, vibPos];
 
 			// Find the index into the period tables
 			int i;
 			for (i = 0; i < NumberOfNotes; i++)
 			{
-				if (Tables.Periods[0, i] <= modChan.Period)
+				if (Tables.Periods[0, i] <= voiceInfo.Period)
 					break;
 			}
 
 			// Get the period
 			int note = i + arp >= NumberOfNotes ? NumberOfNotes - 1 : i + arp;
 			ushort period = Tables.Periods[0, note];
-			SetPeriod(period, chan, modChan);
+			SetPeriod(period, chan, voiceInfo);
 		}
 
 
@@ -2919,15 +2919,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x07 - Makes vibrato on the volume
 		/// </summary>
 		/********************************************************************/
-		private void Tremolo(ModChannel modChan)
+		private void Tremolo(VoiceInfo voiceInfo)
 		{
 			// Get the effect argument
-			byte effArg = modChan.TrackLine.EffectArg;
+			byte effArg = voiceInfo.TrackLine.EffectArg;
 
 			// Setup tremolo command
 			if (effArg != 0)
 			{
-				byte treCmd = modChan.TremoloCmd;
+				byte treCmd = voiceInfo.TremoloCmd;
 
 				if ((effArg & 0x0f) != 0)
 					treCmd = (byte)((treCmd & 0xf0) | (effArg & 0x0f));
@@ -2935,12 +2935,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				if ((effArg & 0xf0) != 0)
 					treCmd = (byte)((treCmd & 0x0f) | (effArg & 0xf0));
 
-				modChan.TremoloCmd = treCmd;
+				voiceInfo.TremoloCmd = treCmd;
 			}
 
 			// Calculate new position
-			byte trePos = (byte)((modChan.TremoloPos / 4) & 0x1f);
-			byte waveCtrl = (byte)((modChan.WaveControl >> 4) & 0x03);
+			byte trePos = (byte)((voiceInfo.TremoloPos / 4) & 0x1f);
+			byte waveCtrl = (byte)((voiceInfo.WaveControl >> 4) & 0x03);
 
 			byte addVal;
 
@@ -2952,7 +2952,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				else
 				{
 					// Ramp down tremolo
-					if (modChan.TremoloPos < 0)
+					if (voiceInfo.TremoloPos < 0)
 						addVal = (byte)(255 - trePos);
 					else
 						addVal = trePos;
@@ -2965,10 +2965,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			}
 
 			// Set the tremolo
-			addVal = (byte)(addVal * (modChan.TremoloCmd & 0x0f) / 64);
-			short volume = modChan.Volume;
+			addVal = (byte)(addVal * (voiceInfo.TremoloCmd & 0x0f) / 64);
+			short volume = voiceInfo.Volume;
 
-			if (modChan.TremoloPos < 0)
+			if (voiceInfo.TremoloPos < 0)
 			{
 				volume -= addVal;
 				if (volume < 0)
@@ -2981,9 +2981,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 					volume = 64;
 			}
 
-			modChan.HmnVolume = (sbyte)volume;
+			voiceInfo.HmnVolume = (sbyte)volume;
 
-			modChan.TremoloPos += (sbyte)((modChan.TremoloCmd / 4) & 0x3c);
+			voiceInfo.TremoloPos += (sbyte)((voiceInfo.TremoloCmd / 4) & 0x3c);
 		}
 
 
@@ -2993,21 +2993,21 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x09 - Starts the sample somewhere else, but the start
 		/// </summary>
 		/********************************************************************/
-		private void SampleOffset(ModChannel modChan)
+		private void SampleOffset(VoiceInfo voiceInfo)
 		{
 			// Check for initialize value
-			if (modChan.TrackLine.EffectArg != 0)
-				modChan.SampleOffset = modChan.TrackLine.EffectArg;
+			if (voiceInfo.TrackLine.EffectArg != 0)
+				voiceInfo.SampleOffset = voiceInfo.TrackLine.EffectArg;
 
 			// Calculate the offset
-			ushort offset = (ushort)(modChan.SampleOffset * 128);
-			if (offset < modChan.Length)
+			ushort offset = (ushort)(voiceInfo.SampleOffset * 128);
+			if (offset < voiceInfo.Length)
 			{
-				modChan.Length -= offset;
-				modChan.StartOffset += offset * 2U;
+				voiceInfo.Length -= offset;
+				voiceInfo.StartOffset += offset * 2U;
 			}
 			else
-				modChan.Length = 1;
+				voiceInfo.Length = 1;
 		}
 
 
@@ -3017,22 +3017,22 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x0A - Slides the volume
 		/// </summary>
 		/********************************************************************/
-		private void VolumeSlide(ModChannel modChan, byte effectArg)
+		private void VolumeSlide(VoiceInfo voiceInfo, byte effectArg)
 		{
 			byte spd = (byte)(effectArg >> 4);
 			if (spd != 0)
 			{
 				// Slide up
-				modChan.Volume += (sbyte)spd;
-				if (modChan.Volume > 64)
-					modChan.Volume = 64;
+				voiceInfo.Volume += (sbyte)spd;
+				if (voiceInfo.Volume > 64)
+					voiceInfo.Volume = 64;
 			}
 			else
 			{
 				// Slide down
-				modChan.Volume -= (sbyte)(effectArg & 0x0f);
-				if (modChan.Volume < 0)
-					modChan.Volume = 0;
+				voiceInfo.Volume -= (sbyte)(effectArg & 0x0f);
+				if (voiceInfo.Volume < 0)
+					voiceInfo.Volume = 0;
 			}
 		}
 
@@ -3043,9 +3043,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x0B - Jumps to another position
 		/// </summary>
 		/********************************************************************/
-		private void PositionJump(ModChannel modChan)
+		private void PositionJump(VoiceInfo voiceInfo)
 		{
-			byte pos = modChan.TrackLine.EffectArg;
+			byte pos = voiceInfo.TrackLine.EffectArg;
 			SetPosition(pos);
 		}
 
@@ -3056,13 +3056,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x0C - Sets the channel volume
 		/// </summary>
 		/********************************************************************/
-		private void VolumeChange(ModChannel modChan)
+		private void VolumeChange(VoiceInfo voiceInfo)
 		{
-			byte vol = modChan.TrackLine.EffectArg;
+			byte vol = voiceInfo.TrackLine.EffectArg;
 			if (vol > 64)
 				vol = 64;
 
-			modChan.Volume = (sbyte)vol;
+			voiceInfo.Volume = (sbyte)vol;
 		}
 
 
@@ -3072,14 +3072,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x0D - Breaks the pattern and jump to the next position
 		/// </summary>
 		/********************************************************************/
-		private void PatternBreak(ModChannel modChan)
+		private void PatternBreak(VoiceInfo voiceInfo)
 		{
 			byte arg;
 
 			if (IsNoiseTracker() || IsSoundTracker())
 				arg = 0;
 			else
-				arg = modChan.TrackLine.EffectArg;
+				arg = voiceInfo.TrackLine.EffectArg;
 
 			playingInfo.BreakPos = (ushort)(((arg >> 4) & 0x0f) * 10 + (arg & 0x0f));
 			if (playingInfo.BreakPos > 63)
@@ -3096,10 +3096,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0x0F - Changes the speed of the module
 		/// </summary>
 		/********************************************************************/
-		private void SetSpeed(ModChannel modChan)
+		private void SetSpeed(VoiceInfo voiceInfo)
 		{
 			// Get the new speed
-			byte newSpeed = modChan.TrackLine.EffectArg;
+			byte newSpeed = voiceInfo.TrackLine.EffectArg;
 
 			if (currentModuleType == ModuleType.SoundTracker26)
 			{
@@ -3188,9 +3188,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE0 - Changes the filter
 		/// </summary>
 		/********************************************************************/
-		private void FilterOnOff(ModChannel modChan)
+		private void FilterOnOff(VoiceInfo voiceInfo)
 		{
-			AmigaFilter = (modChan.TrackLine.EffectArg & 0x01) == 0;
+			AmigaFilter = (voiceInfo.TrackLine.EffectArg & 0x01) == 0;
 		}
 
 
@@ -3200,12 +3200,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE1 - Fine slide the frequency up
 		/// </summary>
 		/********************************************************************/
-		private void FinePortaUp(IModuleChannel chan, ModChannel modChan)
+		private void FinePortaUp(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
 			if (playingInfo.Counter == 0)
 			{
 				playingInfo.LowMask = 0x0f;
-				PortaUp(chan, modChan);
+				PortaUp(chan, voiceInfo);
 			}
 		}
 
@@ -3216,12 +3216,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE2 - Fine slide the frequency down
 		/// </summary>
 		/********************************************************************/
-		private void FinePortaDown(IModuleChannel chan, ModChannel modChan)
+		private void FinePortaDown(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
 			if (playingInfo.Counter == 0)
 			{
 				playingInfo.LowMask = 0x0f;
-				PortaDown(chan, modChan);
+				PortaDown(chan, voiceInfo);
 			}
 		}
 
@@ -3232,10 +3232,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE3 - Sets a new glissando control
 		/// </summary>
 		/********************************************************************/
-		private void SetGlissControl(ModChannel modChan)
+		private void SetGlissControl(VoiceInfo voiceInfo)
 		{
-			modChan.GlissFunk &= 0xf0;
-			modChan.GlissFunk |= (byte)(modChan.TrackLine.EffectArg & 0x0f);
+			voiceInfo.GlissFunk &= 0xf0;
+			voiceInfo.GlissFunk |= (byte)(voiceInfo.TrackLine.EffectArg & 0x0f);
 		}
 
 
@@ -3245,10 +3245,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE4 - Sets a new vibrato waveform
 		/// </summary>
 		/********************************************************************/
-		private void SetVibratoControl(ModChannel modChan)
+		private void SetVibratoControl(VoiceInfo voiceInfo)
 		{
-			modChan.WaveControl &= 0xf0;
-			modChan.WaveControl |= (byte)(modChan.TrackLine.EffectArg & 0x0f);
+			voiceInfo.WaveControl &= 0xf0;
+			voiceInfo.WaveControl |= (byte)(voiceInfo.TrackLine.EffectArg & 0x0f);
 		}
 
 
@@ -3258,9 +3258,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE5 - Changes the fine tune
 		/// </summary>
 		/********************************************************************/
-		private void SetFineTune(ModChannel modChan)
+		private void SetFineTune(VoiceInfo voiceInfo)
 		{
-			modChan.FineTune = (byte)(modChan.TrackLine.EffectArg & 0x0f);
+			voiceInfo.FineTune = (byte)(voiceInfo.TrackLine.EffectArg & 0x0f);
 		}
 
 
@@ -3270,30 +3270,30 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE6 - Jump to pattern loop position
 		/// </summary>
 		/********************************************************************/
-		private void JumpLoop(ModChannel modChan)
+		private void JumpLoop(VoiceInfo voiceInfo)
 		{
 			if (playingInfo.Counter == 0)
 			{
-				byte arg = (byte)(modChan.TrackLine.EffectArg & 0x0f);
+				byte arg = (byte)(voiceInfo.TrackLine.EffectArg & 0x0f);
 
 				if (arg != 0)
 				{
-					if (modChan.DoLoopPattPos == -1)
-						modChan.DoLoopPattPos = (sbyte)playingInfo.PatternPos;
+					if (voiceInfo.DoLoopPattPos == -1)
+						voiceInfo.DoLoopPattPos = (sbyte)playingInfo.PatternPos;
 
 					// If another E6x is reached, but a new E60 has not been used, ignore it to prevent infinity loop
-					if (playingInfo.PatternPos != modChan.DoLoopPattPos)
+					if (playingInfo.PatternPos != voiceInfo.DoLoopPattPos)
 						return;
 
 					// Jump to the loop currently set
-					if (modChan.LoopCount == 0)
-						modChan.LoopCount = arg;
+					if (voiceInfo.LoopCount == 0)
+						voiceInfo.LoopCount = arg;
 					else
-						modChan.LoopCount--;
+						voiceInfo.LoopCount--;
 
-					if (modChan.LoopCount != 0)
+					if (voiceInfo.LoopCount != 0)
 					{
-						playingInfo.BreakPos = modChan.LoopPattPos;
+						playingInfo.BreakPos = voiceInfo.LoopPattPos;
 						playingInfo.BreakFlag = true;
 						playingInfo.LastUsedBreakPositionArgument.Clear();
 					}
@@ -3301,8 +3301,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 				else
 				{
 					// Set the loop start point
-					modChan.LoopPattPos = (byte)playingInfo.PatternPos;
-					modChan.DoLoopPattPos = -1;
+					voiceInfo.LoopPattPos = (byte)playingInfo.PatternPos;
+					voiceInfo.DoLoopPattPos = -1;
 				}
 			}
 		}
@@ -3314,10 +3314,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE7 - Sets a new tremolo waveform
 		/// </summary>
 		/********************************************************************/
-		private void SetTremoloControl(ModChannel modChan)
+		private void SetTremoloControl(VoiceInfo voiceInfo)
 		{
-			modChan.WaveControl &= 0x0f;
-			modChan.WaveControl |= (byte)((modChan.TrackLine.EffectArg & 0x0f) << 4);
+			voiceInfo.WaveControl &= 0x0f;
+			voiceInfo.WaveControl |= (byte)((voiceInfo.TrackLine.EffectArg & 0x0f) << 4);
 		}
 
 
@@ -3327,19 +3327,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE8 - Karplus strong
 		/// </summary>
 		/********************************************************************/
-		private void KarplusStrong(ModChannel modChan)
+		private void KarplusStrong(VoiceInfo voiceInfo)
 		{
-			if (modChan.SampleData != null)
+			if (voiceInfo.SampleData != null)
 			{
-				uint index = modChan.LoopStart;
+				uint index = voiceInfo.LoopStart;
 
-				for (int i = modChan.LoopLength * 2 - 2; i >= 0; i--)
+				for (int i = voiceInfo.LoopLength * 2 - 2; i >= 0; i--)
 				{
-					modChan.SampleData[index] = (sbyte)((modChan.SampleData[index] + modChan.SampleData[index + 1]) / 2);
+					voiceInfo.SampleData[index] = (sbyte)((voiceInfo.SampleData[index] + voiceInfo.SampleData[index + 1]) / 2);
 					index++;
 				}
 
-				modChan.SampleData[index] = (sbyte)((modChan.SampleData[index] + modChan.SampleData[modChan.LoopStart]) / 2);
+				voiceInfo.SampleData[index] = (sbyte)((voiceInfo.SampleData[index] + voiceInfo.SampleData[voiceInfo.LoopStart]) / 2);
 			}
 		}
 
@@ -3354,10 +3354,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// sample to play after the first part
 		/// </summary>
 		/********************************************************************/
-		private static void SetSampleForLoop(IModuleChannel chan, ModChannel modChan, uint offset)
+		private static void SetSampleForLoop(IModuleChannel chan, VoiceInfo voiceInfo, uint offset)
 		{
-			if ((offset + (modChan.Length * 2U)) != (modChan.LoopStart + (modChan.LoopLength * 2U)))
-				chan.SetSample(modChan.LoopStart, (uint)modChan.LoopLength * 2);
+			if ((offset + (voiceInfo.Length * 2U)) != (voiceInfo.LoopStart + (voiceInfo.LoopLength * 2U)))
+				chan.SetSample(voiceInfo.LoopStart, (uint)voiceInfo.LoopLength * 2);
 		}
 
 
@@ -3367,29 +3367,29 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xE9 - Retrigs the current note
 		/// </summary>
 		/********************************************************************/
-		private void RetrigNote(IModuleChannel chan, ModChannel modChan)
+		private void RetrigNote(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			byte arg = (byte)(modChan.TrackLine.EffectArg & 0x0f);
+			byte arg = (byte)(voiceInfo.TrackLine.EffectArg & 0x0f);
 
 			if (arg != 0)
 			{
-				if ((playingInfo.Counter != 0) && (modChan.TrackLine.Note == 0))
+				if ((playingInfo.Counter != 0) && (voiceInfo.TrackLine.Note == 0))
 				{
 					if ((playingInfo.Counter % arg) == 0)
 					{
 						// Retrig the sample
-						if (modChan.Length != 0)
+						if (voiceInfo.Length != 0)
 						{
-							uint offset = modChan.Offset + modChan.StartOffset;
-							chan.PlaySample(modChan.SampleNumber, modChan.SampleData, offset, (uint)modChan.Length * 2);
+							uint offset = voiceInfo.Offset + voiceInfo.StartOffset;
+							chan.PlaySample(voiceInfo.SampleNumber, voiceInfo.SampleData, offset, (uint)voiceInfo.Length * 2);
 
-							if (modChan.LoopLength != 0)
+							if (voiceInfo.LoopLength != 0)
 							{
-								SetSampleForLoop(chan, modChan, offset);
-								chan.SetLoop(modChan.LoopStart, (uint)modChan.LoopLength * 2);
+								SetSampleForLoop(chan, voiceInfo, offset);
+								chan.SetLoop(voiceInfo.LoopStart, (uint)voiceInfo.LoopLength * 2);
 							}
 
-							SetPeriod(modChan.Period, chan, modChan);
+							SetPeriod(voiceInfo.Period, chan, voiceInfo);
 						}
 						else
 							chan.Mute();
@@ -3405,13 +3405,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xEA - Fine slide the volume up
 		/// </summary>
 		/********************************************************************/
-		private void VolumeFineUp(ModChannel modChan)
+		private void VolumeFineUp(VoiceInfo voiceInfo)
 		{
 			if (playingInfo.Counter == 0)
 			{
-				modChan.Volume += (sbyte)(modChan.TrackLine.EffectArg & 0x0f);
-				if (modChan.Volume > 64)
-					modChan.Volume = 64;
+				voiceInfo.Volume += (sbyte)(voiceInfo.TrackLine.EffectArg & 0x0f);
+				if (voiceInfo.Volume > 64)
+					voiceInfo.Volume = 64;
 			}
 		}
 
@@ -3422,13 +3422,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xEB - Fine slide the volume down
 		/// </summary>
 		/********************************************************************/
-		private void VolumeFineDown(ModChannel modChan)
+		private void VolumeFineDown(VoiceInfo voiceInfo)
 		{
 			if (playingInfo.Counter == 0)
 			{
-				modChan.Volume -= (sbyte)(modChan.TrackLine.EffectArg & 0x0f);
-				if (modChan.Volume < 0)
-					modChan.Volume = 0;
+				voiceInfo.Volume -= (sbyte)(voiceInfo.TrackLine.EffectArg & 0x0f);
+				if (voiceInfo.Volume < 0)
+					voiceInfo.Volume = 0;
 			}
 		}
 
@@ -3439,10 +3439,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xEC - Stops the current note from playing
 		/// </summary>
 		/********************************************************************/
-		private void NoteCut(ModChannel modChan)
+		private void NoteCut(VoiceInfo voiceInfo)
 		{
-			if ((modChan.TrackLine.EffectArg & 0x0f) == playingInfo.Counter)
-				modChan.Volume = 0;
+			if ((voiceInfo.TrackLine.EffectArg & 0x0f) == playingInfo.Counter)
+				voiceInfo.Volume = 0;
 		}
 
 
@@ -3452,23 +3452,23 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xED - Waits a little while before playing
 		/// </summary>
 		/********************************************************************/
-		private void NoteDelay(IModuleChannel chan, ModChannel modChan)
+		private void NoteDelay(IModuleChannel chan, VoiceInfo voiceInfo)
 		{
-			if (((modChan.TrackLine.EffectArg & 0x0f) == playingInfo.Counter) && (modChan.TrackLine.Note != 0))
+			if (((voiceInfo.TrackLine.EffectArg & 0x0f) == playingInfo.Counter) && (voiceInfo.TrackLine.Note != 0))
 			{
 				// Retrig the sample
-				if (modChan.Length != 0)
+				if (voiceInfo.Length != 0)
 				{
-					uint offset = modChan.Offset + modChan.StartOffset;
-					chan.PlaySample(modChan.SampleNumber, modChan.SampleData, offset, (uint)modChan.Length * 2);
+					uint offset = voiceInfo.Offset + voiceInfo.StartOffset;
+					chan.PlaySample(voiceInfo.SampleNumber, voiceInfo.SampleData, offset, (uint)voiceInfo.Length * 2);
 
-					if (modChan.LoopLength != 0)
+					if (voiceInfo.LoopLength != 0)
 					{
-						SetSampleForLoop(chan, modChan, offset);
-						chan.SetLoop(modChan.LoopStart, (uint)modChan.LoopLength * 2);
+						SetSampleForLoop(chan, voiceInfo, offset);
+						chan.SetLoop(voiceInfo.LoopStart, (uint)voiceInfo.LoopLength * 2);
 					}
 
-					SetPeriod(modChan.Period, chan, modChan);
+					SetPeriod(voiceInfo.Period, chan, voiceInfo);
 				}
 				else
 					chan.Mute();
@@ -3482,10 +3482,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xEE - Pauses the pattern for a little while
 		/// </summary>
 		/********************************************************************/
-		private void PatternDelay(ModChannel modChan)
+		private void PatternDelay(VoiceInfo voiceInfo)
 		{
 			if ((playingInfo.Counter == 0) && (playingInfo.PattDelayTime2 == 0))
-				playingInfo.PattDelayTime = (byte)((modChan.TrackLine.EffectArg & 0x0f) + 1);
+				playingInfo.PattDelayTime = (byte)((voiceInfo.TrackLine.EffectArg & 0x0f) + 1);
 		}
 
 
@@ -3495,17 +3495,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 		/// 0xEF - Inverts the loop
 		/// </summary>
 		/********************************************************************/
-		private void FunkIt(ModChannel modChan)
+		private void FunkIt(VoiceInfo voiceInfo)
 		{
 			if (playingInfo.Counter == 0)
 			{
-				byte arg = (byte)((modChan.TrackLine.EffectArg & 0x0f) << 4);
+				byte arg = (byte)((voiceInfo.TrackLine.EffectArg & 0x0f) << 4);
 
-				modChan.GlissFunk &= 0x0f;
-				modChan.GlissFunk |= arg;
+				voiceInfo.GlissFunk &= 0x0f;
+				voiceInfo.GlissFunk |= arg;
 
 				if (arg != 0)
-					UpdateFunk(modChan);
+					UpdateFunk(voiceInfo);
 			}
 		}
 		#endregion

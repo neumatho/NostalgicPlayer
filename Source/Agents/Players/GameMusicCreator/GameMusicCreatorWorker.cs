@@ -27,7 +27,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 		private Pattern[] patterns;
 
 		private GlobalPlayingInfo playingInfo;
-		private ChannelInfo[] channelInfo;
+		private VoiceInfo[] voices;
 
 		private bool endReached;
 
@@ -525,7 +525,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 		/********************************************************************/
 		protected override ISnapshot CreateSnapshot()
 		{
-			return new Snapshot(playingInfo, channelInfo);
+			return new Snapshot(playingInfo, voices);
 		}
 
 
@@ -541,10 +541,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 
 			// Start to make a clone of the snapshot
 			Snapshot currentSnapshot = (Snapshot)snapshot;
-			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Channels);
+			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Voices);
 
 			playingInfo = clonedSnapshot.PlayingInfo;
-			channelInfo = clonedSnapshot.Channels;
+			voices = clonedSnapshot.Voices;
 
 			UpdateModuleInformation();
 
@@ -574,17 +574,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 			endReached = false;
 
 			// Initialize channel structure
-			channelInfo = new ChannelInfo[4];
+			voices = new VoiceInfo[4];
 
 			for (int i = 0; i < 4; i++)
 			{
-				ChannelInfo chanInfo = new ChannelInfo();
+				VoiceInfo voiceInfo = new VoiceInfo();
 
-				chanInfo.Slide = 0;
-				chanInfo.Period = 0;
-				chanInfo.Volume = 0;
+				voiceInfo.Slide = 0;
+				voiceInfo.Period = 0;
+				voiceInfo.Volume = 0;
 
-				channelInfo[i] = chanInfo;
+				voices[i] = voiceInfo;
 			}
 		}
 
@@ -602,7 +602,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 			positionList = null;
 
 			playingInfo = null;
-			channelInfo = null;
+			voices = null;
 		}
 
 
@@ -645,13 +645,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 		{
 			for (int i = 0; i < 4; i++)
 			{
-				ChannelInfo chanInfo = channelInfo[i];
+				VoiceInfo voiceInfo = voices[i];
 				IModuleChannel channel = VirtualChannels[i];
 
 				TrackLine trackLine = patterns[playingInfo.CurrentPattern].Tracks[i, playingInfo.PatternCount];
 
-				SetInstrument(channel, chanInfo, trackLine);
-				SetEffect(chanInfo, trackLine);
+				SetInstrument(channel, voiceInfo, trackLine);
+				SetEffect(voiceInfo, trackLine);
 			}
 		}
 
@@ -662,15 +662,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 		/// Set new instrument if required
 		/// </summary>
 		/********************************************************************/
-		private void SetInstrument(IModuleChannel channel, ChannelInfo chanInfo, TrackLine trackLine)
+		private void SetInstrument(IModuleChannel channel, VoiceInfo voiceInfo, TrackLine trackLine)
 		{
 			if (trackLine.Sample != 0)
 			{
 				Sample sample = samples[trackLine.Sample - 1];
 
-				chanInfo.Period = trackLine.Period;
-				chanInfo.Volume = sample.Volume;
-				chanInfo.Slide = 0;
+				voiceInfo.Period = trackLine.Period;
+				voiceInfo.Volume = sample.Volume;
+				voiceInfo.Slide = 0;
 
 				if (sample.Data != null)
 				{
@@ -680,7 +680,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 						channel.SetLoop(sample.LoopStart, sample.LoopLength);
 
 					channel.SetVolume(0);
-					channel.SetAmigaPeriod(chanInfo.Period);
+					channel.SetAmigaPeriod(voiceInfo.Period);
 				}
 				else
 					channel.Mute();
@@ -694,7 +694,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 		/// Set new effect if required
 		/// </summary>
 		/********************************************************************/
-		private void SetEffect(ChannelInfo chanInfo, TrackLine trackLine)
+		private void SetEffect(VoiceInfo voiceInfo, TrackLine trackLine)
 		{
 			byte effectArg = trackLine.EffectArg;
 
@@ -702,13 +702,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 			{
 				case Effect.SlideUp:
 				{
-					chanInfo.Slide = -effectArg;
+					voiceInfo.Slide = -effectArg;
 					break;
 				}
 
 				case Effect.SlideDown:
 				{
-					chanInfo.Slide = effectArg;
+					voiceInfo.Slide = effectArg;
 					break;
 				}
 
@@ -717,7 +717,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 					if (effectArg > 64)
 						effectArg = 64;
 
-					chanInfo.Volume = effectArg;
+					voiceInfo.Volume = effectArg;
 					break;
 				}
 
@@ -767,13 +767,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator
 		{
 			for (int i = 0; i < 4; i++)
 			{
-				ChannelInfo chanInfo = channelInfo[i];
+				VoiceInfo voiceInfo = voices[i];
 				IModuleChannel channel = VirtualChannels[i];
 
-				chanInfo.Period = (ushort)(chanInfo.Period + chanInfo.Slide);
+				voiceInfo.Period = (ushort)(voiceInfo.Period + voiceInfo.Slide);
 
-				channel.SetAmigaPeriod(chanInfo.Period);
-				channel.SetAmigaVolume(chanInfo.Volume);
+				channel.SetAmigaPeriod(voiceInfo.Period);
+				channel.SetAmigaVolume(voiceInfo.Volume);
 			}
 		}
 

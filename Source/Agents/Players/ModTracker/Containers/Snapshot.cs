@@ -18,10 +18,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker.Containers
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public Snapshot(GlobalPlayingInfo playingInfo, ModChannel[] channels)
+		public Snapshot(GlobalPlayingInfo playingInfo, VoiceInfo[] voices)
 		{
 			PlayingInfo = playingInfo.MakeDeepClone();
-			Channels = ArrayHelper.CloneObjectArray(channels);
+			Voices = ArrayHelper.CloneObjectArray(voices);
 		}
 
 
@@ -43,7 +43,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker.Containers
 		/// 
 		/// </summary>
 		/********************************************************************/
-		public ModChannel[] Channels
+		public VoiceInfo[] Voices
 		{
 			get;
 		}

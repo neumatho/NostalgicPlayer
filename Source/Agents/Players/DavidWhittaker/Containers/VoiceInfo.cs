@@ -7,7 +7,10 @@ using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker.Containers
 {
-	internal class ChannelInfo : IDeepCloneable<ChannelInfo>
+	/// <summary>
+	/// Contains work information for one voice
+	/// </summary>
+	internal class VoiceInfo : IDeepCloneable<VoiceInfo>
 	{
 		public int ChannelNumber { get; set; }
 
@@ -50,9 +53,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker.Containers
 		/// Make a deep copy of the current object
 		/// </summary>
 		/********************************************************************/
-		public ChannelInfo MakeDeepClone()
+		public VoiceInfo MakeDeepClone()
 		{
-			return (ChannelInfo)MemberwiseClone();
+			return (VoiceInfo)MemberwiseClone();
 		}
 	}
 }

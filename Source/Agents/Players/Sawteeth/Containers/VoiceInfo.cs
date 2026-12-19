@@ -6,9 +6,9 @@
 namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Containers
 {
 	/// <summary>
-	/// Channel structure
+	/// Voice structure
 	/// </summary>
-	internal class ChannelInfo
+	internal class VoiceInfo
 	{
 		public byte Left { get; set; }
 		public byte Right { get; set; }

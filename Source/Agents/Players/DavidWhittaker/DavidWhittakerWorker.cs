@@ -79,7 +79,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		private ushort[] periods;
 
 		private GlobalPlayingInfo playingInfo;
-		private ChannelInfo[] channels;
+		private VoiceInfo[] voices;
 
 		private int currentSong;
 
@@ -278,15 +278,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 
 			for (int i = 0; i < numberOfChannels; i++)
 			{
-				ChannelInfo channelInfo = channels[i];
+				VoiceInfo voiceInfo = voices[i];
 				IModuleChannel channel = VirtualChannels[i];
 
-				channelInfo.SpeedCounter--;
+				voiceInfo.SpeedCounter--;
 
-				if (channelInfo.SpeedCounter == 0)
-					ReadTrackCommands(channelInfo, channel);
-				else if (channelInfo.SpeedCounter > 1)
-					DoFrameStuff(channelInfo, channel);
+				if (voiceInfo.SpeedCounter == 0)
+					ReadTrackCommands(voiceInfo, channel);
+				else if (voiceInfo.SpeedCounter > 1)
+					DoFrameStuff(voiceInfo, channel);
 			}
 		}
 		#endregion
@@ -450,7 +450,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/********************************************************************/
 		protected override ISnapshot CreateSnapshot()
 		{
-			return new Snapshot(playingInfo, channels);
+			return new Snapshot(playingInfo, voices);
 		}
 
 
@@ -466,10 +466,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 
 			// Start to make a clone of the snapshot
 			Snapshot currentSnapshot = (Snapshot)snapshot;
-			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Channels);
+			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Voices);
 
 			playingInfo = clonedSnapshot.PlayingInfo;
-			channels = clonedSnapshot.Channels;
+			voices = clonedSnapshot.Voices;
 
 			UpdateModuleInformation();
 
@@ -1641,7 +1641,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 			if (enableDelayMultiply)
 				playingInfo.DelayCounterSpeed *= 16;
 
-			channels = new ChannelInfo[numberOfChannels];
+			voices = new VoiceInfo[numberOfChannels];
 			InitializeChannelInfo(subSong);
 
 			InitializeSquareWaveform();
@@ -1664,7 +1664,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 			samples = null;
 
 			playingInfo = null;
-			channels = null;
+			voices = null;
 		}
 
 
@@ -1680,7 +1680,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 
 			for (int i = 0; i < numberOfChannels; i++)
 			{
-				ChannelInfo channelInfo = new ChannelInfo
+				VoiceInfo voiceInfo = new VoiceInfo
 				{
 					ChannelNumber = i,
 
@@ -1697,14 +1697,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 
 				if (enableArpeggio)
 				{
-					channelInfo.ArpeggioList = arpeggios[0];
-					channelInfo.ArpeggioListPosition = 0;
+					voiceInfo.ArpeggioList = arpeggios[0];
+					voiceInfo.ArpeggioListPosition = 0;
 				}
 
-				channelInfo.TrackData = channelInfo.PositionList.Length == 0 ? Tables.EmptyTrack : tracks[channelInfo.PositionList[0]];
-				channelInfo.TrackDataPosition = 0;
+				voiceInfo.TrackData = voiceInfo.PositionList.Length == 0 ? Tables.EmptyTrack : tracks[voiceInfo.PositionList[0]];
+				voiceInfo.TrackDataPosition = 0;
 
-				channels[i] = channelInfo;
+				voices[i] = voiceInfo;
 			}
 		}
 
@@ -1777,23 +1777,23 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Read the next track command for a single voice
 		/// </summary>
 		/********************************************************************/
-		private void ReadTrackCommands(ChannelInfo channelInfo, IModuleChannel channel)
+		private void ReadTrackCommands(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
-			channelInfo.SlideEnabled = false;
+			voiceInfo.SlideEnabled = false;
 
 			for (;;)
 			{
-				byte trackByte = channelInfo.TrackData[channelInfo.TrackDataPosition++];
+				byte trackByte = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 
 				if ((trackByte & 0x80) != 0)
 				{
-					if (DoTrackCommand(channelInfo, channel, trackByte))
+					if (DoTrackCommand(voiceInfo, channel, trackByte))
 						break;
 				}
 				else
 				{
 					// Play the note
-					channelInfo.Note = trackByte;
+					voiceInfo.Note = trackByte;
 
 					if (oldPlayer)
 					{
@@ -1802,11 +1802,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 
 						Sample sample = samples[sampleNumber];
 
-						if (channelInfo.Note != 0)
+						if (voiceInfo.Note != 0)
 						{
 							channel.SetAmigaPeriod(periods[note]);
 							channel.PlaySample(sample.SampleNumber, sample.SampleData, 0, sample.Length);
-							channel.SetAmigaVolume(channelVolumes[channelInfo.ChannelNumber]);
+							channel.SetAmigaVolume(channelVolumes[voiceInfo.ChannelNumber]);
 						}
 						else
 							channel.Mute();
@@ -1814,17 +1814,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					else
 					{
 						if (enableSampleTranspose)
-							trackByte = (byte)(trackByte + channelInfo.CurrentSampleInfo.Transpose);
+							trackByte = (byte)(trackByte + voiceInfo.CurrentSampleInfo.Transpose);
 
 						if (enableChannelTranspose)
-							trackByte = (byte)(trackByte + channelInfo.Transpose);
+							trackByte = (byte)(trackByte + voiceInfo.Transpose);
 						else
 						{
 							// Old players store the note after it has been transposed in the note field
-							channelInfo.Note = trackByte;
+							voiceInfo.Note = trackByte;
 						}
 
-						Sample sample = channelInfo.CurrentSampleInfo;
+						Sample sample = voiceInfo.CurrentSampleInfo;
 
 						channel.PlaySample(sample.SampleNumber, sample.SampleData, 0, sample.Length);
 
@@ -1833,15 +1833,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 
 						int newVolume = sample.Volume;
 
-						if (enableEnvelopes && (channelInfo.EnvelopeList != null))
+						if (enableEnvelopes && (voiceInfo.EnvelopeList != null))
 						{
-							newVolume = channelInfo.EnvelopeList[1] & 0x7f;
-							channelInfo.EnvelopeListPosition = channelInfo.EnvelopeList.Length > 2 ? 2 : 1;
+							newVolume = voiceInfo.EnvelopeList[1] & 0x7f;
+							voiceInfo.EnvelopeListPosition = voiceInfo.EnvelopeList.Length > 2 ? 2 : 1;
 
-							channelInfo.EnvelopeCounter = (sbyte)channelInfo.EnvelopeSpeed;
+							voiceInfo.EnvelopeCounter = (sbyte)voiceInfo.EnvelopeSpeed;
 						}
 
-						if (enableHalfVolume && channelInfo.EnableHalfVolume)
+						if (enableHalfVolume && voiceInfo.EnableHalfVolume)
 							newVolume /= 2;
 
 						if (enableVolumeFade)
@@ -1867,7 +1867,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 				}
 			}
 
-			channelInfo.SpeedCounter = channelInfo.Speed;
+			voiceInfo.SpeedCounter = voiceInfo.Speed;
 		}
 
 
@@ -1877,35 +1877,35 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Parse and execute the given track command
 		/// </summary>
 		/********************************************************************/
-		private bool DoTrackCommand(ChannelInfo channelInfo, IModuleChannel channel, byte trackCommand)
+		private bool DoTrackCommand(VoiceInfo voiceInfo, IModuleChannel channel, byte trackCommand)
 		{
 			if (trackCommand >= 0xe0)
 			{
 				// Set number of rows to wait including the current one
-				channelInfo.Speed = (ushort)((trackCommand - 0xdf) * playingInfo.Speed);
+				voiceInfo.Speed = (ushort)((trackCommand - 0xdf) * playingInfo.Speed);
 			}
 			else if (!oldPlayer && (trackCommand >= newSampleCmd))
 			{
 				// Set sample to use
-				channelInfo.CurrentSampleInfo = samples[trackCommand - newSampleCmd];
+				voiceInfo.CurrentSampleInfo = samples[trackCommand - newSampleCmd];
 			}
 			else if (enableEnvelopes && (trackCommand >= newEnvelopeCmd))
 			{
 				// Use envelope
-				channelInfo.EnvelopeList = envelopes[trackCommand - newEnvelopeCmd];
-				channelInfo.EnvelopeListPosition = 1;
-				channelInfo.EnvelopeSpeed = channelInfo.EnvelopeList[0];
+				voiceInfo.EnvelopeList = envelopes[trackCommand - newEnvelopeCmd];
+				voiceInfo.EnvelopeListPosition = 1;
+				voiceInfo.EnvelopeSpeed = voiceInfo.EnvelopeList[0];
 			}
 			else if (enableArpeggio && (trackCommand >= newArpeggioCmd))
 			{
 				// Use arpeggio
-				channelInfo.ArpeggioList = arpeggios[trackCommand - newArpeggioCmd];
-				channelInfo.ArpeggioListPosition = 0;
+				voiceInfo.ArpeggioList = arpeggios[trackCommand - newArpeggioCmd];
+				voiceInfo.ArpeggioListPosition = 0;
 			}
 			else
 			{
 				// Do effects
-				return DoEffects(channelInfo, channel, (Effect)(trackCommand & 0x7f));
+				return DoEffects(voiceInfo, channel, (Effect)(trackCommand & 0x7f));
 			}
 
 			return false;
@@ -1918,7 +1918,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Parse and execute effects
 		/// </summary>
 		/********************************************************************/
-		private bool DoEffects(ChannelInfo channelInfo, IModuleChannel channel, Effect effect)
+		private bool DoEffects(VoiceInfo voiceInfo, IModuleChannel channel, Effect effect)
 		{
 			if (oldPlayer)
 			{
@@ -1927,7 +1927,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 				{
 					case 0:		// EndOfTrack
 					{
-						HandleEndOfTrackEffect(channelInfo);
+						HandleEndOfTrackEffect(voiceInfo);
 						break;
 					}
 
@@ -1947,16 +1947,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 				{
 					case Effect.EndOfTrack:
 					{
-						HandleEndOfTrackEffect(channelInfo);
+						HandleEndOfTrackEffect(voiceInfo);
 						break;
 					}
 
 					case Effect.Slide:
 					{
-						channelInfo.SlideValue = 0;
-						channelInfo.SlideSpeed = (sbyte)channelInfo.TrackData[channelInfo.TrackDataPosition++];
-						channelInfo.SlideCounter = channelInfo.TrackData[channelInfo.TrackDataPosition++];
-						channelInfo.SlideEnabled = true;
+						voiceInfo.SlideValue = 0;
+						voiceInfo.SlideSpeed = (sbyte)voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
+						voiceInfo.SlideCounter = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
+						voiceInfo.SlideEnabled = true;
 						break;
 					}
 
@@ -1978,7 +1978,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					case Effect.GlobalTranspose:
 					{
 						if (enableGlobalTranspose)
-							playingInfo.Transpose = (sbyte)channelInfo.TrackData[channelInfo.TrackDataPosition++];
+							playingInfo.Transpose = (sbyte)voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 
 						break;
 					}
@@ -1987,10 +1987,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					{
 						if (enableVibrato)
 						{
-							channelInfo.VibratoDirection = -1;
-							channelInfo.VibratoSpeed = channelInfo.TrackData[channelInfo.TrackDataPosition++];
-							channelInfo.VibratoMaxValue = channelInfo.TrackData[channelInfo.TrackDataPosition++];
-							channelInfo.VibratoValue = 0;
+							voiceInfo.VibratoDirection = -1;
+							voiceInfo.VibratoSpeed = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
+							voiceInfo.VibratoMaxValue = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
+							voiceInfo.VibratoValue = 0;
 						}
 
 						break;
@@ -1999,7 +1999,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					case Effect.StopVibrato:
 					{
 						if (enableVibrato)
-							channelInfo.VibratoDirection = 0;
+							voiceInfo.VibratoDirection = 0;
 
 						break;
 					}
@@ -2007,11 +2007,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					case Effect.Effect8:
 					{
 						if (enableVolumeFade)
-							playingInfo.VolumeFadeSpeed = channelInfo.TrackData[channelInfo.TrackDataPosition++];
+							playingInfo.VolumeFadeSpeed = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 						else if (enableChannelTranspose)
-							channelInfo.Transpose = (sbyte)channelInfo.TrackData[channelInfo.TrackDataPosition++];
+							voiceInfo.Transpose = (sbyte)voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 						else if (enableHalfVolume)
-							channelInfo.EnableHalfVolume = true;
+							voiceInfo.EnableHalfVolume = true;
 
 						break;
 					}
@@ -2019,11 +2019,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					case Effect.Effect9:
 					{
 						if (enableHalfVolume)
-							channelInfo.EnableHalfVolume = false;
+							voiceInfo.EnableHalfVolume = false;
 						else
 						{
 							// Position restart is handled in the loader
-							channelInfo.TrackDataPosition += 2;
+							voiceInfo.TrackDataPosition += 2;
 						}
 
 						break;
@@ -2032,10 +2032,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					case Effect.SetSpeed:
 					{
 						if (enableDelaySpeed)
-							playingInfo.DelayCounterSpeed = channelInfo.TrackData[channelInfo.TrackDataPosition++];
+							playingInfo.DelayCounterSpeed = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 						else
 						{
-							playingInfo.Speed = channelInfo.TrackData[channelInfo.TrackDataPosition++];
+							playingInfo.Speed = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 							ShowSpeed();
 						}
 
@@ -2044,7 +2044,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 
 					case Effect.GlobalVolumeFade:
 					{
-						playingInfo.GlobalVolumeFadeSpeed = channelInfo.TrackData[channelInfo.TrackDataPosition++];
+						playingInfo.GlobalVolumeFadeSpeed = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 						playingInfo.GlobalVolumeFadeCounter = playingInfo.GlobalVolumeFadeSpeed;
 						break;
 					}
@@ -2052,12 +2052,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					case Effect.SetGlobalVolume:
 					{
 						if (enableSetGlobalVolume)
-							playingInfo.GlobalVolume = channelInfo.TrackData[channelInfo.TrackDataPosition++];
+							playingInfo.GlobalVolume = voiceInfo.TrackData[voiceInfo.TrackDataPosition++];
 						else
 						{
 							// Start sound effect. This is used in Emlyn Hughes International Soccer to play a whistle sound,
 							// but we do not support it
-							channelInfo.TrackDataPosition++;
+							voiceInfo.TrackDataPosition++;
 						}
 
 						break;
@@ -2067,7 +2067,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 					{
 						// If effect C if global volume, this is start sound effect. If not, it is stop sound effect
 						if (enableSetGlobalVolume)
-							channelInfo.TrackDataPosition++;
+							voiceInfo.TrackDataPosition++;
 
 						break;
 					}
@@ -2087,13 +2087,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Start over a track
 		/// </summary>
 		/********************************************************************/
-		private void HandleEndOfTrackEffect(ChannelInfo channelInfo)
+		private void HandleEndOfTrackEffect(VoiceInfo voiceInfo)
 		{
 			// Move to next position
-			if (channelInfo.CurrentPosition >= channelInfo.PositionList.Length)
+			if (voiceInfo.CurrentPosition >= voiceInfo.PositionList.Length)
 			{
-				channelInfo.CurrentPosition = (ushort)(channelInfo.RestartPosition + 1);
-				OnEndReached(channelInfo.ChannelNumber);
+				voiceInfo.CurrentPosition = (ushort)(voiceInfo.RestartPosition + 1);
+				OnEndReached(voiceInfo.ChannelNumber);
 
 				if (HasEndReached)
 				{
@@ -2107,14 +2107,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 			}
 			else
 			{
-				if (channelInfo.CurrentPosition == channelInfo.RestartPosition)
+				if (voiceInfo.CurrentPosition == voiceInfo.RestartPosition)
 					SetRestartTime();
 
-				channelInfo.CurrentPosition++;
+				voiceInfo.CurrentPosition++;
 			}
 
-			channelInfo.TrackData = channelInfo.PositionList.Length == 0 ? Tables.EmptyTrack : tracks[channelInfo.PositionList[channelInfo.CurrentPosition - 1]];
-			channelInfo.TrackDataPosition = 0;
+			voiceInfo.TrackData = voiceInfo.PositionList.Length == 0 ? Tables.EmptyTrack : tracks[voiceInfo.PositionList[voiceInfo.CurrentPosition - 1]];
+			voiceInfo.TrackDataPosition = 0;
 
 			ShowChannelPositions();
 			ShowTracks();
@@ -2127,26 +2127,26 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/// Run effects for every tick
 		/// </summary>
 		/********************************************************************/
-		private void DoFrameStuff(ChannelInfo channelInfo, IModuleChannel channel)
+		private void DoFrameStuff(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
-			if (channelInfo.CurrentSampleInfo != null)
+			if (voiceInfo.CurrentSampleInfo != null)
 			{
-				sbyte note = (sbyte)channelInfo.Note;
+				sbyte note = (sbyte)voiceInfo.Note;
 
 				if (enableGlobalTranspose)
 					note += playingInfo.Transpose;
 
 				if (enableChannelTranspose)
-					note += channelInfo.Transpose;
+					note += voiceInfo.Transpose;
 
 				if (enableArpeggio)
 				{
 					// Do arpeggio
-					byte arp = channelInfo.ArpeggioList[channelInfo.ArpeggioListPosition++];
+					byte arp = voiceInfo.ArpeggioList[voiceInfo.ArpeggioListPosition++];
 
 					if ((arp & 0x80) != 0)
 					{
-						channelInfo.ArpeggioListPosition = 0;
+						voiceInfo.ArpeggioListPosition = 0;
 						arp &= 0x7f;
 					}
 
@@ -2157,64 +2157,64 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 						note = (sbyte)(periods.Length - 1);
 				}
 
-				uint period = (uint)((periods[note] * channelInfo.CurrentSampleInfo.FineTunePeriod) >> 10);
+				uint period = (uint)((periods[note] * voiceInfo.CurrentSampleInfo.FineTunePeriod) >> 10);
 
 				// Do slide
-				if (channelInfo.SlideEnabled)
+				if (voiceInfo.SlideEnabled)
 				{
-					if (channelInfo.SlideCounter == 0)
+					if (voiceInfo.SlideCounter == 0)
 					{
-						channelInfo.SlideValue += channelInfo.SlideSpeed;
-						period = (uint)(period - channelInfo.SlideValue);
+						voiceInfo.SlideValue += voiceInfo.SlideSpeed;
+						period = (uint)(period - voiceInfo.SlideValue);
 					}
 					else
-						channelInfo.SlideCounter--;
+						voiceInfo.SlideCounter--;
 				}
 
 				if (enableVibrato)
 				{
 					// Do vibrato
-					if (channelInfo.VibratoDirection != 0)
+					if (voiceInfo.VibratoDirection != 0)
 					{
-						if (channelInfo.VibratoDirection < 0)
+						if (voiceInfo.VibratoDirection < 0)
 						{
-							channelInfo.VibratoValue += channelInfo.VibratoSpeed;
-							if (channelInfo.VibratoValue == channelInfo.VibratoMaxValue)
-								channelInfo.VibratoDirection = (sbyte)-channelInfo.VibratoDirection;
+							voiceInfo.VibratoValue += voiceInfo.VibratoSpeed;
+							if (voiceInfo.VibratoValue == voiceInfo.VibratoMaxValue)
+								voiceInfo.VibratoDirection = (sbyte)-voiceInfo.VibratoDirection;
 						}
 						else
 						{
-							channelInfo.VibratoValue -= channelInfo.VibratoSpeed;
-							if (channelInfo.VibratoValue == 0)
-								channelInfo.VibratoDirection = (sbyte)-channelInfo.VibratoDirection;
+							voiceInfo.VibratoValue -= voiceInfo.VibratoSpeed;
+							if (voiceInfo.VibratoValue == 0)
+								voiceInfo.VibratoDirection = (sbyte)-voiceInfo.VibratoDirection;
 						}
 
-						if (channelInfo.VibratoValue == 0)
-							channelInfo.VibratoDirection ^= 0x01;
+						if (voiceInfo.VibratoValue == 0)
+							voiceInfo.VibratoDirection ^= 0x01;
 
-						if ((channelInfo.VibratoDirection & 0x01) != 0)
-							period += channelInfo.VibratoValue;
+						if ((voiceInfo.VibratoDirection & 0x01) != 0)
+							period += voiceInfo.VibratoValue;
 						else
-							period -= channelInfo.VibratoValue;
+							period -= voiceInfo.VibratoValue;
 					}
 				}
 
 				channel.SetAmigaPeriod(period);
 
-				if (enableEnvelopes && (channelInfo.EnvelopeList != null))
+				if (enableEnvelopes && (voiceInfo.EnvelopeList != null))
 				{
-					channelInfo.EnvelopeCounter--;
-					if (channelInfo.EnvelopeCounter < 0)
+					voiceInfo.EnvelopeCounter--;
+					if (voiceInfo.EnvelopeCounter < 0)
 					{
-						channelInfo.EnvelopeCounter = (sbyte)channelInfo.EnvelopeSpeed;
+						voiceInfo.EnvelopeCounter = (sbyte)voiceInfo.EnvelopeSpeed;
 
-						int newVolume = channelInfo.EnvelopeList[channelInfo.EnvelopeListPosition];
+						int newVolume = voiceInfo.EnvelopeList[voiceInfo.EnvelopeListPosition];
 						if ((newVolume & 0x80) == 0)
-							channelInfo.EnvelopeListPosition++;
+							voiceInfo.EnvelopeListPosition++;
 
 						newVolume &= 0x7f;
 
-						if (enableHalfVolume && channelInfo.EnableHalfVolume)
+						if (enableHalfVolume && voiceInfo.EnableHalfVolume)
 							newVolume /= 2;
 
 						if (enableVolumeFade)
@@ -2314,7 +2314,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			return FormatChannelValues(numberOfChannels, i => channels[i].PositionList.Length);
+			return FormatChannelValues(numberOfChannels, i => voices[i].PositionList.Length);
 		}
 
 
@@ -2326,7 +2326,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			return FormatChannelValues(numberOfChannels, i => channels[i].CurrentPosition - 1);
+			return FormatChannelValues(numberOfChannels, i => voices[i].CurrentPosition - 1);
 		}
 
 
@@ -2338,7 +2338,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DavidWhittaker
 		/********************************************************************/
 		private string FormatTracks()
 		{
-			return FormatChannelValues(numberOfChannels, i => trackNumbers[channels[i].PositionList[channels[i].CurrentPosition - 1]]);
+			return FormatChannelValues(numberOfChannels, i => trackNumbers[voices[i].PositionList[voices[i].CurrentPosition - 1]]);
 		}
 		#endregion
 	}

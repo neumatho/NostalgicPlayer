@@ -5,26 +5,25 @@
 /******************************************************************************/
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
-namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer.Containers
+namespace Polycode.NostalgicPlayer.Agent.Player.GameMusicCreator.Containers
 {
 	/// <summary>
-	/// ChannelInfo structure
+	/// Contains work information for one voice
 	/// </summary>
-	internal class ChannelInfo : IDeepCloneable<ChannelInfo>
+	internal class VoiceInfo : IDeepCloneable<VoiceInfo>
 	{
-		public byte CurrNote { get; set; }
-		public short CurrPeriod { get; set; }
-		public uint ReleaseStart { get; set; }
-		public uint ReleaseLength { get; set; }
+		public int Slide { get; set; }
+		public ushort Period { get; set; }
+		public ushort Volume { get; set; }
 
 		/********************************************************************/
 		/// <summary>
 		/// Make a deep copy of the current object
 		/// </summary>
 		/********************************************************************/
-		public ChannelInfo MakeDeepClone()
+		public VoiceInfo MakeDeepClone()
 		{
-			return (ChannelInfo)MemberwiseClone();
+			return (VoiceInfo)MemberwiseClone();
 		}
 	}
 }

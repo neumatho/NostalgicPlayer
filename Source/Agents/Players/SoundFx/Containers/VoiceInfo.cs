@@ -8,9 +8,9 @@ using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx.Containers
 {
 	/// <summary>
-	/// Information about a single playing channel
+	/// Information about a single playing voice
 	/// </summary>
-	internal class Channel : IDeepCloneable<Channel>
+	internal class VoiceInfo : IDeepCloneable<VoiceInfo>
 	{
 		public uint PatternData { get; set; }
 		public short SampleNumber { get; set; }
@@ -34,9 +34,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx.Containers
 		/// Make a deep copy of the current object
 		/// </summary>
 		/********************************************************************/
-		public Channel MakeDeepClone()
+		public VoiceInfo MakeDeepClone()
 		{
-			return (Channel)MemberwiseClone();
+			return (VoiceInfo)MemberwiseClone();
 		}
 	}
 }
