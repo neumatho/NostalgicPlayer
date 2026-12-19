@@ -61,7 +61,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		public override void Mixing(MixerInfo currentMixerInfo, int[][][] channelMap, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
 		{
 			for (int i = 0; i < virtualChannelCount; i++)
-				AddPlayerSamples(voiceInfo[i], channelMap[i][i], offsetInFrames, todoInFrames);
+				AddPlayerSamples(mixerChannelInfo[i], channelMap[i][i], offsetInFrames, todoInFrames);
 		}
 
 
@@ -82,42 +82,42 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Convert the output from the player to 32-bit samples
 		/// </summary>
 		/********************************************************************/
-		private void AddPlayerSamples(VoiceInfo vnf, int[] mixingBuffer, int offsetInFrames, int todoInFrames)
+		private void AddPlayerSamples(MixerChannelInfo channelInfo, int[] mixingBuffer, int offsetInFrames, int todoInFrames)
 		{
-			VoiceSampleInfo vsi = vnf.SampleInfo;
+			MixerChannelSampleInfo channelSampleInfo = channelInfo.SampleInfo;
 
-			if (vnf.Kick)
+			if (channelInfo.Kick)
 			{
-				vnf.Current = vsi.Sample.Start;
-				vnf.Kick = false;
-				vnf.Active = true;
+				channelInfo.Current = channelSampleInfo.Sample.Start;
+				channelInfo.Kick = false;
+				channelInfo.Active = true;
 			}
 
-			int countInFrames = Math.Min(todoInFrames, (int)vsi.Sample.Length - (int)vnf.Current);
+			int countInFrames = Math.Min(todoInFrames, (int)channelSampleInfo.Sample.Length - (int)channelInfo.Current);
 			if (countInFrames > 0)
 			{
-				int vol = vnf.Enabled ? MasterVolume : 0;
+				int vol = channelInfo.Enabled ? MasterVolume : 0;
 				vol *= 128;
 
-				if ((vsi.Flags & SampleFlag._16Bits) != 0)
+				if ((channelSampleInfo.Flags & SampleFlag._16Bits) != 0)
 				{
 					// 16-bit
-					Span<short> source = SampleHelper.ConvertSampleTypeTo16Bit(vsi.Sample.SampleData, 0);
+					Span<short> source = SampleHelper.ConvertSampleTypeTo16Bit(channelSampleInfo.Sample.SampleData, 0);
 
-					for (int i = (int)vnf.Current; i < (vnf.Current + countInFrames); i++)
+					for (int i = (int)channelInfo.Current; i < (channelInfo.Current + countInFrames); i++)
 						mixingBuffer[offsetInFrames++] = (int)((((long)source[i] << 16) * vol) / 32768);
 
-					vnf.Current += countInFrames;
+					channelInfo.Current += countInFrames;
 				}
 				else
 				{
 					// 8-bit
-					Span<sbyte> source = SampleHelper.ConvertSampleTypeTo8Bit(vsi.Sample.SampleData, 0);
+					Span<sbyte> source = SampleHelper.ConvertSampleTypeTo8Bit(channelSampleInfo.Sample.SampleData, 0);
 
-					for (int i = (int)vnf.Current; i < (vnf.Current + countInFrames); i++)
+					for (int i = (int)channelInfo.Current; i < (channelInfo.Current + countInFrames); i++)
 						mixingBuffer[offsetInFrames++] = (int)((((long)source[i] << 32) * vol) / 32768);
 
-					vnf.Current += countInFrames;
+					channelInfo.Current += countInFrames;
 				}
 			}
 		}

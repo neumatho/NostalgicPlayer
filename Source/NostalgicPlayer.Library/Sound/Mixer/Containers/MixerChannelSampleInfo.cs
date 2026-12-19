@@ -3,17 +3,15 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-using System;
-
 namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers
 {
 	/// <summary>
-	/// Holds addresses for a single sample
+	/// Holds standard information about a sample
 	/// </summary>
-	internal class VoiceSample
+	internal class MixerChannelSampleInfo
 	{
-		public Array SampleData { get; set; }
-		public uint Start { get; set; }
-		public uint Length { get; set; }
+		public SampleFlag Flags { get; set; }
+		public MixerChannelSample Sample { get; } = new MixerChannelSample();
+		public MixerChannelSample Loop { get; set; }
 	}
 }

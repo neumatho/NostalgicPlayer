@@ -8,13 +8,12 @@ using System;
 namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers
 {
 	/// <summary>
-	/// Different flags used when playing a sample
+	/// Holds addresses for a single sample
 	/// </summary>
-	[Flags]
-	internal enum VoiceFlag
+	internal class MixerChannelSample
 	{
-		None = 0,
-
-		ChangePosition = 0x1000
+		public Array SampleData { get; set; }
+		public uint Start { get; set; }
+		public uint Length { get; set; }
 	}
 }

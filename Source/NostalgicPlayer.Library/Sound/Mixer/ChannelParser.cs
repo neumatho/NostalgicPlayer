@@ -24,11 +24,11 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 		/********************************************************************/
 		/// <summary>
-		/// Will parse the channel info and store the result in the VoiceInfo
-		/// given
+		/// Will parse the channel info and store the result in the channel
+		/// info object given
 		/// </summary>
 		/********************************************************************/
-		public ChannelChanged ParseInfo(VoiceInfo voiceInfo, int clickBuffer, bool channelEnabled, bool bufferMode)
+		public ChannelChanged ParseInfo(MixerChannelInfo channelInfo, int clickBuffer, bool channelEnabled, bool bufferMode)
 		{
 			// Initialize ChannelChanged properties
 			bool ccMuted = false;
@@ -40,27 +40,27 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			uint? ccFrequency = null;
 
 			// The level of the last tick, with the volume it has been mixed
-			// with. The visuals are also told when the voice becomes silent
-			float ccLevel = voiceInfo.LevelFrames != 0 ? (float)((Math.Sqrt((double)voiceInfo.LevelSum / voiceInfo.LevelFrames) * voiceInfo.Volume) / MaxLevel) : 0.0f;
+			// with. The visuals are also told when the channel becomes silent
+			float ccLevel = channelInfo.LevelFrames != 0 ? (float)((Math.Sqrt((double)channelInfo.LevelSum / channelInfo.LevelFrames) * channelInfo.Volume) / MaxLevel) : 0.0f;
 			bool reportLevel = (ccLevel != 0.0f) || levelReported;
 
 			levelReported = ccLevel != 0.0f;
-			voiceInfo.LevelSum = 0;
-			voiceInfo.LevelFrames = 0;
+			channelInfo.LevelSum = 0;
+			channelInfo.LevelFrames = 0;
 
-			voiceInfo.Interrupt = Interrupt;
+			channelInfo.Interrupt = Interrupt;
 
-			VoiceFlag voiceInfoFlags = voiceInfo.Flags;
-			SampleFlag sampleInfoFlags = voiceInfo.SampleInfo.Flags;
+			MixerChannelFlag mixerChannelFlags = channelInfo.Flags;
+			SampleFlag sampleInfoFlags = channelInfo.SampleInfo.Flags;
 
 			// Change the volume?
 			if ((flags & ChannelFlag.Volume) != 0)
 			{
 				// Protect against clicks if volume variation is too high
-				if (Math.Abs(voiceInfo.Volume - volume) > 32)
-					voiceInfo.RampVolume = clickBuffer;
+				if (Math.Abs(channelInfo.Volume - volume) > 32)
+					channelInfo.RampVolume = clickBuffer;
 
-				voiceInfo.Volume = volume;
+				channelInfo.Volume = volume;
 				ccVolume = volume;
 			}
 
@@ -68,30 +68,30 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			if ((flags & ChannelFlag.Panning) != 0)
 			{
 				if (panning == (int)ChannelPanningType.Surround)
-					voiceInfo.Panning = (int)ChannelPanningType.Surround;
+					channelInfo.Panning = (int)ChannelPanningType.Surround;
 				else
 				{
 					// Protect against clicks if panning variation is too high
-					if (Math.Abs(voiceInfo.Panning - panning) > 48)
-						voiceInfo.RampVolume = clickBuffer;
+					if (Math.Abs(channelInfo.Panning - panning) > 48)
+						channelInfo.RampVolume = clickBuffer;
 
-					voiceInfo.Panning = (int)panning;
+					channelInfo.Panning = (int)panning;
 				}
 			}
 
 			// Change the frequency?
 			if ((flags & ChannelFlag.Frequency) != 0)
 			{
-				voiceInfo.Frequency = frequency;
+				channelInfo.Frequency = frequency;
 				ccFrequency = frequency;
 			}
 
 			// Mute the channel?
 			if ((flags & ChannelFlag.MuteIt) != 0)
 			{
-				voiceInfo.Active = false;
-				voiceInfo.Kick = false;
-				voiceInfoFlags = VoiceFlag.None;
+				channelInfo.Active = false;
+				channelInfo.Kick = false;
+				mixerChannelFlags = MixerChannelFlag.None;
 				sampleInfoFlags = SampleFlag.None;
 
 				ccMuted = true;
@@ -112,24 +112,24 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					if ((flags & ChannelFlag.TrigIt) != 0)
 					{
 						Sample sample = sampleInfo.Sample;
-						VoiceSampleInfo voiceSampleInfo = voiceInfo.SampleInfo;
-						VoiceSample voiceSample = voiceSampleInfo.Sample;
+						MixerChannelSampleInfo channelSampleInfo = channelInfo.SampleInfo;
+						MixerChannelSample channelSample = channelSampleInfo.Sample;
 
-						voiceInfoFlags = VoiceFlag.None;
+						mixerChannelFlags = MixerChannelFlag.None;
 						sampleInfoFlags = SampleFlag.None;
 
-						voiceSample.SampleData = sample.SampleData;
-						voiceSample.Start = sample.Start;
-						voiceSample.Length = sample.Length;
+						channelSample.SampleData = sample.SampleData;
+						channelSample.Start = sample.Start;
+						channelSample.Length = sample.Length;
 
 						if ((sampleInfo.Flags & ChannelSampleFlag.Backwards) != 0)
 						{
-							voiceSample.Start = sample.Length - sample.Start - 1;
+							channelSample.Start = sample.Length - sample.Start - 1;
 							sampleInfoFlags |= SampleFlag.Reverse;
 						}
 
-						voiceInfo.NewSampleInfo = null;
-						voiceInfo.Kick = true;
+						channelInfo.NewSampleInfo = null;
+						channelInfo.Kick = true;
 
 						if ((sampleInfo.Flags & ChannelSampleFlag._16Bit) != 0)
 							sampleInfoFlags |= SampleFlag._16Bits;
@@ -146,14 +146,14 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 							if (loopSample.Length > 2)
 							{
-								VoiceSample loopVoiceSample = voiceSampleInfo.Loop = new VoiceSample();
+								MixerChannelSample loopChannelSample = channelSampleInfo.Loop = new MixerChannelSample();
 
-								loopVoiceSample.SampleData = loopSample.SampleData;
-								loopVoiceSample.Start = loopSample.Start;
-								loopVoiceSample.Length = loopSample.Length;
+								loopChannelSample.SampleData = loopSample.SampleData;
+								loopChannelSample.Start = loopSample.Start;
+								loopChannelSample.Length = loopSample.Length;
 
 								if ((sampleInfo.Flags & ChannelSampleFlag.Backwards) != 0)
-									loopVoiceSample.Start = loopSample.Length - loopSample.Start - 1;
+									loopChannelSample.Start = loopSample.Length - loopSample.Start - 1;
 
 								if ((sampleInfo.Flags & ChannelSampleFlag.PingPong) != 0)
 									sampleInfoFlags |= SampleFlag.Bidi;
@@ -161,22 +161,22 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 								ccLooping = true;
 							}
 							else
-								voiceSampleInfo.Loop = null;
+								channelSampleInfo.Loop = null;
 
 							sampleInfo.Loop = null;
 						}
 						else
-							voiceSampleInfo.Loop = null;
+							channelSampleInfo.Loop = null;
 					}
 
 					if ((flags & ChannelFlag.ChangePosition) != 0)
 					{
-						voiceInfo.NewPosition = samplePosition;
-						voiceInfo.RelativePosition = (flags & ChannelFlag.Relative) != 0;
+						channelInfo.NewPosition = samplePosition;
+						channelInfo.RelativePosition = (flags & ChannelFlag.Relative) != 0;
 
-						voiceInfoFlags |= VoiceFlag.ChangePosition;
+						mixerChannelFlags |= MixerChannelFlag.ChangePosition;
 
-						ccSamplePositionRelative = voiceInfo.RelativePosition;
+						ccSamplePositionRelative = channelInfo.RelativePosition;
 						ccSamplePosition = samplePosition;
 					}
 
@@ -189,40 +189,40 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 							if (newSample.Length > 2)
 							{
-								VoiceSampleInfo newVoiceSampleInfo = voiceInfo.NewSampleInfo = new VoiceSampleInfo();
-								VoiceSample newVoiceSample = newVoiceSampleInfo.Sample;
+								MixerChannelSampleInfo newChannelSampleInfo = channelInfo.NewSampleInfo = new MixerChannelSampleInfo();
+								MixerChannelSample newChannelSample = newChannelSampleInfo.Sample;
 
-								newVoiceSample.SampleData = newSample.SampleData;
-								newVoiceSample.Start = newSample.Start;
-								newVoiceSample.Length = newSample.Length;
+								newChannelSample.SampleData = newSample.SampleData;
+								newChannelSample.Start = newSample.Start;
+								newChannelSample.Length = newSample.Length;
 
 								if ((newSampleInfo.Flags & ChannelSampleFlag.Backwards) != 0)
 								{
-									newVoiceSample.Start = newSample.Length - newSample.Start - 1;
-									newVoiceSampleInfo.Flags |= SampleFlag.Reverse;
+									newChannelSample.Start = newSample.Length - newSample.Start - 1;
+									newChannelSampleInfo.Flags |= SampleFlag.Reverse;
 								}
 
 								if ((newSampleInfo.Flags & ChannelSampleFlag._16Bit) != 0)
-									newVoiceSampleInfo.Flags |= SampleFlag._16Bits;
+									newChannelSampleInfo.Flags |= SampleFlag._16Bits;
 
 								if ((newSampleInfo.Flags & ChannelSampleFlag.Stereo) != 0)
-									newVoiceSampleInfo.Flags |= SampleFlag.Stereo;
+									newChannelSampleInfo.Flags |= SampleFlag.Stereo;
 
 								// Does sample loops?
 								if ((newSampleInfo.Loop != null) && (newSampleInfo.Loop.Length > 2))
 								{
 									Sample loopSample = newSampleInfo.Loop;
-									VoiceSample loopVoiceSample = newVoiceSampleInfo.Loop = new VoiceSample();
+									MixerChannelSample loopChannelSample = newChannelSampleInfo.Loop = new MixerChannelSample();
 
-									loopVoiceSample.SampleData = loopSample.SampleData;
-									loopVoiceSample.Start = loopSample.Start;
-									loopVoiceSample.Length = loopSample.Length;
+									loopChannelSample.SampleData = loopSample.SampleData;
+									loopChannelSample.Start = loopSample.Start;
+									loopChannelSample.Length = loopSample.Length;
 
 									if ((newSampleInfo.Flags & ChannelSampleFlag.Backwards) != 0)
-										loopVoiceSample.Start = loopSample.Length - loopSample.Start - 1;
+										loopChannelSample.Start = loopSample.Length - loopSample.Start - 1;
 
 									if ((newSampleInfo.Flags & ChannelSampleFlag.PingPong) != 0)
-										newVoiceSampleInfo.Flags |= SampleFlag.Bidi;
+										newChannelSampleInfo.Flags |= SampleFlag.Bidi;
 								}
 
 								ccLooping = true;
@@ -243,13 +243,13 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			}
 
 			// Store the flags back
-			voiceInfo.Flags = voiceInfoFlags;
-			voiceInfo.SampleInfo.Flags = sampleInfoFlags;
+			channelInfo.Flags = mixerChannelFlags;
+			channelInfo.SampleInfo.Flags = sampleInfoFlags;
 
 			ChannelFlag retFlags = flags;
 			flags = ChannelFlag.None;
 
-			return bufferMode || (((retFlags & ~ChannelFlag.Active) == ChannelFlag.None) && !reportLevel) ? null : new ChannelChanged(channelEnabled, ccMuted, ccNoteKicked, currentSampleNumber, currentOctave, currentNote, voiceInfo.SampleInfo.Sample.Length, ccLooping, ccSamplePositionRelative, ccSamplePosition, ccVolume, ccFrequency, ccLevel);
+			return bufferMode || (((retFlags & ~ChannelFlag.Active) == ChannelFlag.None) && !reportLevel) ? null : new ChannelChanged(channelEnabled, ccMuted, ccNoteKicked, currentSampleNumber, currentOctave, currentNote, channelInfo.SampleInfo.Sample.Length, ccLooping, ccSamplePositionRelative, ccSamplePosition, ccVolume, ccFrequency, ccLevel);
 		}
 
 
