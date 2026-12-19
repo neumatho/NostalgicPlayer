@@ -21,7 +21,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		protected int mixerChannelCount;		// The number of channels to mix in
 		protected int stereoSeparation;			// This is the stereo separation (0-128)
 
-		protected VoiceInfo[] voiceInfo;
+		protected MixerChannelInfo[] mixerChannelInfo;
 
 		protected const int MasterVolume = 256;
 
@@ -33,7 +33,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		protected MixerBase()
 		{
 			// Initialize mixer variables
-			voiceInfo = null;
+			mixerChannelInfo = null;
 			stereoSeparation = 128;
 		}
 
@@ -50,11 +50,11 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			virtualChannelCount = virtualChannels;
 			mixerChannelCount = mixerChannels;
 
-			// Allocate and initialize the VoiceInfo structures
-			voiceInfo = new VoiceInfo[virtualChannelCount];
+			// Allocate and initialize the channel structures
+			mixerChannelInfo = new MixerChannelInfo[virtualChannelCount];
 
-			// Clear the voices
-			ClearVoices();
+			// Clear the channels
+			ClearChannels();
 
 			InitMixer();
 		}
@@ -71,28 +71,27 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			// Start to call the mixer cleanup routine
 			CleanupMixer();
 
-			// Deallocate the VoiceInfo buffer
-			voiceInfo = null;
+			mixerChannelInfo = null;
 		}
 
 
 
 		/********************************************************************/
 		/// <summary>
-		/// Will stop any playing samples in the voices
+		/// Will stop any playing samples in the channels
 		/// </summary>
 		/********************************************************************/
-		public void ClearVoices()
+		public void ClearChannels()
 		{
 			for (int i = 0; i < virtualChannelCount; i++)
 			{
-				voiceInfo[i] = new VoiceInfo
+				mixerChannelInfo[i] = new MixerChannelInfo
 				{
 					Enabled = true,
 					Kick = false,
 					Active = false,
-					Flags = VoiceFlag.None,
-					SampleInfo = new VoiceSampleInfo(),
+					Flags = MixerChannelFlag.None,
+					SampleInfo = new MixerChannelSampleInfo(),
 					Frequency = 10000,
 					Volume = 0,
 					Panning = (int)((((i & 3) == 0) || ((i & 3) == 3)) ? ChannelPanningType.Left : ChannelPanningType.Right),
@@ -139,9 +138,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Return an array to the channels used for mixing
 		/// </summary>
 		/********************************************************************/
-		public VoiceInfo[] GetMixerChannels()
+		public MixerChannelInfo[] GetMixerChannels()
 		{
-			return voiceInfo;
+			return mixerChannelInfo;
 		}
 
 
@@ -153,7 +152,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		public bool IsActive(int channel)
 		{
-			return voiceInfo[channel].Active;
+			return mixerChannelInfo[channel].Active;
 		}
 
 
@@ -165,7 +164,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		public void EnableChannel(int channel, bool enable)
 		{
-			voiceInfo[channel].Enabled = enable;
+			mixerChannelInfo[channel].Enabled = enable;
 		}
 
 

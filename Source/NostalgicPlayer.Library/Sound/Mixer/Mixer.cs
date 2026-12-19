@@ -227,8 +227,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		{
 			base.Start();
 
-			// Clear all the voices
-			currentMixer.ClearVoices();
+			// Clear all the channels
+			currentMixer.ClearChannels();
 
 			// Initialize ticks left to call the player
 			framesLeft = 0;
@@ -619,7 +619,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 							currentPlayer.Play();
 
 							// Get some mixer information we need to parse the data
-							VoiceInfo[] voiceInfo = currentMixer.GetMixerChannels();
+							MixerChannelInfo[] channelInfo = currentMixer.GetMixerChannels();
 							int click = currentMixer.GetClickConstant();
 
 							ChannelChanged[] channelChanges = new ChannelChanged[virtualChannelCount];
@@ -628,7 +628,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 							{
 								// virtualChannelNumber can be higher than ChannelsEnabled.Length for e.g. Impulse Tracker modules
 								bool channelEnabled = t < currentMixerInfo.ChannelsEnabled.Length ? currentMixerInfo.ChannelsEnabled[t] : true;
-								channelChanges[t] = ((ChannelParser)currentPlayer.VirtualChannels[t]).ParseInfo(voiceInfo[t], click, channelEnabled, bufferMode);
+								channelChanges[t] = ((ChannelParser)currentPlayer.VirtualChannels[t]).ParseInfo(channelInfo[t], click, channelEnabled, bufferMode);
 							}
 
 							if (enableChannelVisualization)
@@ -654,9 +654,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 							framesTakenSinceLastCall = 0;
 
 							if (bufferDirect)
-								framesLeft = (int)voiceInfo[0].SampleInfo.Sample.Length;
+								framesLeft = (int)channelInfo[0].SampleInfo.Sample.Length;
 							else if (bufferMode)
-								framesLeft = (int)(mixerFrequency * voiceInfo[0].SampleInfo.Sample.Length / voiceInfo[0].Frequency);
+								framesLeft = (int)(mixerFrequency * channelInfo[0].SampleInfo.Sample.Length / channelInfo[0].Frequency);
 							else
 							{
 								// Calculate the number of frames to mix before the
@@ -806,12 +806,12 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						Array.Clear(buffer, 0, buffer.Length);
 
 					// Get some mixer information we need to parse the data
-					VoiceInfo[] voiceInfo = extraChannelsMixer.GetMixerChannels();
+					MixerChannelInfo[] channelInfo = extraChannelsMixer.GetMixerChannels();
 					int click = extraChannelsMixer.GetClickConstant();
 
 					// Parse the channels
 					for (int i = 0; i < extraChannelsNumber; i++)
-						((ChannelParser)extraChannelsChannels[i]).ParseInfo(voiceInfo[i], click, true, false);
+						((ChannelParser)extraChannelsChannels[i]).ParseInfo(channelInfo[i], click, true, false);
 
 					// Mix the data
 					extraChannelsMixer.Mixing(currentMixerInfo, extraChannelsMixerBufferMap, 0, todoInFrames, downMixer.PlayerSpeakerToChannelMap);

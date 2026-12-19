@@ -72,55 +72,55 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			// Loop through all the channels and mix the samples into the buffer
 			for (int t = 0; t < virtualChannelCount; t++)
 			{
-				VoiceInfo vnf = voiceInfo[t];
-				VoiceSampleInfo vsi = vnf.SampleInfo;
+				MixerChannelInfo channelInfo = mixerChannelInfo[t];
+				MixerChannelSampleInfo channelSampleInfo = channelInfo.SampleInfo;
 
-				if (vnf.Kick)
+				if (channelInfo.Kick)
 				{
-					vnf.Current = ((long)vsi.Sample.Start) << FracBits;
-					vnf.Kick = false;
-					vnf.Active = true;
+					channelInfo.Current = ((long)channelSampleInfo.Sample.Start) << FracBits;
+					channelInfo.Kick = false;
+					channelInfo.Active = true;
 				}
 
-				if (vnf.Frequency == 0)
-					vnf.Active = false;
+				if (channelInfo.Frequency == 0)
+					channelInfo.Active = false;
 
-				if (vnf.Active)
+				if (channelInfo.Active)
 				{
-					vnf.Increment = ((long)vnf.Frequency << FracBits) / mixerFrequency;
+					channelInfo.Increment = ((long)channelInfo.Frequency << FracBits) / mixerFrequency;
 
-					if ((vsi.Flags & SampleFlag.Reverse) != 0)
-						vnf.Increment = -vnf.Increment;
+					if ((channelSampleInfo.Flags & SampleFlag.Reverse) != 0)
+						channelInfo.Increment = -channelInfo.Increment;
 
-					if ((vnf.Flags & VoiceFlag.ChangePosition) != 0)
+					if ((channelInfo.Flags & MixerChannelFlag.ChangePosition) != 0)
 					{
 						long newPosition;
 
-						if (vnf.RelativePosition)
-							newPosition = (vnf.Current >> FracBits) + vnf.NewPosition;
+						if (channelInfo.RelativePosition)
+							newPosition = (channelInfo.Current >> FracBits) + channelInfo.NewPosition;
 						else
-							newPosition = vnf.NewPosition;
+							newPosition = channelInfo.NewPosition;
 
-						if ((newPosition >= 0) && (newPosition < (vsi.Loop != null ? (vsi.Loop.Start + vsi.Loop.Length) : (vsi.Sample.Start + vsi.Sample.Length))))
-							vnf.Current = newPosition << FracBits;
+						if ((newPosition >= 0) && (newPosition < (channelSampleInfo.Loop != null ? (channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) : (channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length))))
+							channelInfo.Current = newPosition << FracBits;
 
-						vnf.Flags &= ~VoiceFlag.ChangePosition;
+						channelInfo.Flags &= ~MixerChannelFlag.ChangePosition;
 					}
 
-					int vol = vnf.Enabled ? vnf.Volume : 0;
+					int vol = channelInfo.Enabled ? channelInfo.Volume : 0;
 
-					Array.Copy(vnf.PanningVolume, vnf.OldPanningVolume, vnf.PanningVolume.Length);
+					Array.Copy(channelInfo.PanningVolume, channelInfo.OldPanningVolume, channelInfo.PanningVolume.Length);
 
 					int frontLeftSpeaker = playerSpeakerToChannelMap[SpeakerFlag.FrontLeft];
 					int frontRightSpeaker = playerSpeakerToChannelMap[SpeakerFlag.FrontRight];
 
-					if (vnf.Panning != (int)ChannelPanningType.Surround)
+					if (channelInfo.Panning != (int)ChannelPanningType.Surround)
 					{
 						// Stereo, calculate the volume with panning
-						int pan = (((vnf.Panning - 128) * stereoSeparation) / 128) + 128;
+						int pan = (((channelInfo.Panning - 128) * stereoSeparation) / 128) + 128;
 
-						vnf.PanningVolume[frontLeftSpeaker] = (vol * ((int)ChannelPanningType.Right - pan)) >> 8;
-						vnf.PanningVolume[frontRightSpeaker] = (vol * pan) >> 8;
+						channelInfo.PanningVolume[frontLeftSpeaker] = (vol * ((int)ChannelPanningType.Right - pan)) >> 8;
+						channelInfo.PanningVolume[frontRightSpeaker] = (vol * pan) >> 8;
 					}
 					else
 					{
@@ -128,30 +128,30 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						vol /= 2;
 
 						if (currentMixerInfo.SurroundMode == SurroundMode.DolbyProLogic)
-							vnf.PanningVolume[frontLeftSpeaker] = vnf.PanningVolume[frontRightSpeaker] = vol;
+							channelInfo.PanningVolume[frontLeftSpeaker] = channelInfo.PanningVolume[frontRightSpeaker] = vol;
 						else
 						{
-							vnf.PanningVolume[frontLeftSpeaker] = 0;
-							vnf.PanningVolume[frontRightSpeaker] = 0;
+							channelInfo.PanningVolume[frontLeftSpeaker] = 0;
+							channelInfo.PanningVolume[frontRightSpeaker] = 0;
 
 							if (playerSpeakerToChannelMap.TryGetValue(SpeakerFlag.BackCenter, out int backCenterSpeaker))
 							{
-								vnf.PanningVolume[backCenterSpeaker] = vol;
+								channelInfo.PanningVolume[backCenterSpeaker] = vol;
 							}
 							else if (playerSpeakerToChannelMap.TryGetValue(SpeakerFlag.BackLeft, out int backLeftSpeaker) && playerSpeakerToChannelMap.TryGetValue(SpeakerFlag.BackRight, out int backRightSpeaker))
 							{
-								vnf.PanningVolume[backLeftSpeaker] = vol;
-								vnf.PanningVolume[backRightSpeaker] = vol;
+								channelInfo.PanningVolume[backLeftSpeaker] = vol;
+								channelInfo.PanningVolume[backRightSpeaker] = vol;
 							}
 							else
 							{
-								vnf.PanningVolume[frontLeftSpeaker] = vol;
-								vnf.PanningVolume[frontRightSpeaker] = vol;
+								channelInfo.PanningVolume[frontLeftSpeaker] = vol;
+								channelInfo.PanningVolume[frontRightSpeaker] = vol;
 							}
 						}
 					}
 
-					AddChannel(currentMixerInfo, vnf, channelMap[t], offsetInFrames, todoInFrames, playerSpeakerToChannelMap);
+					AddChannel(currentMixerInfo, channelInfo, channelMap[t], offsetInFrames, todoInFrames, playerSpeakerToChannelMap);
 				}
 			}
 		}
@@ -175,69 +175,69 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix a channel into the buffer
 		/// </summary>
 		/********************************************************************/
-		private void AddChannel(MixerInfo currentMixerInfo, VoiceInfo vnf, int[][] mixingBuffers, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
+		private void AddChannel(MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, int[][] mixingBuffers, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
 		{
 			// todoInFrames at this point is actually the same as todoInSamples, since it works on the
 			// sample to be mixed into the buf[] and the sample is in mono
 
-			VoiceSampleInfo vsi = vnf.SampleInfo;
+			MixerChannelSampleInfo channelSampleInfo = channelInfo.SampleInfo;
 
-			Array sampleData = vsi.Sample.SampleData;
+			Array sampleData = channelSampleInfo.Sample.SampleData;
 
 			if (sampleData == null)
 			{
-				vnf.Current = 0;
-				vnf.Active = false;
+				channelInfo.Current = 0;
+				channelInfo.Active = false;
 				return;
 			}
 
 			// The current size of the playing sample in fixed point
-			long idxEnd = vsi.Sample.Length != 0 ? ((long)(vsi.Sample.Start + vsi.Sample.Length) << FracBits) - 1 : 0;
+			long idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << FracBits) - 1 : 0;
 
 			long idxLoopStart = 0, idxLoopEnd = 0;
 
-			if (vsi.Loop != null)
+			if (channelSampleInfo.Loop != null)
 			{
 				// The loop start position in fixed point
-				idxLoopStart = (long)vsi.Loop.Start << FracBits;
+				idxLoopStart = (long)channelSampleInfo.Loop.Start << FracBits;
 
 				// The loop end position in fixed point
-				idxLoopEnd = vsi.Loop.Length != 0 ? ((long)(vsi.Loop.Start + vsi.Loop.Length) << FracBits) - 1 : 0;
+				idxLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << FracBits) - 1 : 0;
 			}
 
 			// Update the 'current' index so the sample loops, or
 			// stops playing if it reached the end of the sample
 			while (todoInFrames > 0)
 			{
-				if ((vsi.Flags & SampleFlag.Reverse) != 0)
+				if ((channelSampleInfo.Flags & SampleFlag.Reverse) != 0)
 				{
 					// The sampling is playing in reverse
-					if ((vsi.Loop != null) && (vnf.Current < idxLoopStart))
+					if ((channelSampleInfo.Loop != null) && (channelInfo.Current < idxLoopStart))
 					{
 						// The sample is looping, and has reached the loop start index
-						if ((vsi.Flags & SampleFlag.Bidi) != 0)
+						if ((channelSampleInfo.Flags & SampleFlag.Bidi) != 0)
 						{
 							// Sample is doing bidirectional loops, so 'bounce'
 							// the current index against the idxLoopStart
-							vnf.Current = idxLoopStart + (idxLoopStart - vnf.Current);
-							vnf.Increment = -vnf.Increment;
-							vsi.Flags &= ~SampleFlag.Reverse;
+							channelInfo.Current = idxLoopStart + (idxLoopStart - channelInfo.Current);
+							channelInfo.Increment = -channelInfo.Increment;
+							channelSampleInfo.Flags &= ~SampleFlag.Reverse;
 						}
 						else
 						{
 							// Normal backwards looping, so set the
 							// current position to loopEnd index
-							vnf.Current = idxLoopEnd - (idxLoopStart - vnf.Current);
+							channelInfo.Current = idxLoopEnd - (idxLoopStart - channelInfo.Current);
 						}
 					}
 					else
 					{
 						// The sample is not looping, so check if it reached index 0
-						if (vnf.Current < 0)
+						if (channelInfo.Current < 0)
 						{
 							// Playing index reached 0, so stop playing this sample
-							vnf.Current = 0;
-							vnf.Active = false;
+							channelInfo.Current = 0;
+							channelInfo.Active = false;
 							break;
 						}
 					}
@@ -246,17 +246,17 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				{
 					void SetNewSample()
 					{
-						vnf.SampleInfo = vnf.NewSampleInfo;
-						vnf.NewSampleInfo = null;
+						channelInfo.SampleInfo = channelInfo.NewSampleInfo;
+						channelInfo.NewSampleInfo = null;
 
-						vsi = vnf.SampleInfo;
-						vnf.Current = (long)vsi.Sample.Start << FracBits;
-						idxEnd = vsi.Sample.Length != 0 ? ((long)(vsi.Sample.Start + vsi.Sample.Length) << FracBits) - 1 : 0;
+						channelSampleInfo = channelInfo.SampleInfo;
+						channelInfo.Current = (long)channelSampleInfo.Sample.Start << FracBits;
+						idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << FracBits) - 1 : 0;
 
-						if (vsi.Loop != null)
+						if (channelSampleInfo.Loop != null)
 						{
-							idxLoopStart = (long)vsi.Loop.Start << FracBits;
-							idxLoopEnd = vsi.Loop.Length != 0 ? ((long)(vsi.Loop.Start + vsi.Loop.Length) << FracBits) - 1 : 0;
+							idxLoopStart = (long)channelSampleInfo.Loop.Start << FracBits;
+							idxLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << FracBits) - 1 : 0;
 						}
 						else
 						{
@@ -264,74 +264,74 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 							idxLoopEnd = 0;
 						}
 
-						sampleData = vsi.Sample.SampleData;
+						sampleData = channelSampleInfo.Sample.SampleData;
 					}
 
 					bool HandleInterrupt()
 					{
-						if (vnf.Interrupt == null)
+						if (channelInfo.Interrupt == null)
 							return false;
 
-						InterruptResult result = vnf.Interrupt();
+						InterruptResult result = channelInfo.Interrupt();
 						if (result != null)
 						{
-							vsi.Sample.SampleData = result.NewSampleAddress;
-							vsi.Sample.Start = result.StartOffset;
-							vsi.Sample.Length = result.Length;
+							channelSampleInfo.Sample.SampleData = result.NewSampleAddress;
+							channelSampleInfo.Sample.Start = result.StartOffset;
+							channelSampleInfo.Sample.Length = result.Length;
 
 							sampleData = result.NewSampleAddress;
-							vnf.Current = (long)result.StartOffset << FracBits;
+							channelInfo.Current = (long)result.StartOffset << FracBits;
 							idxEnd = result.Length != 0 ? ((long)(result.StartOffset + result.Length) << FracBits) - 1 : 0;
 
 							long maxIdx = ((long)sampleData.Length << FracBits) - 1;
 							if (idxEnd > maxIdx)
 								idxEnd = maxIdx;
 
-							idxLoopStart = vnf.Current;
+							idxLoopStart = channelInfo.Current;
 							idxLoopEnd = idxEnd;
 						}
 						else
 						{
 							// Stop playing this sample
-							vnf.Current = 0;
-							vnf.Active = false;
+							channelInfo.Current = 0;
+							channelInfo.Active = false;
 						}
 
 						return true;
 					}
 
 					// The sample is playing forward
-					if (vsi.Loop != null)
+					if (channelSampleInfo.Loop != null)
 					{
-						if (vnf.Current >= idxLoopEnd)
+						if (channelInfo.Current >= idxLoopEnd)
 						{
-							if (vnf.NewSampleInfo != null)
+							if (channelInfo.NewSampleInfo != null)
 								SetNewSample();
 							else if (!HandleInterrupt())
 							{
 								// Loop sample
 								//
 								// Copy the loop address
-								sampleData = vsi.Loop.SampleData;
+								sampleData = channelSampleInfo.Loop.SampleData;
 
 								// Recalculate loop indexes
-								long idxNewLoopStart = (long)vsi.Loop.Start << FracBits;
-								long idxNewLoopEnd = vsi.Loop.Length != 0 ? ((long)(vsi.Loop.Start + vsi.Loop.Length) << FracBits) - 1 : 0;
+								long idxNewLoopStart = (long)channelSampleInfo.Loop.Start << FracBits;
+								long idxNewLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << FracBits) - 1 : 0;
 
 								// The sample is looping, so check if it reached the loopEnd index
-								if ((vnf.SampleInfo.Flags & SampleFlag.Bidi) != 0)
+								if ((channelInfo.SampleInfo.Flags & SampleFlag.Bidi) != 0)
 								{
 									// Sample is doing bidirectional loops, so 'bounce'
 									// the current index against the idxLoopEnd
-									vnf.Current = idxNewLoopEnd - (vnf.Current - idxLoopEnd);
-									vnf.Increment = -vnf.Increment;
-									vsi.Flags |= SampleFlag.Reverse;
+									channelInfo.Current = idxNewLoopEnd - (channelInfo.Current - idxLoopEnd);
+									channelInfo.Increment = -channelInfo.Increment;
+									channelSampleInfo.Flags |= SampleFlag.Reverse;
 								}
 								else
 								{
 									// Normal looping, so set the
 									// current position to loopEnd index
-									vnf.Current = idxNewLoopStart + (vnf.Current - idxLoopEnd);
+									channelInfo.Current = idxNewLoopStart + (channelInfo.Current - idxLoopEnd);
 								}
 
 								idxLoopStart = idxNewLoopStart;
@@ -342,83 +342,83 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					else
 					{
 						// Sample is not looping, so check if it reached the last position
-						if (vnf.Current >= idxEnd)
+						if (channelInfo.Current >= idxEnd)
 						{
-							if (vnf.NewSampleInfo != null)
+							if (channelInfo.NewSampleInfo != null)
 								SetNewSample();
 							else if (!HandleInterrupt())
 							{
 								// Stop playing this sample
-								vnf.Current = 0;
-								vnf.Active = false;
+								channelInfo.Current = 0;
+								channelInfo.Active = false;
 								break;
 							}
 						}
 					}
 				}
 
-				long end = (vsi.Flags & SampleFlag.Reverse) != 0 ? vsi.Loop != null ? idxLoopStart : 0 :
-							vsi.Loop != null ? idxLoopEnd : idxEnd;
+				long end = (channelSampleInfo.Flags & SampleFlag.Reverse) != 0 ? channelSampleInfo.Loop != null ? idxLoopStart : 0 :
+							channelSampleInfo.Loop != null ? idxLoopEnd : idxEnd;
 
 				// If the sample is not blocked
 				int done;
 
-				if (((vnf.Increment > 0) && (vnf.Current >= end)) || ((vnf.Increment < 0) && (vnf.Current <= end)) || (vnf.Increment == 0))
+				if (((channelInfo.Increment > 0) && (channelInfo.Current >= end)) || ((channelInfo.Increment < 0) && (channelInfo.Current <= end)) || (channelInfo.Increment == 0))
 					done = 0;
 				else
 				{
-					done = Math.Min((int)(((end - vnf.Current) / vnf.Increment) + 1), todoInFrames);
+					done = Math.Min((int)(((end - channelInfo.Current) / channelInfo.Increment) + 1), todoInFrames);
 					if (done < 0)
 						done = 0;
 				}
 
 				if (done == 0)
 				{
-					vnf.Active = false;
+					channelInfo.Active = false;
 					break;
 				}
 
-				long endPos = vnf.Current + (done * vnf.Increment);
+				long endPos = channelInfo.Current + (done * channelInfo.Increment);
 
-				if (vnf.Volume != 0)
+				if (channelInfo.Volume != 0)
 				{
 					long newCurrent = endPos;
-					int rampVolume = vnf.RampVolume;
+					int rampVolume = channelInfo.RampVolume;
 
 					levelSum = 0;
 
 					int frontLeftSpeaker = playerSpeakerToChannelMap[SpeakerFlag.FrontLeft];
 					int frontRightSpeaker = playerSpeakerToChannelMap[SpeakerFlag.FrontRight];
 
-					if ((vsi.Flags & SampleFlag.Stereo) != 0)
+					if ((channelSampleInfo.Flags & SampleFlag.Stereo) != 0)
 					{
 						// Left channel
-						if (vnf.PanningVolume[frontLeftSpeaker] != 0)
-							newCurrent = MixSample(currentMixerInfo, vnf, sampleData, 0, 2, vnf.PanningVolume[frontLeftSpeaker], vnf.OldPanningVolume[frontLeftSpeaker], ref rampVolume, mixingBuffers[frontLeftSpeaker], offsetInFrames, done);
+						if (channelInfo.PanningVolume[frontLeftSpeaker] != 0)
+							newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 2, channelInfo.PanningVolume[frontLeftSpeaker], channelInfo.OldPanningVolume[frontLeftSpeaker], ref rampVolume, mixingBuffers[frontLeftSpeaker], offsetInFrames, done);
 
 						// Right channel
-						if (vnf.PanningVolume[frontRightSpeaker] != 0)
+						if (channelInfo.PanningVolume[frontRightSpeaker] != 0)
 						{
-							rampVolume = vnf.RampVolume;
-							newCurrent = MixSample(currentMixerInfo, vnf, sampleData, 1, 2, vnf.PanningVolume[frontRightSpeaker], vnf.OldPanningVolume[frontRightSpeaker], ref rampVolume, mixingBuffers[frontRightSpeaker], offsetInFrames, done);
+							rampVolume = channelInfo.RampVolume;
+							newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 1, 2, channelInfo.PanningVolume[frontRightSpeaker], channelInfo.OldPanningVolume[frontRightSpeaker], ref rampVolume, mixingBuffers[frontRightSpeaker], offsetInFrames, done);
 						}
 					}
 					else
 					{
-						if ((vnf.Panning == (int)ChannelPanningType.Surround) && (currentMixerInfo.SurroundMode == SurroundMode.DolbyProLogic))
+						if ((channelInfo.Panning == (int)ChannelPanningType.Surround) && (currentMixerInfo.SurroundMode == SurroundMode.DolbyProLogic))
 						{
 							// Mix the same sample into both front channels, but with negative volume on right channel
 							// to encode it as Dolby Pro Logic surround
 							for (int i = 0; i < mixingBuffers.Length; i++)
 							{
-								if (vnf.PanningVolume[i] != 0)
+								if (channelInfo.PanningVolume[i] != 0)
 								{
-									rampVolume = vnf.RampVolume;
+									rampVolume = channelInfo.RampVolume;
 
 									if (i == frontRightSpeaker)
-										newCurrent = MixSample(currentMixerInfo, vnf, sampleData, 0, 1, -vnf.PanningVolume[i], vnf.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done);
+										newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, -channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done);
 									else
-										newCurrent = MixSample(currentMixerInfo, vnf, sampleData, 0, 1, vnf.PanningVolume[i], vnf.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done);
+										newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done);
 								}
 							}
 						}
@@ -426,23 +426,23 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						{
 							for (int i = 0; i < mixingBuffers.Length; i++)
 							{
-								if (vnf.PanningVolume[i] != 0)
+								if (channelInfo.PanningVolume[i] != 0)
 								{
-									rampVolume = vnf.RampVolume;
-									newCurrent = MixSample(currentMixerInfo, vnf, sampleData, 0, 1, vnf.PanningVolume[i], vnf.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done);
+									rampVolume = channelInfo.RampVolume;
+									newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done);
 								}
 							}
 						}
 					}
 
-					vnf.RampVolume = rampVolume;
-					vnf.Current = newCurrent;
-					vnf.LevelSum += levelSum;
+					channelInfo.RampVolume = rampVolume;
+					channelInfo.Current = newCurrent;
+					channelInfo.LevelSum += levelSum;
 				}
 				else
 				{
 					// Update the sample position
-					vnf.Current = endPos;
+					channelInfo.Current = endPos;
 				}
 
 				todoInFrames -= done;
@@ -457,42 +457,42 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix the given sample into the output buffers
 		/// </summary>
 		/********************************************************************/
-		private long MixSample(MixerInfo currentMixerInfo, VoiceInfo vnf, Array sampleData, uint sampleStartOffset, int sampleStep, int volume, int oldVolume, ref int rampVolume, int[] mixingBuffer, int offsetInFrames, int todoInFrames)
+		private long MixSample(MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, Array sampleData, uint sampleStartOffset, int sampleStep, int volume, int oldVolume, ref int rampVolume, int[] mixingBuffer, int offsetInFrames, int todoInFrames)
 		{
-			vnf.LevelFrames += todoInFrames;
+			channelInfo.LevelFrames += todoInFrames;
 
 			// Check to see if we need to make interpolation on the mixing
 			if (currentMixerInfo.InterpolationMode == InterpolationMode.Always)
 			{
-				if ((vnf.SampleInfo.Flags & SampleFlag._16Bits) != 0)
+				if ((channelInfo.SampleInfo.Flags & SampleFlag._16Bits) != 0)
 				{
 					Span<short> source = SampleHelper.ConvertSampleTypeTo16Bit(sampleData, sampleStartOffset);
 
-					return Mix16Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, vnf.Current, vnf.Increment, todoInFrames, volume, oldVolume, ref rampVolume);
+					return Mix16Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, oldVolume, ref rampVolume);
 				}
 				else
 				{
 					// 8 bit input sample to be mixed
 					Span<sbyte> source = SampleHelper.ConvertSampleTypeTo8Bit(sampleData, sampleStartOffset);
 
-					return Mix8Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, vnf.Current, vnf.Increment, todoInFrames, volume, oldVolume, ref rampVolume);
+					return Mix8Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, oldVolume, ref rampVolume);
 				}
 			}
 
 			// No interpolation
-			if ((vnf.SampleInfo.Flags & SampleFlag._16Bits) != 0)
+			if ((channelInfo.SampleInfo.Flags & SampleFlag._16Bits) != 0)
 			{
 				// 16 bit input sample to be mixed
 				Span<short> source = SampleHelper.ConvertSampleTypeTo16Bit(sampleData, sampleStartOffset);
 
-				return Mix16Normal(source, sampleStep, mixingBuffer, offsetInFrames, vnf.Current, vnf.Increment, todoInFrames, volume);
+				return Mix16Normal(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume);
 			}
 			else
 			{
 				// 8 bit input sample to be mixed
 				Span<sbyte> source = SampleHelper.ConvertSampleTypeTo8Bit(sampleData, sampleStartOffset);
 
-				return Mix8Normal(source, sampleStep, mixingBuffer, offsetInFrames, vnf.Current, vnf.Increment, todoInFrames, volume);
+				return Mix8Normal(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume);
 			}
 		}
 
