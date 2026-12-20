@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 
 namespace Polycode.NostalgicPlayer.Kit.Interfaces
 {
@@ -76,6 +77,11 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// Return which speakers the player uses
 		/// </summary>
 		SpeakerFlag SpeakerFlags { get; }
+
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		VirtualChannelType VirtualChannelType { get; }
 
 		/// <summary>
 		/// Return the number of channels the module want to reserve

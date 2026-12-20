@@ -10,6 +10,7 @@ using System.Text;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Kit.Bases
@@ -178,6 +179,15 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// </summary>
 		/********************************************************************/
 		public virtual SubSongInfo SubSongs => subSongInfo;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		/********************************************************************/
+		public virtual VirtualChannelType VirtualChannelType => VirtualChannelType.Module;
 
 
 
