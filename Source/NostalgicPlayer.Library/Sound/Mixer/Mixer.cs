@@ -32,7 +32,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 	/// buffer have 500 number of frames
 	/// 
 	/// </summary>
-	internal class Mixer : SoundBase
+	internal class Mixer : SoundBase, IMixer
 	{
 		private readonly IVisualizerFactory visualizerFactory;
 

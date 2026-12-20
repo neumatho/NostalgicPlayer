@@ -6,6 +6,7 @@
 using System;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer;
 
 namespace Polycode.NostalgicPlayer.Library.Sound
 {
@@ -33,12 +34,15 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 		/// Get a new instance of the mixer
 		/// </summary>
 		/********************************************************************/
-		public Mixer.Mixer GetMixer(VirtualChannelType channelType)
+		public IMixer GetMixer(VirtualChannelType channelType)
 		{
 			switch (channelType)
 			{
 				case VirtualChannelType.Module:
 					return applicationContext.Container.GetInstance<Mixer.Mixer>();
+
+				case VirtualChannelType.Buffer:
+					return applicationContext.Container.GetInstance<BufferMixer>();
 
 				default:
 					throw new NotImplementedException($"Channel type {channelType} not implemented");

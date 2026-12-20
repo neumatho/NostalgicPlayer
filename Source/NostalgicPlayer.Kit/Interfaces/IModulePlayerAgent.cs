@@ -59,14 +59,14 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// frequency, but if you also using BufferDirect, you need to use
 		/// this frequency and number of channels
 		/// </summary>
-		void SetOutputFormat(uint mixerFrequency, int channels);
+		void SetOutputFormat(uint mixerFrequency, int channels);//XX
 
 		/// <summary>
 		/// Is only called if BufferDirect is set in the SupportFlags. It
 		/// tells your player about the different mixer settings you need to
 		/// take care of
 		/// </summary>
-		void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo);
+		void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo);//XX
 
 		/// <summary>
 		/// This is the main player method

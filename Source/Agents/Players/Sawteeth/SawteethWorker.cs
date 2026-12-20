@@ -11,6 +11,7 @@ using Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Kit.Utility;
@@ -58,10 +59,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 
 		/********************************************************************/
 		/// <summary>
-		/// Return some flags telling what the player supports
+		/// Tells which virtual channels the play want to use
 		/// </summary>
 		/********************************************************************/
-		public override ModulePlayerSupportFlag SupportFlags => base.SupportFlags | ModulePlayerSupportFlag.BufferMode;
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.Buffer;
 
 		#region Identify
 		/********************************************************************/
@@ -579,10 +580,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 				ushort pan = (ushort)((((256 - voices[c].Left) * 256) + (256 * voices[c].Right)) / 512);
 
 				// Tell NostalgicPlayer what to play in this channel
-				VirtualChannels.ModuleChannels[c].PlayBuffer(outBuffers[c], 0, spsPal, PlayBufferFlag._16Bit);
-				VirtualChannels.ModuleChannels[c].SetFrequency(44100);
-				VirtualChannels.ModuleChannels[c].SetVolume(256);
-				VirtualChannels.ModuleChannels[c].SetPanning(pan);
+				VirtualChannels.BufferChannels[c].PlayBuffer(outBuffers[c], 0, spsPal, PlayBufferFlag._16Bit, 44100);
+				VirtualChannels.BufferChannels[c].SetVolume(256);
+				VirtualChannels.BufferChannels[c].SetPanning(pan);
 			}
 
 			// PAL looping

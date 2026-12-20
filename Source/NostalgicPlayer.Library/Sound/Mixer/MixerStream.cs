@@ -23,7 +23,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 	{
 		private readonly ISoundFactory soundFactory;
 
-		private Mixer mixer;
+		private IMixer mixer;
 		private Lock mixerLock;
 
 		/********************************************************************/

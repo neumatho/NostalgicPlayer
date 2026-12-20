@@ -41,7 +41,7 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 		/********************************************************************/
 		public bool Enabled
 		{
-			get;
+			get; set;
 		}
 
 

@@ -2311,7 +2311,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 					if (pos[i] >= (0x280 << 16))
 						pos[i] -= 0x280 << 16;
 
-					int cnt = ((0x280 << 16) - pos[i] - 1) / delta[i] + 1;
+					int cnt = (((0x280 << 16) - pos[i] - 1) / delta[i]) + 1;
 					if (cnt < loops)
 						loops = cnt;
 
@@ -2320,7 +2320,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 						if (rPos[i] >= (0x280 << 16))
 							rPos[i] -= 0x280 << 16;
 
-						cnt = ((0x280 << 16) - rPos[i] - 1) / rDelta[i] + 1;
+						cnt = (((0x280 << 16) - rPos[i] - 1) / rDelta[i]) + 1;
 						if (cnt < loops)
 							loops = cnt;
 					}

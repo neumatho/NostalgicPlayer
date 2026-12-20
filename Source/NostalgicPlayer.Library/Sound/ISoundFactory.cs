@@ -15,7 +15,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 		/// <summary>
 		/// Get a new instance of the mixer
 		/// </summary>
-		Mixer.Mixer GetMixer(VirtualChannelType channelType);
+		IMixer GetMixer(VirtualChannelType channelType);
 
 		/// <summary>
 		/// Get a new instance of the resampler

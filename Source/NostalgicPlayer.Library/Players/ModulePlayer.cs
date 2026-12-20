@@ -9,6 +9,7 @@ using System.Threading;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Library.Agent;
 using Polycode.NostalgicPlayer.Library.Containers;
@@ -619,19 +620,54 @@ namespace Polycode.NostalgicPlayer.Library.Players
 		{
 			if (currentPlayer is IDuration durationPlayer)
 			{
+				VirtualChannelType channelType = currentPlayer.VirtualChannelType;
+
 				SpeakerFlag speakerFlags = currentPlayer.SpeakerFlags;
 				int mixerChannelCount = Enum.GetValues<SpeakerFlag>().Count(flag => (speakerFlags & flag) != 0);	// Count number of bits set
 				int virtualChannelCount = (currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferDirect) != 0 ? mixerChannelCount : currentPlayer.VirtualChannelCount;
 
-				IModuleChannel[] moduleChannels = new IModuleChannel[virtualChannelCount];
-				currentPlayer.VirtualChannels = new VirtualChannelInfo(moduleChannels);
-
-				for (int i = 0; i < moduleChannels.Length; i++)
-					moduleChannels[i] = new ModuleDummyChannel();
+				currentPlayer.VirtualChannels = CreateVirtualChannel(channelType, virtualChannelCount);
 
 				allSongsInfo = durationPlayer.CalculateDuration();
 				if ((allSongsInfo != null) && (allSongsInfo.Length == 0))
 					allSongsInfo = null;
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return a virtual channel object with the right channels
+		/// initialized
+		/// </summary>
+		/********************************************************************/
+		private VirtualChannelInfo CreateVirtualChannel(VirtualChannelType channelType, int channelCount)
+		{
+			switch (channelType)
+			{
+				case VirtualChannelType.Module:
+				{
+					IModuleChannel[] channels = new IModuleChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new ModuleDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
+				case VirtualChannelType.Buffer:
+				{
+					IBufferChannel[] channels = new IBufferChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new BufferDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
+				default:
+					throw new NotImplementedException($"Channel type {channelType} not implemented");
 			}
 		}
 		#endregion

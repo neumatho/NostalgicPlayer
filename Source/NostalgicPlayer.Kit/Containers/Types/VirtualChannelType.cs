@@ -13,6 +13,14 @@ namespace Polycode.NostalgicPlayer.Kit.Containers.Types
 		/// <summary>
 		/// The player use the normal module channels (default)
 		/// </summary>
-		Module
+		Module,
+
+		/// <summary>
+		/// When using this one, it means your Play() method will only
+		/// be called, when a new buffer needs to be set. The player will
+		/// have a buffer for each channel, but need to handle sample
+		/// looping etc. by itself
+		/// </summary>
+		Buffer,
 	}
 }
