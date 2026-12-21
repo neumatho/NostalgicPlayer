@@ -50,6 +50,18 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 
 		/********************************************************************/
 		/// <summary>
+		/// Constructor
+		/// </summary>
+		/********************************************************************/
+		public VirtualChannelInfo(IPaulaChannel[] paulaChannels)
+		{
+			PaulaChannels = paulaChannels;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// This will be set for most players. It is an array with channels
 		/// that can be used for normal module playing
 		/// </summary>
@@ -75,5 +87,14 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 		/// </summary>
 		/********************************************************************/
 		public IMixedBufferChannel[] MixedBufferChannels { get; }
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// This is initialized, when using PaulaChannel mode
+		/// </summary>
+		/********************************************************************/
+		public IPaulaChannel[] PaulaChannels { get; }
 	}
 }

@@ -29,6 +29,13 @@ namespace Polycode.NostalgicPlayer.Kit.Containers.Types
 		/// the right frequency. You will get that information via the
 		/// SetOutputFormat() method in your player
 		/// </summary>
-		MixedBuffer
+		MixedBuffer,
+
+		/// <summary>
+		/// With this one, the channel given to your player has a Paula
+		/// like interface. This way, it is easier to do exactly the same
+		/// as the original Amiga player do
+		/// </summary>
+		Paula
 	}
 }

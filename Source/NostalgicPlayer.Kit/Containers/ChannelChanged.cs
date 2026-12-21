@@ -36,6 +36,29 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 
 		/********************************************************************/
 		/// <summary>
+		/// Constructor
+		/// </summary>
+		/********************************************************************/
+		public ChannelChanged(bool muted, bool noteKicked, short sampleNumber, sbyte octave, sbyte note, uint sampleLength, bool looping, bool samplePositionRelative, int? samplePosition, ushort? volume, uint? frequency, float? level = null)
+		{
+			Muted = muted;
+			NoteKicked = noteKicked;
+			SampleNumber = sampleNumber;
+			Octave = octave;
+			Note = note;
+			SampleLength = sampleLength;
+			Looping = looping;
+			SamplePositionRelative = samplePositionRelative;
+			SamplePosition = samplePosition;
+			Volume = volume;
+			Frequency = frequency;
+			Level = level;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Indicate if the channel are enabled (via mixer settings)
 		/// </summary>
 		/********************************************************************/

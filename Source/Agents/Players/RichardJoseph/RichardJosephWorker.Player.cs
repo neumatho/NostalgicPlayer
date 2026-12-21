@@ -4,7 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using Polycode.NostalgicPlayer.Agent.Player.RichardJoseph.Containers;
-using Polycode.NostalgicPlayer.Kit.Sound;
+using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 {
@@ -28,7 +28,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 			playingInfo.ExtraTick = (byte)(speedFlag - 1);
 
 			for (int i = 0; i < 4; i++)
-				PlayVoice(voices[i], channels[i]);
+				PlayVoice(voices[i], VirtualChannels.PaulaChannels[i]);
 		}
 
 
@@ -38,7 +38,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void PlayVoice(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			voiceInfo.PortamentoSet = false;
 
@@ -62,7 +62,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// make some click noises
 		/// </summary>
 		/********************************************************************/
-		private void SetLoop(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void SetLoop(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if (voiceInfo.SetLoop)
 			{
@@ -70,8 +70,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 
 				uint start = voiceInfo.SampleStart + (voiceInfo.LoopStart * 2U);
 
-				channel.SetAddress(-1, sampleData, start, false);
-				channel.Length = voiceInfo.LoopLength;
+				channel.SetAddress(-1, sampleData, start);
+				channel.SetLength(voiceInfo.LoopLength);
 			}
 		}
 
@@ -82,7 +82,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void EnableDma(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void EnableDma(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if (voiceInfo.SetDma)
 			{
@@ -100,7 +100,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void ParseNextTrackRow(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void ParseNextTrackRow(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			for (int i = playingInfo.ExtraTick; i >= 0; i--)
 			{
@@ -147,7 +147,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void SetNote(ushort period, VoiceInfo voiceInfo, PaulaChannel channel)
+		private void SetNote(ushort period, VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			Sample sample = voiceInfo.Sample;
 			if (sample == null)
@@ -185,8 +185,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 				sampleData[start] = 0;
 				sampleData[start + 1] = 0;
 
-				channel.SetAddress(voiceInfo.SampleNumber, sampleData, start, true);
-				channel.Length = length;
+				channel.SetAddress(voiceInfo.SampleNumber, sampleData, start);
+				channel.SetLength(length);
 
 				voiceInfo.SetDma = true;
 			}
@@ -394,7 +394,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void RunVolumeEffects(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void RunVolumeEffects(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			RunEnvelope(voiceInfo);
 			RunTremolo(voiceInfo);
@@ -487,7 +487,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void SetVolume(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void SetVolume(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			voiceInfo.WorkVolume = (short)((voiceInfo.WorkVolume * voiceInfo.ChannelVolume) >> 6);
 
@@ -497,7 +497,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 			else if (vol < 0)
 				vol = 0;
 
-			channel.Volume = (ushort)vol;
+			channel.SetVolume((ushort)vol);
 		}
 
 
@@ -507,13 +507,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void RunPeriodEffects(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void RunPeriodEffects(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			RunVibrato(voiceInfo);
 			RunPortamento(voiceInfo);
 
 			ushort period = (ushort)((voiceInfo.PortamentoAccumulator >> 16) + voiceInfo.CurrentPeriod);
-			channel.Period = period;
+			channel.SetPeriod(period);
 		}
 
 

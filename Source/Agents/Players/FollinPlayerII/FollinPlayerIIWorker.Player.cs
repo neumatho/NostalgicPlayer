@@ -6,7 +6,7 @@
 using System;
 using System.Linq;
 using Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII.Containers;
-using Polycode.NostalgicPlayer.Kit.Sound;
+using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 {
@@ -22,7 +22,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				PaulaChannel channel = channels[i];
+				IPaulaChannel channel = VirtualChannels.PaulaChannels[i];
 
 				SetLoop(voiceInfo, channel);
 				PlayVoice(voiceInfo, channel);
@@ -36,7 +36,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// Set loop on sample if needed
 		/// </summary>
 		/********************************************************************/
-		private void SetLoop(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void SetLoop(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if (voiceInfo.PendingLoop)
 			{
@@ -46,8 +46,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 				uint sampleOffset = subSongs[currentSong].Samples[loopSample];
 				Sample sample = samples[sampleOffset];
 
-				channel.SetAddress(sample.SampleNumber, sample.SampleData, 0, false);
-				channel.Length = (ushort)(sample.SampleData.Length / 2);
+				channel.SetAddress(sample.SampleNumber, sample.SampleData, 0);
+				channel.SetLength((ushort)(sample.SampleData.Length / 2));
 				channel.SetDma(true);
 			}
 		}
@@ -59,7 +59,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void PlayVoice(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if (voiceInfo.Enabled)
 			{
@@ -130,7 +130,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void HandleEnvelope(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void HandleEnvelope(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if (voiceInfo.EnvelopePhase == VoiceInfo.EnvelopeState.Attack)
 			{
@@ -171,7 +171,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 				}
 			}
 
-			channel.Volume = voiceInfo.EnvelopeVolume;
+			channel.SetVolume(voiceInfo.EnvelopeVolume);
 		}
 
 
@@ -181,7 +181,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void HandlePeriod(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void HandlePeriod(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if ((voiceInfo.VibratoSpeed != 0) && ((voiceInfo.VibratoSpeedCounter == 0) || (--voiceInfo.VibratoSpeedCounter == 0)))
 				HandleVibrato(voiceInfo, channel);
@@ -196,14 +196,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void HandleVibrato(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void HandleVibrato(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if (voiceInfo.VibratoTrillDirection)
 				voiceInfo.Period += voiceInfo.VibratoDepth;
 			else
 				voiceInfo.Period -= voiceInfo.VibratoDepth;
 
-			channel.Period = voiceInfo.Period;
+			channel.SetPeriod(voiceInfo.Period);
 
 			voiceInfo.VibratoHalfPeriodSpeedCounter--;
 			if (voiceInfo.VibratoHalfPeriodSpeedCounter == 0)
@@ -225,7 +225,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void HandleTrill(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void HandleTrill(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if ((voiceInfo.TrillSpeedCounter != 0) && (--voiceInfo.TrillSpeedCounter == 0))
 			{
@@ -243,7 +243,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 				}
 
 				voiceInfo.Period = Tables.Periods[voiceInfo.Note];
-				channel.Period = voiceInfo.Period;
+				channel.SetPeriod(voiceInfo.Period);
 			}
 			else
 				HandlePortamento(voiceInfo, channel);
@@ -256,7 +256,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void HandlePortamento(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void HandlePortamento(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if ((voiceInfo.PortamentoSpeed != 0) && (voiceInfo.Note != voiceInfo.PortamentoTargetNote))
 			{
@@ -280,7 +280,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 				voiceInfo.Note = note;
 
 				voiceInfo.Period = Tables.Periods[voiceInfo.Note];
-				channel.Period = voiceInfo.Period;
+				channel.SetPeriod(voiceInfo.Period);
 			}
 		}
 
@@ -291,18 +291,18 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void SetSample(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void SetSample(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			sbyte[] sampleData = voiceInfo.Sample.SampleData;
 
-			channel.SetAddress(voiceInfo.SampleNumber, sampleData, 0, false);
-			channel.Length = (ushort)(sampleData.Length / 2);
+			channel.SetAddress(voiceInfo.SampleNumber, sampleData, 0);
+			channel.SetLength((ushort)(sampleData.Length / 2));
 			channel.SetDma(true);
 
 			if ((voiceInfo.SampleFlags & 0x40) != 0)
 				voiceInfo.PendingLoop = true;
 
-			channel.Period = voiceInfo.Period;
+			channel.SetPeriod(voiceInfo.Period);
 		}
 
 
@@ -312,7 +312,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void ParseNextTrackRow(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void ParseNextTrackRow(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			bool oneMore;
 

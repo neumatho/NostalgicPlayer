@@ -7,64 +7,20 @@ using System;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
-namespace Polycode.NostalgicPlayer.Kit.Sound
+namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 {
 	/// <summary>
-	/// Make the same interface as the Amiga Paula sound chip
-	/// around an IChannel
+	/// This class is used when player using Paula mode
 	/// </summary>
-	public class PaulaChannel
+	internal class PaulaDummyChannel : IPaulaChannel
 	{
-		private readonly IModuleChannel channel;
-
-		private bool dmaState;
-
-		private short number;
-		private Array sample;
-		private uint offset;
-		private bool retrig;
-
-		/********************************************************************/
-		/// <summary>
-		/// Constructor
-		/// </summary>
-		/********************************************************************/
-		public PaulaChannel(IModuleChannel channel)
-		{
-			this.channel = channel;
-			channel.Interrupt = Interrupt;
-
-			dmaState = false;
-		}
-
-
-
 		/********************************************************************/
 		/// <summary>
 		/// Change the sample address
 		/// </summary>
 		/********************************************************************/
-		public void SetAddress(short sampleNumber, sbyte[] sampleData, uint startOffset, bool retrigSample)
+		public void SetAddress(short sampleNumber, Array sampleData, uint startOffset)
 		{
-			number = sampleNumber;
-			sample = sampleData;
-			offset = startOffset;
-			retrig = retrigSample;
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Change the sample address
-		/// </summary>
-		/********************************************************************/
-		public void SetAddress(short sampleNumber, byte[] sampleData, uint startOffset, bool retrigSample)
-		{
-			number = sampleNumber;
-			sample = sampleData;
-			offset = startOffset;
-			retrig = retrigSample;
 		}
 
 
@@ -74,7 +30,9 @@ namespace Polycode.NostalgicPlayer.Kit.Sound
 		/// Set the length of the sample in words
 		/// </summary>
 		/********************************************************************/
-		public ushort Length { private get; set; }
+		public void SetLength(ushort length)
+		{
+		}
 
 
 
@@ -83,21 +41,30 @@ namespace Polycode.NostalgicPlayer.Kit.Sound
 		/// Set the period
 		/// </summary>
 		/********************************************************************/
-		public ushort Period
+		public void SetPeriod(ushort period)
 		{
-			set => channel.SetAmigaPeriod(value);
 		}
 
 
 
 		/********************************************************************/
 		/// <summary>
-		/// Set the volume
+		/// Set the volume (0-64)
 		/// </summary>
 		/********************************************************************/
-		public ushort Volume
+		public void SetVolume(ushort volume)
 		{
-			set => channel.SetAmigaVolume(value);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Will change the panning
+		/// </summary>
+		/********************************************************************/
+		public void SetPanning(ushort pan)
+		{
 		}
 
 
@@ -109,41 +76,41 @@ namespace Polycode.NostalgicPlayer.Kit.Sound
 		/********************************************************************/
 		public void SetDma(bool enabled)
 		{
-			if (enabled)
-			{
-				if ((!dmaState || !channel.IsActive) && (sample != null))
-					channel.PlaySample(number, sample, offset, Length * 2U);
-			}
-			else
-			{
-				if (dmaState)
-					channel.Mute();
-			}
-
-			dmaState = enabled;
 		}
 
 
 
 		/********************************************************************/
 		/// <summary>
-		/// This is automatic called when the current sample has been played.
-		/// 
-		/// If your player require its own audio interrupt, call this at the
-		/// end of your method
+		/// Signal that a new note has started
 		/// </summary>
 		/********************************************************************/
-		public InterruptResult Interrupt()
+		public void SetNoteKicked()
 		{
-			if ((number != -1) && retrig)
-				channel.SetSampleNumber(number);
+		}
 
-			return new InterruptResult
-			{
-				NewSampleAddress = sample,
-				StartOffset = offset,
-				Length = Length * 2U
-			};
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds a handler to be called when a sample has been played
+		/// </summary>
+		/********************************************************************/
+		public IPaulaChannel.InterruptHandler Interrupt { get; set; }
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// This is the default audio interrupt handler.
+		/// 
+		/// If your player require its own handler, call this at the end of
+		/// your method
+		/// </summary>
+		/********************************************************************/
+		public InterruptResult DefaultInterruptHandler()
+		{
+			return null;
 		}
 	}
 }

@@ -26,7 +26,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// The result contains the new sample to use. If the result is null,
 		/// the channel is muted
 		/// </summary>
-		delegate InterruptResult InterruptHandler();
+		delegate InterruptResult InterruptHandler();//XX
 
 		/// <summary>
 		/// Will start to play the buffer in the channel. Only use this if

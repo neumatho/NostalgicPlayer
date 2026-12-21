@@ -6,7 +6,7 @@
 using System;
 using Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Sound;
+using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 {
@@ -32,7 +32,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		private InterruptResult AudioInterrupt(int voiceNumber)
 		{
 			VoiceInfo voiceInfo = voices[voiceNumber];
-			PaulaChannel channel = channels[voiceNumber];
+			IPaulaChannel channel = VirtualChannels.PaulaChannels[voiceNumber];
 
 			if (voiceInfo.SynthesisMode.HasFlag(SynthesisFlag.FrequencyMapped))
 			{
@@ -41,7 +41,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 
 				if (voiceInfo.SynthesisMode.HasFlag(SynthesisFlag.StopSample))
 				{
-					channel.SetAddress(-1, Tables.EmptySample.Data, 0, false);
+					channel.SetAddress(-1, Tables.EmptySample.Data, 0);
 
 					voiceInfo.Sample1 = Tables.EmptySample;
 					voiceInfo.Sample1Offset = 0;
@@ -52,21 +52,18 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 
 					if (voiceInfo.Sample1Offset >= sample.Length)
 					{
-						channel.SetAddress(-1, Tables.EmptySample.Data, 0, false);
+						channel.SetAddress(-1, Tables.EmptySample.Data, 0);
 
 						voiceInfo.Sample1 = Tables.EmptySample;
 						voiceInfo.Sample1Offset = 0;
 						voiceInfo.SynthesisMode |= SynthesisFlag.StopSample;
 					}
 					else
-					{
-						channel.SetAddress(voiceInfo.Sample1Number, voiceInfo.Sample1.Data, prevSampleOffset, voiceInfo.NewNote);
-						voiceInfo.NewNote = false;
-					}
+						channel.SetAddress(voiceInfo.Sample1Number, voiceInfo.Sample1.Data, prevSampleOffset);
 				}
 			}
 
-			return channel.Interrupt();
+			return channel.DefaultInterruptHandler();
 		}
 
 
@@ -81,7 +78,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			allVoicesTaken = 0;
 
 			for (int i = 0; i < 4; i++)
-				ProcessVoice(voices[i], channels[i]);
+				ProcessVoice(voices[i], VirtualChannels.PaulaChannels[i]);
 
 			if (allVoicesTaken == 15)
 				endReached = true;
@@ -94,7 +91,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Parse and play a single voice
 		/// </summary>
 		/********************************************************************/
-		private void ProcessVoice(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void ProcessVoice(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			voiceInfo.TickCounter--;
 
@@ -309,11 +306,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Setup the Paula chip
 		/// </summary>
 		/********************************************************************/
-		private void SetHardware(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void SetHardware(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			channel.SetDma(true);
-			channel.Period = voiceInfo.TargetPeriod;
-			channel.Volume = voiceInfo.FinalVolume;
+			channel.SetPeriod(voiceInfo.TargetPeriod);
+			channel.SetVolume(voiceInfo.FinalVolume);
 
 			voiceInfo.TargetPeriod = voiceInfo.NotePeriod;
 
@@ -327,7 +324,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Generate realtime waveforms
 		/// </summary>
 		/********************************************************************/
-		private void WaveformGenerator(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void WaveformGenerator(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			if (voiceInfo.SynthesisMode.HasFlag(SynthesisFlag.XorRingModulation))
 				DoXorRingModulation(voiceInfo, channel);
@@ -346,7 +343,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Generate ring modulation waveforms
 		/// </summary>
 		/********************************************************************/
-		private void DoRingModulation(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void DoRingModulation(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			voiceInfo.WaveformTickCounter--;
 
@@ -369,9 +366,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			voiceInfo.WaveformPosition = (byte)((voiceInfo.WaveformPosition + voiceInfo.WaveformIncrement) & 0x1f);
 
 			sbyte[] playingAudioBuffer = voiceInfo.AudioBuffer[voiceInfo.UseAudioBuffer];
-			channel.SetAddress(voiceInfo.Sample1Number, playingAudioBuffer, 0, voiceInfo.NewNote);
+			channel.SetAddress(voiceInfo.Sample1Number, playingAudioBuffer, 0);
 
-			voiceInfo.NewNote = false;
 			voiceInfo.UseAudioBuffer ^= 1;
 
 			if ((voiceInfo.Sample1 != null) && (voiceInfo.Sample2 != null))
@@ -413,7 +409,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Generate xor ring modulation waveforms
 		/// </summary>
 		/********************************************************************/
-		private void DoXorRingModulation(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void DoXorRingModulation(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			voiceInfo.WaveformTickCounter--;
 
@@ -434,9 +430,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			}
 
 			sbyte[] playingAudioBuffer = voiceInfo.AudioBuffer[voiceInfo.UseAudioBuffer];
-			channel.SetAddress(voiceInfo.Sample1Number, playingAudioBuffer, 0, voiceInfo.NewNote);
+			channel.SetAddress(voiceInfo.Sample1Number, playingAudioBuffer, 0);
 
-			voiceInfo.NewNote = false;
 			voiceInfo.UseAudioBuffer ^= 1;
 
 			if ((voiceInfo.Sample1 != null) && (voiceInfo.Sample2 != null))
@@ -496,7 +491,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Generate morphed waveforms
 		/// </summary>
 		/********************************************************************/
-		private void DoMorphing(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void DoMorphing(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			voiceInfo.WaveformTickCounter--;
 
@@ -518,9 +513,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			}
 
 			sbyte[] playingAudioBuffer = voiceInfo.AudioBuffer[voiceInfo.UseAudioBuffer];
-			channel.SetAddress(voiceInfo.Sample1Number, playingAudioBuffer, 0, voiceInfo.NewNote);
+			channel.SetAddress(voiceInfo.Sample1Number, playingAudioBuffer, 0);
 
-			voiceInfo.NewNote = false;
 			voiceInfo.UseAudioBuffer ^= 1;
 
 			if ((voiceInfo.Sample1 != null) && (voiceInfo.Sample2 != null))
@@ -650,7 +644,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Parse the next track data
 		/// </summary>
 		/********************************************************************/
-		private void ParseTrackData(VoiceInfo voiceInfo, PaulaChannel channel)
+		private void ParseTrackData(VoiceInfo voiceInfo, IPaulaChannel channel)
 		{
 			for (;;)
 			{
@@ -677,7 +671,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 				else
 				{
 					voiceInfo.NotePeriod = GetPeriod(voiceInfo, cmd);
-					voiceInfo.NewNote = true;
+					channel.SetNoteKicked();
 				}
 
 				voiceInfo.SynthesisMode &= ~SynthesisFlag.StopSample;
@@ -713,7 +707,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Parse the given track command
 		/// </summary>
 		/********************************************************************/
-		private TrackCommandResult ParseTrackCommand(VoiceInfo voiceInfo, PaulaChannel channel, byte[] track, byte cmd)
+		private TrackCommandResult ParseTrackCommand(VoiceInfo voiceInfo, IPaulaChannel channel, byte[] track, byte cmd)
 		{
 			switch ((Effect)cmd)
 			{
@@ -953,7 +947,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		/// Parse the SetWaveformTable track command
 		/// </summary>
 		/********************************************************************/
-		private void CmdSetWaveformTable(VoiceInfo voiceInfo, PaulaChannel channel, byte[] track)
+		private void CmdSetWaveformTable(VoiceInfo voiceInfo, IPaulaChannel channel, byte[] track)
 		{
 			byte number = track[voiceInfo.TrackPosition++];
 			voiceInfo.WaveformTable = (Table)GetStructure(number);
@@ -967,7 +961,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			if (mode.HasFlag(SynthesisFlag.FrequencyMapped))
 			{
 				voiceInfo.SynthesisMode = mode;
-				channel.Length = 0x40;
+				channel.SetLength(0x40);
 			}
 			else
 			{
@@ -977,8 +971,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 
 				if (oldMode.HasFlag(SynthesisFlag.FrequencyMapped))
 				{
-					channel.SetAddress(-1, voiceInfo.AudioBuffer[0], 0, voiceInfo.NewNote);
-					channel.Length = 0x10;
+					channel.SetAddress(-1, voiceInfo.AudioBuffer[0], 0);
+					channel.SetLength(0x10);
 
 					voiceInfo.WaveformIncrement = 0;
 					voiceInfo.WaveformStartPosition = 0;
@@ -998,7 +992,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			byte startNote = track[voiceInfo.TrackPosition++];
 			ushort startPeriod = GetPeriod(voiceInfo, startNote);
 			voiceInfo.NotePeriod = startPeriod;
-			voiceInfo.NewNote = true;
 
 			byte stopNote = track[voiceInfo.TrackPosition++];
 			ushort stopPeriod = GetPeriod(voiceInfo, stopNote);

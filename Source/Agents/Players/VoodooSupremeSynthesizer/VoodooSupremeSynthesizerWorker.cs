@@ -9,8 +9,8 @@ using System.Linq;
 using Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
-using Polycode.NostalgicPlayer.Kit.Sound;
 using Polycode.NostalgicPlayer.Kit.Utility;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
@@ -29,10 +29,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 
 		private int currentSong;
 		private VoiceInfo[] voices;
-		private PaulaChannel[] channels;
 
 		private Dictionary<int, TimeSpan>[,] trackTimes;
 		private bool endReached;
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		/********************************************************************/
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.Paula;
 
 		#region Identify
 		/********************************************************************/
@@ -298,14 +304,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				PaulaChannel channel = channels[i];
+				IPaulaChannel channel = VirtualChannels.PaulaChannels[i];
+
+				channel.SetAddress(-1, Tables.EmptySample.Data, 0);
 
 				if (voiceInfo.SynthesisMode.HasFlag(SynthesisFlag.FrequencyMapped))
-					channel.Length = 0x40;
+					channel.SetLength(0x40);
 				else
-					channel.Length = 0x10;
-
-				channel.SetAddress(-1, Tables.EmptySample.Data, 0, false);
+					channel.SetLength(0x10);
 			}
 
 			return true;
@@ -324,7 +330,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 			SongInfo song = subSongs[subSong];
 
 			voices = new VoiceInfo[4];
-			channels = new PaulaChannel[4];
 
 			for (int i = 0; i < 4; i++)
 			{
@@ -346,7 +351,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 					TrackPosition = 0,
 					TickCounter = 1,
 
-					NewNote = false,
 					Transpose = 0,
 					NotePeriod = 0,
 					TargetPeriod = 0,
@@ -385,16 +389,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 
 				voices[i] = voiceInfo;
 
-				PaulaChannel channel = new PaulaChannel(VirtualChannels.ModuleChannels[i]);
-				channel.Length = 0x10;
-				channel.Volume = 0;
-				channel.SetAddress(-1, Tables.EmptySample.Data, 0, false);
+				IPaulaChannel channel = VirtualChannels.PaulaChannels[i];
+				channel.SetDma(false);
+				channel.SetAddress(-1, Tables.EmptySample.Data, 0);
+				channel.SetLength(0x10);
+				channel.SetVolume(0);
+				channel.SetPeriod(1);
 				channel.SetDma(true);
 
-				channels[i] = channel;
-
 				int index = i;
-				VirtualChannels.ModuleChannels[i].Interrupt = () => AudioInterrupt(index);
+				VirtualChannels.PaulaChannels[i].Interrupt = () => AudioInterrupt(index);
 			}
 
 			endReached = false;
@@ -410,7 +414,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer
 		private void Cleanup()
 		{
 			voices = null;
-			channels = null;
 
 			subSongs = null;
 			allSamples = null;

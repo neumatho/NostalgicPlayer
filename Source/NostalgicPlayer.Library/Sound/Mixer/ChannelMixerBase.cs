@@ -507,9 +507,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// be called again
 		/// </summary>
 		/********************************************************************/
-		protected virtual int CalculateFramesUntilNextPlayCall(int mixerFrequency)
+		protected virtual int CalculateFramesUntilNextPlayCall(int mixerFreq)
 		{
-			return (int)(mixerFrequency / currentPlayer.PlayingFrequency);
+			return (int)(mixerFreq / currentPlayer.PlayingFrequency);
 		}
 
 
@@ -538,7 +538,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix all the channels together
 		/// </summary>
 		/********************************************************************/
-		protected abstract void ChannelMixing(MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap);
+		protected abstract void ChannelMixing(MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, VirtualChannelInfo virtualChannelInfo, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap);
 		#endregion
 
 		#region Private methods
@@ -679,7 +679,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					ClearMixingBuffers(leftInFrames);
 
 					// And mix it
-					ChannelMixing(currentMixerInfo, mixerFrequency, stereoSeparation, mixerBufferMap, mixerChannelInfo, 0, leftInFrames, downMixer.PlayerSpeakerToChannelMap);
+					ChannelMixing(currentMixerInfo, mixerFrequency, stereoSeparation, mixerBufferMap, mixerChannelInfo, currentPlayer.VirtualChannels, 0, leftInFrames, downMixer.PlayerSpeakerToChannelMap);
 
 					// Add the effects and convert the mixed data into
 					// the output buffer. This is done for each chunk
@@ -867,7 +867,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix the given sample into the output buffers
 		/// </summary>
 		/********************************************************************/
-		protected long MixSample(MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, Array sampleData, uint sampleStartOffset, int sampleStep, int volume, int oldVolume, ref int rampVolume, int[] mixingBuffer, int offsetInFrames, int todoInFrames, out long levelSum)
+		protected long MixSample(MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, Array sampleData, uint sampleStartOffset, int sampleStep, int volume, int oldVolume, ref int rampVolume, int[] mixingBuffer, int offsetInFrames, int todoInFrames, ref long levelSum)
 		{
 			channelInfo.LevelFrames += todoInFrames;
 
@@ -878,14 +878,14 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				{
 					Span<short> source = SampleHelper.ConvertSampleTypeTo16Bit(sampleData, sampleStartOffset);
 
-					return Mix16Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, oldVolume, ref rampVolume, out levelSum);
+					return Mix16Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, oldVolume, ref rampVolume, ref levelSum);
 				}
 				else
 				{
 					// 8 bit input sample to be mixed
 					Span<sbyte> source = SampleHelper.ConvertSampleTypeTo8Bit(sampleData, sampleStartOffset);
 
-					return Mix8Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, oldVolume, ref rampVolume, out levelSum);
+					return Mix8Interpolation(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, oldVolume, ref rampVolume, ref levelSum);
 				}
 			}
 
@@ -895,14 +895,14 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				// 16 bit input sample to be mixed
 				Span<short> source = SampleHelper.ConvertSampleTypeTo16Bit(sampleData, sampleStartOffset);
 
-				return Mix16Normal(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, out levelSum);
+				return Mix16Normal(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, ref levelSum);
 			}
 			else
 			{
 				// 8 bit input sample to be mixed
 				Span<sbyte> source = SampleHelper.ConvertSampleTypeTo8Bit(sampleData, sampleStartOffset);
 
-				return Mix8Normal(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, out levelSum);
+				return Mix8Normal(source, sampleStep, mixingBuffer, offsetInFrames, channelInfo.Current, channelInfo.Increment, todoInFrames, volume, ref levelSum);
 			}
 		}
 
@@ -912,10 +912,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mixes an 8 bit sample into the output buffer
 		/// </summary>
 		/********************************************************************/
-		private long Mix8Normal(Span<sbyte> source, int sampleStep, int[] dest, int offsetInFrames, long index, long increment, int todoInFrames, int volume, out long levelSum)
+		private long Mix8Normal(Span<sbyte> source, int sampleStep, int[] dest, int offsetInFrames, long index, long increment, int todoInFrames, int volume, ref long levelSum)
 		{
-			levelSum = 0;
-
 			int len = source.Length;
 
 			while (todoInFrames-- != 0)
@@ -941,10 +939,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mixes an 8 bit sample into the output buffer with interpolation
 		/// </summary>
 		/********************************************************************/
-		private long Mix8Interpolation(Span<sbyte> source, int sampleStep, int[] dest, int offsetInFrames, long index, long increment, int todoInFrames, int volume, int oldVolume, ref int rampVolume, out long levelSum)
+		private long Mix8Interpolation(Span<sbyte> source, int sampleStep, int[] dest, int offsetInFrames, long index, long increment, int todoInFrames, int volume, int oldVolume, ref int rampVolume, ref long levelSum)
 		{
-			levelSum = 0;
-
 			int len = source.Length;
 
 			if (rampVolume != 0)
@@ -1000,10 +996,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mixes a 16 bit sample into the output buffer
 		/// </summary>
 		/********************************************************************/
-		private long Mix16Normal(Span<short> source, int sampleStep, int[] dest, int offsetInFrames, long index, long increment, int todoInFrames, int volume, out long levelSum)
+		private long Mix16Normal(Span<short> source, int sampleStep, int[] dest, int offsetInFrames, long index, long increment, int todoInFrames, int volume, ref long levelSum)
 		{
-			levelSum = 0;
-
 			int len = source.Length;
 
 			while (todoInFrames-- != 0)
@@ -1029,10 +1023,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mixes a 16 bit sample into the output buffer with interpolation
 		/// </summary>
 		/********************************************************************/
-		private long Mix16Interpolation(Span<short> source, int sampleStep, int[] dest, int offsetInSamples, long index, long increment, int todoInFrames, int volume, int oldVolume, ref int rampVolume, out long levelSum)
+		private long Mix16Interpolation(Span<short> source, int sampleStep, int[] dest, int offsetInSamples, long index, long increment, int todoInFrames, int volume, int oldVolume, ref int rampVolume, ref long levelSum)
 		{
-			levelSum = 0;
-
 			int len = source.Length;
 
 			if (rampVolume != 0)

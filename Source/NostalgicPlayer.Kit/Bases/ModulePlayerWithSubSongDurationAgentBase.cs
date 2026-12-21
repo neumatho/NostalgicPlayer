@@ -437,6 +437,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 			switch (VirtualChannelType)
 			{
 				case VirtualChannelType.Module:
+				case VirtualChannelType.Paula:
 					return 1000.0f / PlayingFrequency;
 
 				case VirtualChannelType.Buffer:

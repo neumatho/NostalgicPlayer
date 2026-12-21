@@ -47,6 +47,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 				case VirtualChannelType.MixedBuffer:
 					return applicationContext.Container.GetInstance<MixedBufferMixer>();
 
+				case VirtualChannelType.Paula:
+					return applicationContext.Container.GetInstance<PaulaMixer>();
+
 				default:
 					throw new NotImplementedException($"Channel type {channelType} not implemented");
 			}

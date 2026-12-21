@@ -74,6 +74,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 			isSingleFile = singleFile;
 		}
 
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		/********************************************************************/
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.Paula;
+
 		#region Identify
 		/********************************************************************/
 		/// <summary>
@@ -551,11 +560,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 
 			for (byte i = 0; i < voices.Length; i++)
 			{
-				TfmxVoice voice = new TfmxVoice(VirtualChannels.ModuleChannels[i], sampleInfo);
+				TfmxVoice voice = new TfmxVoice(VirtualChannels.PaulaChannels[i], sampleInfo);
 
 				voices[i] = voice;
 				decoder.SetPaulaVoice(i, voice);
-				VirtualChannels.ModuleChannels[i].SetPanning((ushort)pannings[i]);
+				VirtualChannels.PaulaChannels[i].SetPanning((ushort)pannings[i]);
 			}
 		}
 

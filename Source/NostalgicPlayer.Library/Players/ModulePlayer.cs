@@ -676,6 +676,16 @@ namespace Polycode.NostalgicPlayer.Library.Players
 					return new VirtualChannelInfo(channels);
 				}
 
+				case VirtualChannelType.Paula:
+				{
+					IPaulaChannel[] channels = new IPaulaChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new PaulaDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
 				default:
 					throw new NotImplementedException($"Channel type {channelType} not implemented");
 			}

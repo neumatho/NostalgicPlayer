@@ -7,10 +7,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.C;
 using Polycode.NostalgicPlayer.Kit.Containers;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder.Chris.Dns;
@@ -43,6 +43,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 
 		private const int InfoPositionLine = 2;
 		private const int InfoTrackLine = 3;
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		/********************************************************************/
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.Paula;
 
 		#region Identify
 		/********************************************************************/
@@ -448,7 +455,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 
 			for (byte i = 0; i < voices.Length; i++)
 			{
-				TfmxVoice voice = new TfmxVoice(VirtualChannels.ModuleChannels[i], samples);
+				TfmxVoice voice = new TfmxVoice(VirtualChannels.PaulaChannels[i], samples);
 
 				voices[i] = voice;
 				decoder.SetPaulaVoice(i, voice);

@@ -9,8 +9,8 @@ using System.Linq;
 using Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
-using Polycode.NostalgicPlayer.Kit.Sound;
 using Polycode.NostalgicPlayer.Kit.Utility;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
@@ -26,9 +26,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 
 		private int currentSong;
 		private VoiceInfo[] voices;
-		private PaulaChannel[] channels;
 
 		private Dictionary<int, TimeSpan>[,] trackTimes;
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		/********************************************************************/
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.Paula;
 
 		#region Identify
 		/********************************************************************/
@@ -357,11 +363,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 				voices[i] = voiceInfo;
 			}
 
-			channels = new PaulaChannel[4];
-
-			for (int i = 0; i < 4; i++)
-				channels[i] = new PaulaChannel(VirtualChannels.ModuleChannels[i]);
-
 			// Clear all pulse waveform sample data
 			foreach (Sample sample in samples.Values.Where(x => x.Type != 0))
 				Array.Clear(sample.SampleData);
@@ -377,7 +378,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 		private void Cleanup()
 		{
 			voices = null;
-			channels = null;
 
 			subSongs = null;
 			tracks = null;
