@@ -49,8 +49,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			channelInfo.LevelSum = 0;
 			channelInfo.LevelFrames = 0;
 
-			channelInfo.Interrupt = Interrupt;
-
 			MixerChannelFlag mixerChannelFlags = channelInfo.Flags;
 			SampleFlag sampleInfoFlags = channelInfo.SampleInfo.Flags;
 

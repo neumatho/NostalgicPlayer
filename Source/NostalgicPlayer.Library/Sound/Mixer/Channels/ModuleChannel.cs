@@ -506,18 +506,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 		{
 			return samplePosition;
 		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Holds a handler to be called when a sample stops or repeats
-		/// </summary>
-		/********************************************************************/
-		public IModuleChannel.InterruptHandler Interrupt
-		{
-			get; set;
-		}
 		#endregion
 
 		#region Private methods

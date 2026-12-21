@@ -3,8 +3,6 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-using Polycode.NostalgicPlayer.Kit.Interfaces;
-
 namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers
 {
 	/// <summary>
@@ -101,10 +99,5 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers
 		/// Number of values in LevelSum
 		/// </summary>
 		public int LevelFrames { get; set; }
-
-		/// <summary>
-		/// 
-		/// </summary>
-		public IModuleChannel.InterruptHandler Interrupt { get; set; }
 	}
 }

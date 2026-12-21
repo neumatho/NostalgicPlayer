@@ -267,39 +267,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						sampleData = channelSampleInfo.Sample.SampleData;
 					}
 
-					bool HandleInterrupt()
-					{
-						if (channelInfo.Interrupt == null)
-							return false;
-
-						InterruptResult result = channelInfo.Interrupt();
-						if (result != null)
-						{
-							channelSampleInfo.Sample.SampleData = result.NewSampleAddress;
-							channelSampleInfo.Sample.Start = result.StartOffset;
-							channelSampleInfo.Sample.Length = result.Length;
-
-							sampleData = result.NewSampleAddress;
-							channelInfo.Current = (long)result.StartOffset << FracBits;
-							idxEnd = result.Length != 0 ? ((long)(result.StartOffset + result.Length) << FracBits) - 1 : 0;
-
-							long maxIdx = ((long)sampleData.Length << FracBits) - 1;
-							if (idxEnd > maxIdx)
-								idxEnd = maxIdx;
-
-							idxLoopStart = channelInfo.Current;
-							idxLoopEnd = idxEnd;
-						}
-						else
-						{
-							// Stop playing this sample
-							channelInfo.Current = 0;
-							channelInfo.Active = false;
-						}
-
-						return true;
-					}
-
 					// The sample is playing forward
 					if (channelSampleInfo.Loop != null)
 					{
@@ -307,7 +274,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						{
 							if (channelInfo.NewSampleInfo != null)
 								SetNewSample();
-							else if (!HandleInterrupt())
+							else
 							{
 								// Loop sample
 								//
@@ -346,7 +313,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						{
 							if (channelInfo.NewSampleInfo != null)
 								SetNewSample();
-							else if (!HandleInterrupt())
+							else
 							{
 								// Stop playing this sample
 								channelInfo.Current = 0;
