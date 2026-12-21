@@ -164,10 +164,15 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 
 			SetSnapshot(positionInfo.Snapshot, out _);
 
-			if (VirtualChannelType == VirtualChannelType.Module)//XX
+			if (VirtualChannelType == VirtualChannelType.Module)
 			{
 				for (int i = VirtualChannelCount - 1; i >= 0; i--)
 					VirtualChannels.ModuleChannels[i].Mute();
+			}
+			else if (VirtualChannelType == VirtualChannelType.Paula)
+			{
+				for (int i = VirtualChannelCount - 1; i >= 0; i--)
+					VirtualChannels.PaulaChannels[i].SetDma(false);
 			}
 		}
 

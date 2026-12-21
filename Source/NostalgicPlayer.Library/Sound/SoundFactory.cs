@@ -39,7 +39,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 			switch (channelType)
 			{
 				case VirtualChannelType.Module:
-					return applicationContext.Container.GetInstance<Mixer.Mixer>();
+					return applicationContext.Container.GetInstance<ModuleMixer>();
 
 				case VirtualChannelType.Buffer:
 					return applicationContext.Container.GetInstance<BufferMixer>();

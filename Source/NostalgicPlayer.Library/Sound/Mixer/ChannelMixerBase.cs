@@ -66,7 +66,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		private const int FracMask = ((1 << FracBits) - 1);
 
 		private const int ClickShift = 6;
-		private const int ClickBuffer = 1 << ClickShift;
+		protected const int ClickBuffer = 1 << ClickShift;
 
 		/********************************************************************/
 		/// <summary>
