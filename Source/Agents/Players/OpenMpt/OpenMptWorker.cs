@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Ports.LibOpenMpt;
 using Polycode.NostalgicPlayer.Ports.LibOpenMpt.Containers;
@@ -18,7 +19,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 	/// <summary>
 	/// Main worker class
 	/// </summary>
-	internal class OpenMptWorker : ModulePlayerAgentBase, IDuration
+	internal class OpenMptWorker : ModulePlayerAgentBase, IMixedBufferPlayer, IDuration
 	{
 		private readonly Guid formatId;
 
@@ -41,6 +42,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 		private int currentSpeed;
 		private double currentTempo;
 		private bool endReached;
+
+		private uint mixerFreq;
 
 		private short[] leftBuffer;
 		private short[] rightBuffer;
@@ -69,7 +72,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 		/// Return some flags telling what the player supports
 		/// </summary>
 		/********************************************************************/
-		public override ModulePlayerSupportFlag SupportFlags => base.SupportFlags | ModulePlayerSupportFlag.SetPosition | ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.BufferDirect | ModulePlayerSupportFlag.Visualize | ModulePlayerSupportFlag.EnableChannels;
+		public override ModulePlayerSupportFlag SupportFlags => base.SupportFlags | ModulePlayerSupportFlag.SetPosition;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		/********************************************************************/
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.MixedBuffer;
 
 		#region Identify
 		/********************************************************************/
@@ -230,15 +242,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 
 		/********************************************************************/
 		/// <summary>
-		/// Is only called if BufferDirect is set in the SupportFlags. It
-		/// tells your player about the different mixer settings you need to
+		/// Set the output frequency and number of channels
+		/// </summary>
+		/********************************************************************/
+		public void SetOutputFormat2(uint mixerFrequency, int channels)
+		{
+			mixerFreq = mixerFrequency;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells your player about the different mixer settings you need to
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public override void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
+		public void ChangeMixerConfiguration2(PlayerMixerInfo mixerInfo)
 		{
-			base.ChangeMixerConfiguration(mixerInfo);
-
 			module.Set_Render_Param(Render_Param.StereoSeparation_Percent, mixerInfo.StereoSeparator);
 			surroundMode = mixerInfo.SurroundMode;
 
@@ -571,11 +592,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 
 		/********************************************************************/
 		/// <summary>
-		/// Holds the channels used by visuals. Only needed for players using
-		/// buffer mode if possible
+		/// Tell whether the player can return visual channels or not
 		/// </summary>
 		/********************************************************************/
-		public override ChannelChanged[] VisualChannels
+		public bool SupportVisualChannels => true;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds the channels used by visuals
+		/// </summary>
+		/********************************************************************/
+		public ChannelChanged[] VisualChannels2
 		{
 			get
 			{
@@ -672,7 +701,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 			INostalgicPlayer nostalgicPlayer = (INostalgicPlayer)module.Get_Interface("nostalgicplayer");
 
 			uint samplesPerTick = nostalgicPlayer.GetSamplesPerTick();
-			bool realSurroundEnabled = VirtualChannels.ModuleChannels.Length == 4;
+			bool realSurroundEnabled = VirtualChannels.MixedBufferChannels.Length == 4;
 
 			if ((leftBuffer == null) || (leftBuffer.Length < samplesPerTick))
 			{
@@ -695,10 +724,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 					endReached = true;
 				else
 				{
-					VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels.ModuleChannels[2].PlayBuffer(leftRearBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels.ModuleChannels[3].PlayBuffer(rightRearBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.MixedBufferChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.MixedBufferChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.MixedBufferChannels[2].PlayBuffer(leftRearBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.MixedBufferChannels[3].PlayBuffer(rightRearBuffer, 0, read, PlayBufferFlag._16Bit);
 				}
 			}
 			else
@@ -708,8 +737,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 					endReached = true;
 				else
 				{
-					VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
-					VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.MixedBufferChannels[0].PlayBuffer(leftBuffer, 0, read, PlayBufferFlag._16Bit);
+					VirtualChannels.MixedBufferChannels[1].PlayBuffer(rightBuffer, 0, read, PlayBufferFlag._16Bit);
 				}
 			}
 		}

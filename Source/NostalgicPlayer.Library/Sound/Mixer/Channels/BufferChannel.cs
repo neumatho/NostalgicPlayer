@@ -96,6 +96,18 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 
 			pan = panning;
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns the length of the buffer in samples
+		/// </summary>
+		/********************************************************************/
+		public uint GetBufferLength()
+		{
+			return len;
+		}
 		#endregion
 
 		/********************************************************************/

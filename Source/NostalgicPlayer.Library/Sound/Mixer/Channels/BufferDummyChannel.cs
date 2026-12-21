@@ -14,6 +14,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 	/// </summary>
 	internal class BufferDummyChannel : IBufferChannel
 	{
+		private uint len;
+
 		#region IBufferChannel implementation
 		/********************************************************************/
 		/// <summary>
@@ -29,6 +31,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 		/********************************************************************/
 		public void PlayBuffer(Array adr, uint startOffset, uint length, PlayBufferFlag flag, uint frequency)
 		{
+			len = length;
 		}
 
 
@@ -53,6 +56,18 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 		/********************************************************************/
 		public void SetPanning(ushort panning)
 		{
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns the length of the buffer in samples
+		/// </summary>
+		/********************************************************************/
+		public uint GetBufferLength()
+		{
+			return len;
 		}
 		#endregion
 	}

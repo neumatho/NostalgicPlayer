@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Kit.Bases
@@ -29,6 +30,8 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		private TimeSpan playerRestartTime;
 		private bool[] channelsDone;
 
+		private const int MixerFrequency = 44100;
+
 		#region IModuleDuration implementation
 		/********************************************************************/
 		/// <summary>
@@ -44,10 +47,9 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 				List<DurationInfo> result = new List<DurationInfo>();
 
 				int totalSubSongs = SubSongs.Number;
-				bool bufferMode = (SupportFlags & ModulePlayerSupportFlag.BufferMode) != 0;
 
-				if (bufferMode)
-					SetOutputFormat(44100, 2);
+				if (this is IMixedBufferPlayer mixedBufferPlayer)
+					mixedBufferPlayer.SetOutputFormat2(MixerFrequency, 2);
 
 				for (currentSubSong = 0; currentSubSong < totalSubSongs; currentSubSong++)
 				{
@@ -92,10 +94,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 								break;
 
 							// Add the tick time
-							if (bufferMode)
-								currentTotalTime += (VirtualChannels.ModuleChannels[0].GetSampleLength() * 1000.0f) / mixerFreq;
-							else
-								currentTotalTime += 1000.0f / PlayingFrequency;
+							currentTotalTime += GetTickTime();
 						}
 
 						// Calculate the total time of the song
@@ -165,8 +164,11 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 
 			SetSnapshot(positionInfo.Snapshot, out _);
 
-			for (int i = VirtualChannelCount - 1; i >= 0; i--)
-				VirtualChannels.ModuleChannels[i].Mute();
+			if (VirtualChannelType == VirtualChannelType.Module)//XX
+			{
+				for (int i = VirtualChannelCount - 1; i >= 0; i--)
+					VirtualChannels.ModuleChannels[i].Mute();
+			}
 		}
 
 
@@ -421,6 +423,31 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 			Array.Fill(channelsDone, true);
 
 			OnEndReached(0);
+		}
+		#endregion
+
+		#region Private methods
+		/********************************************************************/
+		/// <summary>
+		/// Return the time a single tick takes
+		/// </summary>
+		/********************************************************************/
+		private float GetTickTime()
+		{
+			switch (VirtualChannelType)
+			{
+				case VirtualChannelType.Module:
+					return 1000.0f / PlayingFrequency;
+
+				case VirtualChannelType.Buffer:
+					return (VirtualChannels.BufferChannels[0].GetBufferLength() * 1000.0f) / MixerFrequency;
+
+				case VirtualChannelType.MixedBuffer:
+					return (VirtualChannels.MixedBufferChannels[0].GetBufferLength() * 1000.0f) / MixerFrequency;
+
+				default:
+					throw new NotImplementedException($"Channel type {VirtualChannelType} not implemented");
+			}
 		}
 		#endregion
 	}

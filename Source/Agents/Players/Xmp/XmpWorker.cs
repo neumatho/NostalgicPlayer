@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Ports.LibXmp;
 using Polycode.NostalgicPlayer.Ports.LibXmp.Containers.Common;
@@ -20,7 +21,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 	/// <summary>
 	/// Main worker class
 	/// </summary>
-	internal class XmpWorker : ModulePlayerWithPositionDurationAgentBase
+	internal class XmpWorker : ModulePlayerWithPositionDurationAgentBase, IMixedBufferPlayer
 	{
 		private readonly Xmp_Format_Info currentFormat;
 
@@ -62,10 +63,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 
 		/********************************************************************/
 		/// <summary>
-		/// Return some flags telling what the player supports
+		/// Tells which virtual channels the play want to use
 		/// </summary>
 		/********************************************************************/
-		public override ModulePlayerSupportFlag SupportFlags => base.SupportFlags | ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.BufferDirect | ModulePlayerSupportFlag.Visualize | ModulePlayerSupportFlag.EnableChannels;
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.MixedBuffer;
 
 		#region Identify
 		/********************************************************************/
@@ -194,10 +195,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/// Set the output frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public override void SetOutputFormat(uint mixerFrequency, int channels)
+		public void SetOutputFormat2(uint mixerFrequency, int channels)
 		{
-			base.SetOutputFormat(mixerFrequency, channels);
-
 			libXmp.Xmp_Set_Player(Xmp_Player.MixerFrequency, (int)mixerFrequency);
 			libXmp.Xmp_Set_Player(Xmp_Player.MixerChannels, channels);
 		}
@@ -206,15 +205,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 
 		/********************************************************************/
 		/// <summary>
-		/// Is only called if BufferDirect is set in the SupportFlags. It
-		/// tells your player about the different mixer settings you need to
+		/// Tells your player about the different mixer settings you need to
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public override void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
+		public void ChangeMixerConfiguration2(PlayerMixerInfo mixerInfo)
 		{
-			base.ChangeMixerConfiguration(mixerInfo);
-
 			libXmp.Xmp_Set_Player(Xmp_Player.Mix, mixerInfo.StereoSeparator);
 			libXmp.Xmp_Set_Player(Xmp_Player.Surround, (int)mixerInfo.SurroundMode);
 
@@ -604,11 +600,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 
 		/********************************************************************/
 		/// <summary>
-		/// Holds the channels used by visuals. Only needed for players using
-		/// buffer mode if possible
+		/// Tell whether the player can return visual channels or not
 		/// </summary>
 		/********************************************************************/
-		public override ChannelChanged[] VisualChannels => libXmp.Xmp_Get_Visualizer_Channels();
+		public bool SupportVisualChannels => true;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds the channels used by visuals
+		/// </summary>
+		/********************************************************************/
+		public ChannelChanged[] VisualChannels2 => libXmp.Xmp_Get_Visualizer_Channels();
 		#endregion
 
 		#region Duration calculation
@@ -718,7 +722,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/********************************************************************/
 		private void PlayBuffer(Xmp_Frame_Info frameInfo)
 		{
-			bool realSurroundEnabled = VirtualChannels.ModuleChannels.Length == 4;
+			bool realSurroundEnabled = VirtualChannels.MixedBufferChannels.Length == 4;
 
 			int bufferSize = frameInfo.Buffer_Size / 2 / 2;
 			Span<short> buffer = MemoryMarshal.Cast<sbyte, short>(frameInfo.Buffer.AsSpan());
@@ -749,10 +753,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 					rightRearBuffer[i] = bufferRear[j++];
 				}
 
-				VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels.ModuleChannels[2].PlayBuffer(leftRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels.ModuleChannels[3].PlayBuffer(rightRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.MixedBufferChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.MixedBufferChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.MixedBufferChannels[2].PlayBuffer(leftRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.MixedBufferChannels[3].PlayBuffer(rightRearBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
 			}
 			else
 			{
@@ -762,8 +766,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 					rightBuffer[i] = buffer[j++];
 				}
 
-				VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
-				VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.MixedBufferChannels[0].PlayBuffer(leftBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
+				VirtualChannels.MixedBufferChannels[1].PlayBuffer(rightBuffer, 0, (uint)bufferSize, PlayBufferFlag._16Bit);
 			}
 		}
 

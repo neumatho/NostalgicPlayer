@@ -45,9 +45,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		public bool Initialize(PlayerConfiguration playerConfiguration, out string errorMessage)
 		{
-			mixerLock = new Lock();
-
+			// The order is important, else Cleanup() will fail
 			mixer = soundFactory.GetMixer(((IModulePlayerAgent)playerConfiguration.LoaderInfo.WorkerAgent).VirtualChannelType);
+			mixerLock = new Lock();
 
 			mixer.ClockUpdated += Mixer_ClockUpdated;
 			mixer.PositionChanged += Mixer_PositionChanged;

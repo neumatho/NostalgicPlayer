@@ -22,5 +22,13 @@ namespace Polycode.NostalgicPlayer.Kit.Containers.Types
 		/// looping etc. by itself
 		/// </summary>
 		Buffer,
+
+		/// <summary>
+		/// This type means, your output goes around NostalgicPlayer mixer,
+		/// so the player need to do the mixing itself and output samples in
+		/// the right frequency. You will get that information via the
+		/// SetOutputFormat() method in your player
+		/// </summary>
+		MixedBuffer
 	}
 }

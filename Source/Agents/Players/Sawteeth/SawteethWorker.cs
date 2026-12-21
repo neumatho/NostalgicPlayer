@@ -21,7 +21,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 	/// <summary>
 	/// Main worker class
 	/// </summary>
-	internal class SawteethWorker : ModulePlayerWithSubSongDurationAgentBase
+	internal class SawteethWorker : ModulePlayerWithSubSongDurationAgentBase, IBufferPlayer
 	{
 		private const int CurrentFileVersion = 1200;
 		private const int MaxChan = 12;
@@ -731,6 +731,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 
 			return true;
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tell whether the player can return visual channels or not
+		/// </summary>
+		/********************************************************************/
+		public bool SupportVisualChannels => false;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds the channels used by visuals
+		/// </summary>
+		/********************************************************************/
+		public ChannelChanged[] VisualChannels2 => null;
 		#endregion
 
 		#region Duration calculation

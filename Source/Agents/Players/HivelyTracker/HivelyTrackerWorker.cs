@@ -16,6 +16,7 @@ using Polycode.NostalgicPlayer.Kit;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Kit.Utility;
@@ -25,7 +26,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 	/// <summary>
 	/// Main worker class
 	/// </summary>
-	internal class HivelyTrackerWorker : ModulePlayerWithPositionDurationAgentBase
+	internal class HivelyTrackerWorker : ModulePlayerWithPositionDurationAgentBase, IMixedBufferPlayer
 	{
 		private static readonly Dictionary<Guid, ModuleType> moduleTypeLookup = new Dictionary<Guid, ModuleType>
 		{
@@ -59,6 +60,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		private GlobalPlayingInfo playingInfo;
 		private HvlVoice[] voices;
 
+		private uint mixerFreq;
+		private int mixerChannels;
+
 		private short[] leftBuffer;
 		private short[] rightBuffer;
 
@@ -90,10 +94,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 
 		/********************************************************************/
 		/// <summary>
-		/// Return some flags telling what the player supports
+		/// Tells which virtual channels the play want to use
 		/// </summary>
 		/********************************************************************/
-		public override ModulePlayerSupportFlag SupportFlags => base.SupportFlags | ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.BufferDirect | ModulePlayerSupportFlag.Visualize | ModulePlayerSupportFlag.EnableChannels;
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.MixedBuffer;
 
 		#region Identify
 		/********************************************************************/
@@ -529,9 +533,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		/// Set the output frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public override void SetOutputFormat(uint mixerFrequency, int channels)
+		public void SetOutputFormat2(uint mixerFrequency, int channels)
 		{
-			base.SetOutputFormat(mixerFrequency, channels);
+			mixerFreq = mixerFrequency;
+			mixerChannels = channels;
 
 			long bufferSize = mixerFrequency / 50 / song.SpeedMultiplier;
 
@@ -543,15 +548,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 
 		/********************************************************************/
 		/// <summary>
-		/// Is only called if BufferDirect is set in the SupportFlags. It
-		/// tells your player about the different mixer settings you need to
+		/// Tells your player about the different mixer settings you need to
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public override void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
+		public void ChangeMixerConfiguration2(PlayerMixerInfo mixerInfo)
 		{
-			base.ChangeMixerConfiguration(mixerInfo);
-
 			stereoSeparation = mixerInfo.StereoSeparator;
 
 			for (int i = 0; i < song.Channels; i++)
@@ -728,11 +730,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 
 		/********************************************************************/
 		/// <summary>
-		/// Holds the channels used by visuals. Only needed for players using
-		/// buffer mode if possible
+		/// Tell whether the player can return visual channels or not
 		/// </summary>
 		/********************************************************************/
-		public override ChannelChanged[] VisualChannels => visualizerChannels.Select((x, i) =>
+		public bool SupportVisualChannels => true;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds the channels used by visuals
+		/// </summary>
+		/********************************************************************/
+		public ChannelChanged[] VisualChannels2 => visualizerChannels.Select((x, i) =>
 				new ChannelChanged(enabledChannels[i], x.Muted, x.NoteKicked, x.SampleNumber, -1, -1, 0x280, true, false, x.SamplePosition, x.Volume, x.Frequency, x.Level)).ToArray();
 		#endregion
 
@@ -802,7 +812,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 			}
 
 			if (lastMixerInfo != null)
-				ChangeMixerConfiguration(lastMixerInfo);
+				ChangeMixerConfiguration2(lastMixerInfo);
 
 			UpdateModuleInformation();
 
@@ -2403,10 +2413,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		/********************************************************************/
 		private void PlayBuffer()
 		{
-			VirtualChannels.ModuleChannels[0].PlayBuffer(leftBuffer, 0, (uint)leftBuffer.Length, PlayBufferFlag._16Bit);
+			VirtualChannels.MixedBufferChannels[0].PlayBuffer(leftBuffer, 0, (uint)leftBuffer.Length, PlayBufferFlag._16Bit);
 
 			if (mixerChannels != 1)
-				VirtualChannels.ModuleChannels[1].PlayBuffer(rightBuffer, 0, (uint)rightBuffer.Length, PlayBufferFlag._16Bit);
+				VirtualChannels.MixedBufferChannels[1].PlayBuffer(rightBuffer, 0, (uint)rightBuffer.Length, PlayBufferFlag._16Bit);
 		}
 
 

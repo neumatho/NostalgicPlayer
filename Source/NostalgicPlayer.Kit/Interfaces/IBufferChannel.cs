@@ -36,5 +36,10 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// </summary>
 		/// <param name="pan">is the new panning</param>
 		void SetPanning(ushort pan);
+
+		/// <summary>
+		/// Returns the length of the buffer in samples
+		/// </summary>
+		uint GetBufferLength();
 	}
 }

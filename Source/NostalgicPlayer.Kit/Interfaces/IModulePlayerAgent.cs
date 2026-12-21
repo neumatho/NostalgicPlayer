@@ -119,7 +119,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// Holds the channels used by visuals. Only needed for players using
 		/// buffer mode if possible
 		/// </summary>
-		ChannelChanged[] VisualChannels { get; }
+		ChannelChanged[] VisualChannels { get; }//XX
 
 		/// <summary>
 		/// Return an effect master instance if the player adds extra mixer

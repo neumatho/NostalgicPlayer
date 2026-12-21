@@ -94,6 +94,7 @@ namespace Polycode.NostalgicPlayer.Library.Composition
 
 			container.Register<Mixer>();
 			container.Register<BufferMixer>();
+			container.Register<MixedBufferMixer>();
 			container.Register<Resampler>();
 
 			container.Register<Visualizer>();

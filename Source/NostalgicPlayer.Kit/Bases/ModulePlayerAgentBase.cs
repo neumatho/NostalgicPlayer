@@ -22,16 +22,6 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 	{
 		private static readonly SubSongInfo subSongInfo = new SubSongInfo(1, 0);
 
-		/// <summary>
-		/// Holds the mixer frequency. It is only set if BufferMode is set in the SupportFlags.
-		/// </summary>
-		protected uint mixerFreq;
-
-		/// <summary>
-		/// Holds the number of channels to output. It is only set if BufferMode is set in the SupportFlags.
-		/// </summary>
-		protected int mixerChannels;
-
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -134,10 +124,8 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// this frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public virtual void SetOutputFormat(uint mixerFrequency, int channels)
+		public virtual void SetOutputFormat(uint mixerFrequency, int channels)//XX
 		{
-			mixerFreq = mixerFrequency;
-			mixerChannels = channels;
 		}
 
 
@@ -149,7 +137,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public virtual void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
+		public virtual void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)//XX
 		{
 		}
 
@@ -247,7 +235,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// buffer mode if possible
 		/// </summary>
 		/********************************************************************/
-		public virtual ChannelChanged[] VisualChannels => null;
+		public virtual ChannelChanged[] VisualChannels => null;//XX
 
 
 

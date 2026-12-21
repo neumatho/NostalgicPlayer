@@ -237,7 +237,7 @@ namespace Polycode.NostalgicPlayer.Library.Players
 					}
 
 					// Tell all visuals to start
-					bool channelChangeEnabled = ((currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferMode) == 0) || ((currentPlayer.SupportFlags & (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize)) == (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize));
+					bool channelChangeVisualsEnabled = (currentPlayer is not IVisualChannels) || ((currentPlayer is IVisualChannels visual) && visual.SupportVisualChannels);
 
 					// Set before the first visual is told, so they are told to stop
 					// even if one of them fails to start
@@ -247,7 +247,7 @@ namespace Polycode.NostalgicPlayer.Library.Players
 					{
 						visualAgent.CleanupVisual();
 
-						if (!channelChangeEnabled && (visualAgent is IChannelChangeVisualAgent))
+						if (!channelChangeVisualsEnabled && (visualAgent is IChannelChangeVisualAgent))
 							continue;
 
 						visualAgent.InitVisual(StaticModuleInformation.Channels, StaticModuleInformation.VirtualChannels, StaticModuleInformation.PlayBackSpeakers);
@@ -624,7 +624,7 @@ namespace Polycode.NostalgicPlayer.Library.Players
 
 				SpeakerFlag speakerFlags = currentPlayer.SpeakerFlags;
 				int mixerChannelCount = Enum.GetValues<SpeakerFlag>().Count(flag => (speakerFlags & flag) != 0);	// Count number of bits set
-				int virtualChannelCount = (currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferDirect) != 0 ? mixerChannelCount : currentPlayer.VirtualChannelCount;
+				int virtualChannelCount = currentPlayer is IMixedBufferPlayer ? mixerChannelCount : currentPlayer.VirtualChannelCount;
 
 				currentPlayer.VirtualChannels = CreateVirtualChannel(channelType, virtualChannelCount);
 
@@ -662,6 +662,16 @@ namespace Polycode.NostalgicPlayer.Library.Players
 
 					for (int i = 0; i < channelCount; i++)
 						channels[i] = new BufferDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
+				case VirtualChannelType.MixedBuffer:
+				{
+					IMixedBufferChannel[] channels = new IMixedBufferChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new MixedBufferDummyChannel();
 
 					return new VirtualChannelInfo(channels);
 				}

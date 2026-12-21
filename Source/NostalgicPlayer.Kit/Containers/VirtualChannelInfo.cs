@@ -38,6 +38,18 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 
 		/********************************************************************/
 		/// <summary>
+		/// Constructor
+		/// </summary>
+		/********************************************************************/
+		public VirtualChannelInfo(IMixedBufferChannel[] mixedBufferChannels)
+		{
+			MixedBufferChannels = mixedBufferChannels;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// This will be set for most players. It is an array with channels
 		/// that can be used for normal module playing
 		/// </summary>
@@ -53,5 +65,15 @@ namespace Polycode.NostalgicPlayer.Kit.Containers
 		/// </summary>
 		/********************************************************************/
 		public IBufferChannel[] BufferChannels { get; }
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// This is initialized, when using MixedBufferChannel mode. Use this
+		/// to setup the buffers to play
+		/// </summary>
+		/********************************************************************/
+		public IMixedBufferChannel[] MixedBufferChannels { get; }
 	}
 }

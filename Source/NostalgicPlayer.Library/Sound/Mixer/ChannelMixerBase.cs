@@ -41,24 +41,24 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		private double pendingEqualizerPreAmp;		// Equalizer pre-amp to be applied when equalizer is created
 
 		private readonly Lock mixerInfoLock = new Lock();
-		private MixerInfo mixerInfo;			// The current mixer information
+		private MixerInfo mixerInfo;				// The current mixer information
 
-		private int mixerFrequency;				// The mixer frequency
+		private int mixerFrequency;					// The mixer frequency
 
-		private int virtualChannelCount;		// The number of channels the module use
-		private int mixerChannelCount;			// The number of channels to mix in
-		private int outputChannelCount;			// The number of channels the output want
+		private int virtualChannelCount;			// The number of channels the module use
+		private int mixerChannelCount;				// The number of channels to mix in
+		private int outputChannelCount;				// The number of channels the output want
 
-		private int[][] mixingBuffers;			// A buffer for each mixer channel to hold the mixed data
-		private int bufferSizeInFrames;			// The maximum number of frames a buffer can be
-		private int framesLeft;					// Number of frames left to call the player
+		private int[][] mixingBuffers;				// A buffer for each mixer channel to hold the mixed data
+		private int bufferSizeInFrames;				// The maximum number of frames a buffer can be
+		private int framesLeft;						// Number of frames left to call the player
 
-		private int framesTakenSinceLastCall;	// Holds number of frames taken since the last call to Play(). Used by channel visualizers
+		private int framesTakenSinceLastCall;		// Holds number of frames taken since the last call to Play(). Used by channel visualizers
 
 		private Dictionary<int, int[][]> groupBuffers;
-		private int[][][] mixerBufferMap;		// Maps each virtual channel to mixer buffers
+		private int[][][] mixerBufferMap;			// Maps each virtual channel to mixer buffers
 
-		private int stereoSeparation;			// This is the stereo separation (0-128)
+		private int stereoSeparation;				// This is the stereo separation (0-128)
 
 		private MixerChannelInfo[] mixerChannelInfo;
 
@@ -556,6 +556,25 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 		/********************************************************************/
 		/// <summary>
+		/// Clear the part of the mixing buffers that are going to be used
+		/// </summary>
+		/********************************************************************/
+		private void ClearMixingBuffers(int todoInFrames)
+		{
+			foreach (int[] buffer in mixingBuffers)
+				Array.Clear(buffer, 0, todoInFrames);
+
+			foreach (int[][] buffers in groupBuffers.Values)
+			{
+				foreach (int[] buffer in buffers)
+					Array.Clear(buffer, 0, todoInFrames);
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// This is the main mixer method. It will call the right mixer and
 		/// mix the main module samples. Each chunk of frames mixed is
 		/// converted and stored in the output buffer right away, so any
@@ -680,25 +699,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			}
 
 			return totalFrames;
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Clear the part of the mixing buffers that are going to be used
-		/// </summary>
-		/********************************************************************/
-		private void ClearMixingBuffers(int todoInFrames)
-		{
-			foreach (int[] buffer in mixingBuffers)
-				Array.Clear(buffer, 0, todoInFrames);
-
-			foreach (int[][] buffers in groupBuffers.Values)
-			{
-				foreach (int[] buffer in buffers)
-					Array.Clear(buffer, 0, todoInFrames);
-			}
 		}
 
 

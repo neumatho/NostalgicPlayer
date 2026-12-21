@@ -20,9 +20,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 	/// </summary>
 	internal class BufferMixer : ChannelMixerBase
 	{
-		private IModulePlayerAgent currentPlayer;
+		private IBufferPlayer currentPlayer;
 
-		private uint lastBufferLength;
+		private uint bufferLength;
 		private uint playingFrequency;
 
 		private long levelSum;					// The sum of the squared sample values the mixing methods have mixed
@@ -46,7 +46,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		public override bool Initialize(PlayerConfiguration playerConfiguration, out string errorMessage)
 		{
 			// Get the player instance
-			currentPlayer = (IModulePlayerAgent)playerConfiguration.LoaderInfo.WorkerAgent;
+			currentPlayer = (IBufferPlayer)playerConfiguration.LoaderInfo.WorkerAgent;
 
 			return base.Initialize(playerConfiguration, out errorMessage);
 		}
@@ -76,7 +76,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		protected override int CalculateFramesUntilNextPlayCall(int mixerFrequency)
 		{
-			return (int)(mixerFrequency * lastBufferLength / playingFrequency);
+			return (int)(mixerFrequency * bufferLength / playingFrequency);
 		}
 
 
@@ -89,8 +89,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		protected override ChannelChanged[] ParseChannel(VirtualChannelInfo virtualChannelInfo, MixerChannelInfo[] mixerChannels)
 		{
-			lastBufferLength = uint.MaxValue;
-
 			for (int i = 0; i < mixerChannels.Length; i++)
 			{
 				BufferChannel channel = (BufferChannel)virtualChannelInfo.BufferChannels[i];
@@ -98,18 +96,22 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 				channel.SetMixerChannel(mixerChannel);
 
-				lastBufferLength = Math.Min(lastBufferLength, mixerChannel.SampleInfo.Sample.Length);
-
 				if (i == 0)
+				{
+					bufferLength = mixerChannel.SampleInfo.Sample.Length;
 					playingFrequency = mixerChannel.Frequency;
+				}
 				else
 				{
+					if (mixerChannel.SampleInfo.Sample.Length != bufferLength)
+						throw new InvalidOperationException($"All channels must use the same buffer length {bufferLength}, but buffer {i} has set {mixerChannel.SampleInfo.Sample.Length}");
+
 					if (mixerChannel.Frequency != playingFrequency)
 						throw new InvalidOperationException($"All channels must use the same frequency {playingFrequency}, but buffer {i} has set {mixerChannel.Frequency}");
 				}
 			}
 
-			return currentPlayer.VisualChannels;
+			return currentPlayer.SupportVisualChannels ? currentPlayer.VisualChannels2 : null;
 		}
 
 
