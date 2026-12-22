@@ -641,6 +641,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		{
 			get
 			{
+				uint[] frequencies = new uint[10 * 12];
+
+				for (int i = 0; i < frequencies.Length; i++)
+					frequencies[i] = (uint)Math.Round(n2f[(4 * 12) + i]);
+
 				foreach (Ins inst in ins)
 				{
 					yield return new SampleInfo
@@ -653,7 +658,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 						Sample = null,
 						Length = 0,
 						LoopStart = 0,
-						LoopLength = 0
+						LoopLength = 0,
+						NoteFrequencies = frequencies
 					};
 				}
 			}
@@ -739,7 +745,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		/// Tell whether the player can return visual channels or not
 		/// </summary>
 		/********************************************************************/
-		public bool SupportVisualChannels => false;
+		public bool SupportVisualChannels => true;
 
 
 
@@ -748,7 +754,35 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		/// Holds the channels used by visuals
 		/// </summary>
 		/********************************************************************/
-		public ChannelChanged[] VisualChannels => null;
+		public ChannelChanged[] VisualChannels
+		{
+			get
+			{
+				ChannelChanged[] result = new ChannelChanged[channelCount];
+
+				for (int i = 0; i < channelCount; i++)
+				{
+					Implementation.Player player = p[i];
+					ushort volume = player.VisualVolume;
+
+					double levelSum = 0.0;
+					float[] buffer = player.Buffer;
+					for (int j = 0; j < buffer.Length; j++)
+					{
+						double sample = buffer[j];
+						levelSum += sample * sample;
+					}
+
+					float level = buffer.Length == 0 ? 0.0f : (float)Math.Sqrt(levelSum / buffer.Length);
+					if (level > 1.0f)
+						level = 1.0f;
+
+					result[i] = new ChannelChanged(volume == 0, player.VisualNoteKicked, player.VisualInstrument, -1, -1, 0x280, true, false, null, volume, player.VisualFrequency, level);
+				}
+
+				return result;
+			}
+		}
 		#endregion
 
 		#region Duration calculation

@@ -41,6 +41,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 		private float cutOff;
 		private float cutOffStep;
 
+		private bool visualNoteKicked;
+		private short visualInstrument;
+
 		private readonly float[] buffer;
 
 		/********************************************************************/
@@ -81,6 +84,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 			cutOff = 1.0f;
 			cutOffStep = 1.0f;
 
+			visualNoteKicked = false;
+			visualInstrument = -1;
+
 			JumpPos(0, 0, 0);
 		}
 
@@ -93,6 +99,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 		/********************************************************************/
 		public bool NextBuffer()
 		{
+			visualNoteKicked = false;
+
 			if (nexts < 1)
 			{
 				dAmp = (255.0f - step[seqCount].DAmp) / 255.0f;
@@ -102,6 +110,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 				if (currStep.Ins != 0)
 				{
 					ip.TrigAdsr(currStep.Ins);
+					visualInstrument = currStep.Ins;
+					visualNoteKicked = true;
 
 					amp = 1.0f;
 					ampStep = 0.0f;
@@ -111,7 +121,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 
 				if (currStep.Note != 0)
 				{
-					targetFreq = song.n2f[currStep.Note + voiceInfo.Steps[seqCount].Transp];
+					int noteIndex = currStep.Note + voiceInfo.Steps[seqCount].Transp;
+					if (noteIndex < 0)
+						noteIndex = 0;
+					else if (noteIndex >= song.n2f.Length)
+						noteIndex = song.n2f.Length - 1;
+
+					targetFreq = song.n2f[noteIndex];
+					visualNoteKicked = true;
 					freqStep = 1.0f;
 
 					if ((currStep.Eff & 0xf0) != 0x30)
@@ -306,6 +323,42 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 		/// </summary>
 		/********************************************************************/
 		public float[] Buffer => buffer;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns whether a new instrument or note has started
+		/// </summary>
+		/********************************************************************/
+		public bool VisualNoteKicked => visualNoteKicked;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns the current instrument number
+		/// </summary>
+		/********************************************************************/
+		public short VisualInstrument => visualInstrument;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns the current frequency
+		/// </summary>
+		/********************************************************************/
+		public uint VisualFrequency => ip.VisualFrequency;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns the current volume
+		/// </summary>
+		/********************************************************************/
+		public ushort VisualVolume => (ushort)(amp * dAmp * 256.0f);
 
 
 

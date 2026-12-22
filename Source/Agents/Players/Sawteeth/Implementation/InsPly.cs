@@ -51,6 +51,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 		private float currPartFreq;
 		private float currPartAmp;
 		private float currPartCo;
+		private float visualFrequency;
 
 		// Curr
 		private float res;
@@ -268,9 +269,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 
 			// Freq
 			if (currStep.Relative)
-				w.SetFreq(currPartFreq * insFreq * (1.0f + vAmp * vib.Next()));
+				visualFrequency = currPartFreq * insFreq * (1.0f + vAmp * vib.Next());
 			else
-				w.SetFreq(insFreq * (1.0f + vAmp * vib.Next()));
+				visualFrequency = insFreq * (1.0f + vAmp * vib.Next());
+
+			w.SetFreq(visualFrequency);
 
 			// PWM
 			w.SetPwm(pwmOffs + pAmp * pwm.Next());
@@ -351,6 +354,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 
 			return true;
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Returns the frequency currently sent to the wave generator
+		/// </summary>
+		/********************************************************************/
+		public uint VisualFrequency => (uint)visualFrequency;
 
 
 
