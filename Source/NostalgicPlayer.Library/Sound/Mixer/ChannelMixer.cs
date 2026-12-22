@@ -8,86 +8,21 @@ using System.Collections.ObjectModel;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
-using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers;
 
 namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 {
 	/// <summary>
-	/// This mixer is used for most players
+	/// Contains helper methods to mix channels with full support
 	/// </summary>
-	internal class ModuleMixer : ChannelMixerBase
+	internal class ChannelMixer : Mixer
 	{
-		/********************************************************************/
-		/// <summary>
-		/// Constructor
-		/// </summary>
-		/********************************************************************/
-		public ModuleMixer(IVisualizerFactory visualizerFactory) : base(visualizerFactory)
-		{
-		}
-
-		#region ChannelMixerBase implementation
-		/********************************************************************/
-		/// <summary>
-		/// Allocate the virtual channels
-		/// </summary>
-		/********************************************************************/
-		protected override VirtualChannelInfo CreateVirtualChannels(int channelCount)
-		{
-			IModuleChannel[] channels = new IModuleChannel[channelCount];
-			for (int i = 0; i < channelCount; i++)
-				channels[i] = new ModuleChannel();
-
-			return new VirtualChannelInfo(channels);
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Will parse the channel information and fill in the given mixer
-		/// channels. Will then return visualizer changed information
-		/// </summary>
-		/********************************************************************/
-		protected override ChannelChanged[] ParseChannel(VirtualChannelInfo virtualChannelInfo, MixerChannelInfo[] mixerChannels)
-		{
-			ChannelChanged[] changedChannels = new ChannelChanged[mixerChannels.Length];
-
-			for (int i = 0; i < mixerChannels.Length; i++)
-			{
-				ModuleChannel channel = (ModuleChannel)virtualChannelInfo.ModuleChannels[i];
-				MixerChannelInfo mixerChannel = mixerChannels[i];
-
-				changedChannels[i] = channel.SetMixerChannel(mixerChannel, ClickBuffer);
-			}
-
-			return changedChannels;
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Set channels as active/non-active
-		/// </summary>
-		/********************************************************************/
-		protected override void SetChannelAsActive(VirtualChannelInfo virtualChannelInfo, MixerChannelInfo[] mixerChannels)
-		{
-			// Check all the channels to see if they are still active
-			for (int i = 0; i < mixerChannels.Length; i++)
-				((ModuleChannel)virtualChannelInfo.ModuleChannels[i]).Active(mixerChannels[i].Active);
-		}
-
-
-
 		/********************************************************************/
 		/// <summary>
 		/// Mix all the channels together
 		/// </summary>
 		/********************************************************************/
-		protected override void ChannelMixing(MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, VirtualChannelInfo virtualChannelInfo, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
+		public void Mixing(MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
 		{
 			// Loop through all the channels and mix the samples into the buffer
 			for (int i = 0; i < mixerChannels.Length; i++)
@@ -97,7 +32,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 				if (channelInfo.Kick)
 				{
-					channelInfo.Current = ((long)channelSampleInfo.Sample.Start) << FracBits;
+					channelInfo.Current = ((long)channelSampleInfo.Sample.Start) << Mixer.FracBits;
 					channelInfo.Kick = false;
 					channelInfo.Active = true;
 				}
@@ -107,7 +42,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 				if (channelInfo.Active)
 				{
-					channelInfo.Increment = ((long)channelInfo.Frequency << FracBits) / mixerFrequency;
+					channelInfo.Increment = ((long)channelInfo.Frequency << Mixer.FracBits) / mixerFrequency;
 
 					if ((channelSampleInfo.Flags & SampleFlag.Reverse) != 0)
 						channelInfo.Increment = -channelInfo.Increment;
@@ -117,12 +52,12 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						long newPosition;
 
 						if (channelInfo.RelativePosition)
-							newPosition = (channelInfo.Current >> FracBits) + channelInfo.NewPosition;
+							newPosition = (channelInfo.Current >> Mixer.FracBits) + channelInfo.NewPosition;
 						else
 							newPosition = channelInfo.NewPosition;
 
 						if ((newPosition >= 0) && (newPosition < (channelSampleInfo.Loop != null ? (channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) : (channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length))))
-							channelInfo.Current = newPosition << FracBits;
+							channelInfo.Current = newPosition << Mixer.FracBits;
 
 						channelInfo.Flags &= ~MixerChannelFlag.ChangePosition;
 					}
@@ -175,7 +110,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				}
 			}
 		}
-		#endregion
 
 		#region Private methods
 		/********************************************************************/
@@ -200,17 +134,17 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			}
 
 			// The current size of the playing sample in fixed point
-			long idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << FracBits) - 1 : 0;
+			long idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << Mixer.FracBits) - 1 : 0;
 
 			long idxLoopStart = 0, idxLoopEnd = 0;
 
 			if (channelSampleInfo.Loop != null)
 			{
 				// The loop start position in fixed point
-				idxLoopStart = (long)channelSampleInfo.Loop.Start << FracBits;
+				idxLoopStart = (long)channelSampleInfo.Loop.Start << Mixer.FracBits;
 
 				// The loop end position in fixed point
-				idxLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << FracBits) - 1 : 0;
+				idxLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << Mixer.FracBits) - 1 : 0;
 			}
 
 			while (todoInFrames > 0)
@@ -258,13 +192,13 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						channelInfo.NewSampleInfo = null;
 
 						channelSampleInfo = channelInfo.SampleInfo;
-						channelInfo.Current = (long)channelSampleInfo.Sample.Start << FracBits;
-						idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << FracBits) - 1 : 0;
+						channelInfo.Current = (long)channelSampleInfo.Sample.Start << Mixer.FracBits;
+						idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << Mixer.FracBits) - 1 : 0;
 
 						if (channelSampleInfo.Loop != null)
 						{
-							idxLoopStart = (long)channelSampleInfo.Loop.Start << FracBits;
-							idxLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << FracBits) - 1 : 0;
+							idxLoopStart = (long)channelSampleInfo.Loop.Start << Mixer.FracBits;
+							idxLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << Mixer.FracBits) - 1 : 0;
 						}
 						else
 						{
@@ -290,8 +224,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 								sampleData = channelSampleInfo.Loop.SampleData;
 
 								// Recalculate loop indexes
-								long idxNewLoopStart = (long)channelSampleInfo.Loop.Start << FracBits;
-								long idxNewLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << FracBits) - 1 : 0;
+								long idxNewLoopStart = (long)channelSampleInfo.Loop.Start << Mixer.FracBits;
+								long idxNewLoopEnd = channelSampleInfo.Loop.Length != 0 ? ((long)(channelSampleInfo.Loop.Start + channelSampleInfo.Loop.Length) << Mixer.FracBits) - 1 : 0;
 
 								// The sample is looping, so check if it reached the loopEnd index
 								if ((channelInfo.SampleInfo.Flags & SampleFlag.Bidi) != 0)

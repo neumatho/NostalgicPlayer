@@ -8,7 +8,7 @@ using Polycode.NostalgicPlayer.Library.Loaders.FileDecrunchers;
 using Polycode.NostalgicPlayer.Library.Loaders.FileLoaders;
 using Polycode.NostalgicPlayer.Library.Players;
 using Polycode.NostalgicPlayer.Library.Sound;
-using Polycode.NostalgicPlayer.Library.Sound.Mixer;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers;
 using Polycode.NostalgicPlayer.Library.Sound.Resampler;
 using SimpleInjector;
 

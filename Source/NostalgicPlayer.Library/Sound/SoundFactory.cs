@@ -6,7 +6,7 @@
 using System;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
-using Polycode.NostalgicPlayer.Library.Sound.Mixer;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers;
 
 namespace Polycode.NostalgicPlayer.Library.Sound
 {

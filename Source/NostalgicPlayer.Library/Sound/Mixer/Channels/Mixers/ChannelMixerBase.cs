@@ -4,34 +4,37 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Utility;
 using Polycode.NostalgicPlayer.Library.Containers;
 using Polycode.NostalgicPlayer.Library.Sound.Equalizer;
-using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers;
 using Polycode.NostalgicPlayer.Library.Sound.Timer.Events;
-using Polycode.NostalgicPlayer.Library.Utility;
 
-namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
+namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 {
 	/// <summary>
-	/// This mixer is used when player use mixed buffer mode
+	/// This is the base class used by all mixer types that need to mix
+	/// a number of channels to the output format
 	/// </summary>
-	internal class MixedBufferMixer : SoundBase, IMixer
+	internal abstract class ChannelMixerBase : SoundBase, IMixer
 	{
 		private readonly IVisualizerFactory visualizerFactory;
 
-		private IMixedBufferPlayer currentPlayer;
+		private IModulePlayerAgent currentPlayer;
 
 		private bool playing;
 
 		private DownMixer downMixer;
 		private Visualizer currentVisualizer;
+		private AmigaFilter amigaFilter;
 		private EqualizerFilter equalizer;
 		private double[] pendingEqualizerBands;		// Equalizer bands to be applied when equalizer is created
 		private double pendingEqualizerPreAmp;		// Equalizer pre-amp to be applied when equalizer is created
@@ -39,29 +42,41 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		private readonly Lock mixerInfoLock = new Lock();
 		private MixerInfo mixerInfo;				// The current mixer information
 
+		private int mixerFrequency;					// The mixer frequency
+
+		private int virtualChannelCount;			// The number of channels the module use
 		private int mixerChannelCount;				// The number of channels to mix in
 		private int outputChannelCount;				// The number of channels the output want
 
 		private int[][] mixingBuffers;				// A buffer for each mixer channel to hold the mixed data
 		private int bufferSizeInFrames;				// The maximum number of frames a buffer can be
 		private int framesLeft;						// Number of frames left to call the player
-		private int currentChannelOffset;			// Offset to channel buffer
 
 		private int framesTakenSinceLastCall;		// Holds number of frames taken since the last call to Play(). Used by channel visualizers
 
-		private const int MasterVolume = 256;
+		private Dictionary<int, int[][]> groupBuffers;
+		private int[][][] mixerBufferMap;			// Maps each virtual channel to mixer buffers
+
+		private int stereoSeparation;				// This is the stereo separation (0-128)
+
+		private Mixer theMixer;
+		private MixerChannelInfo[] mixerChannelInfo;
 
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public MixedBufferMixer(IVisualizerFactory visualizerFactory)
+		protected ChannelMixerBase(IVisualizerFactory visualizerFactory)
 		{
 			this.visualizerFactory = visualizerFactory;
 
 			// Initialize member variables
 			playing = false;
+
+			// Initialize mixer variables
+			mixerChannelInfo = null;
+			stereoSeparation = 128;
 		}
 
 
@@ -84,7 +99,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				playing = false;
 
 				// Get the player instance
-				currentPlayer = (IMixedBufferPlayer)playerConfiguration.LoaderInfo.WorkerAgent;
+				currentPlayer = (IModulePlayerAgent)playerConfiguration.LoaderInfo.WorkerAgent;
 
 				// Allocate and initialize he visual component
 				currentVisualizer = visualizerFactory.GetVisualizer();
@@ -102,12 +117,21 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					ChangeConfiguration(playerConfiguration.MixerConfiguration);
 				}
 
+				theMixer = CreateMixer();
+
 				// Get player information
 				SpeakerFlag speakerFlags = currentPlayer.SpeakerFlags;
 				mixerChannelCount = Enum.GetValues<SpeakerFlag>().Count(flag => (speakerFlags & flag) != 0);	// Count number of bits set
+				virtualChannelCount = currentPlayer.VirtualChannelCount;
+
+				// Allocate and initialize the channel structures
+				mixerChannelInfo = new MixerChannelInfo[virtualChannelCount];
+
+				// Clear the channels
+				ClearChannels();
 
 				// Allocate channel objects
-				currentPlayer.VirtualChannels = CreateVirtualChannels(mixerChannelCount);
+				currentPlayer.VirtualChannels = CreateVirtualChannels(virtualChannelCount);
 
 				// Initialize extra channels
 //XX				InitializeExtraChannels(playerConfiguration.MixerConfiguration.ExtraChannels);
@@ -136,6 +160,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 //XX			CleanupExtraChannels();
 
 			// Deallocate mixer
+			theMixer = null;
+			mixerChannelInfo = null;
 			downMixer = null;
 
 			// Deallocate the visualizer
@@ -144,6 +170,11 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 			// Deallocate mixer buffer
 			mixingBuffers = null;
+			groupBuffers = null;
+			mixerBufferMap = null;
+
+			// Deallocate Amiga filter
+			amigaFilter = null;
 
 			// Deallocate equalizer
 			equalizer = null;
@@ -173,6 +204,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		public override void Start()
 		{
 			base.Start();
+
+			// Clear all the channels
+			ClearChannels();
 
 			// Initialize ticks left to call the player
 			framesLeft = 0;
@@ -237,6 +271,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		{
 			base.SetOutputFormat(outputInformation);
 
+			mixerFrequency = outputInformation.Frequency;
 			outputChannelCount = outputInformation.Channels;
 
 			// Get the maximum number of frames the given destination
@@ -248,6 +283,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			mixingBuffers = CreateMixerBuffers();
 
 			currentVisualizer.SetOutputFormat(outputInformation);
+			amigaFilter = new AmigaFilter(mixerFrequency, outputChannelCount);
 
 			// Save current equalizer bands and pre-amp before creating new equalizer
 			double[] currentEqualizerBands = null;
@@ -258,7 +294,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				currentPreAmpGain = equalizer.GetPreAmpGain();
 			}
 
-			equalizer = new EqualizerFilter(outputInformation.Frequency, outputChannelCount);
+			equalizer = new EqualizerFilter(mixerFrequency, outputChannelCount);
 
 			bool disableCenterSpeaker;
 
@@ -289,9 +325,20 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 			lock (currentPlayer)
 			{
-				currentPlayer.SetOutputFormat2((uint)outputInformation.Frequency, outputInformation.Channels);
-
 				downMixer = new DownMixer(currentPlayer.SpeakerFlags, outputInformation.AvailableSpeakers, disableCenterSpeaker);
+			}
+
+			// Create pool of buffers needed for extra effects
+			groupBuffers = new Dictionary<int, int[][]>();
+			mixerBufferMap = new int[virtualChannelCount][][];
+
+			// As default, map all channels to use the same output buffer
+			for (int i = 0; i < virtualChannelCount; i++)
+			{
+				mixerBufferMap[i] = new int[mixerChannelCount][];
+
+				for (int j = 0; j < mixerChannelCount; j++)
+					mixerBufferMap[i][j] = mixingBuffers[j];
 			}
 
 			// Initialize extra channels
@@ -332,6 +379,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		{
 			base.ChangeConfiguration(mixerConfiguration);
 
+			SetStereoSeparation(mixerConfiguration.StereoSeparator);
 			currentVisualizer?.SetVisualsLatency(mixerConfiguration.VisualsLatency);
 
 			lock (mixerInfoLock)
@@ -356,11 +404,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					pendingEqualizerPreAmp = mixerConfiguration.EqualizerPreAmp;
 				}
 			}
-
-			lock (currentPlayer)
-			{
-				currentPlayer.ChangeMixerConfiguration2(mixerInfo);
-			}
 		}
 
 
@@ -368,7 +411,41 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		/// <summary>
 		/// This is the main mixer method. It's the method that is called
-		/// from the MixerStream to read the next bunch of data
+		/// from the MixerStream to read the next bunch of data.
+		///
+		/// The mixer can take any number of mixing channels and mix them to
+		/// any number of output channels. This is done to support more
+		/// channels than stereo.
+		///
+		/// A mixing channel indicates a virtual speaker channel that a
+		/// player will use. Most module players will use 2 channels for
+		/// stereo, but sample players can e.g. return 5 channels (2 front,
+		/// 2 back and subwoofer).
+		///
+		/// The mixer will then mix these channels to the number of output
+		/// channels you have setup in Windows. That way you can play a 5.1
+		/// sample on a stereo setup (and hear all channels) or in a real
+		/// surround setup.
+		///
+		/// Here is a diagram showing how it works. Everything from the
+		/// player call and down is repeated for each chunk of frames
+		/// mixed, so e.g. the Amiga filter is applied with the state
+		/// the player had, while that chunk was played:
+		///
+		/// Player is called which uses the virtual module channels
+		///                         |
+		/// Mix those channels into number of player channels
+		///                         |
+		/// Add DSP effects, such as echo
+		///                         |
+		/// Downmix/upmix to the number of output channels including swapping
+		/// left and right channel if configured
+		///                         |
+		/// Add Amiga filter if enabled
+		///                         |
+		/// Equalizer is applied if enabled
+		///                         |
+		/// Return mixed data to output agent
 		/// </summary>
 		/********************************************************************/
 		public int Mixing(Span<int> outputBuffer, int frameCount, out bool hasEndReached)
@@ -411,23 +488,69 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			return totalFrames;
 		}
 
-		#region Private methods
+		#region Overrides
+		/********************************************************************/
+		/// <summary>
+		/// Create new mixer instance
+		/// </summary>
+		/********************************************************************/
+		protected virtual Mixer CreateMixer()
+		{
+			return new Mixer();
+		}
+
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Allocate the virtual channels
 		/// </summary>
 		/********************************************************************/
-		private VirtualChannelInfo CreateVirtualChannels(int channelCount)
-		{
-			IMixedBufferChannel[] channels = new IMixedBufferChannel[channelCount];
-			for (int i = 0; i < channelCount; i++)
-				channels[i] = new MixedBufferChannel();
+		protected abstract VirtualChannelInfo CreateVirtualChannels(int channelCount);
 
-			return new VirtualChannelInfo(channels);
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Calculate the number of frames to mix before the player need to
+		/// be called again
+		/// </summary>
+		/********************************************************************/
+		protected virtual int CalculateFramesUntilNextPlayCall(int mixerFreq)
+		{
+			return (int)(mixerFreq / currentPlayer.PlayingFrequency);
 		}
 
 
 
+		/********************************************************************/
+		/// <summary>
+		/// Will parse the channel information and fill in the given mixer
+		/// channels. Will then return visualizer changed information
+		/// </summary>
+		/********************************************************************/
+		protected abstract ChannelChanged[] ParseChannel(VirtualChannelInfo virtualChannelInfo, MixerChannelInfo[] mixerChannels);
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Set channels as active/non-active
+		/// </summary>
+		/********************************************************************/
+		protected abstract void SetChannelAsActive(VirtualChannelInfo virtualChannelInfo, MixerChannelInfo[] mixerChannels);
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Mix all the channels together
+		/// </summary>
+		/********************************************************************/
+		protected abstract void ChannelMixing(Mixer mixer, MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, VirtualChannelInfo virtualChannelInfo, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap);
+		#endregion
+
+		#region Private methods
 		/********************************************************************/
 		/// <summary>
 		/// Initialize mixer buffer info array
@@ -449,6 +572,12 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		{
 			foreach (int[] buffer in mixingBuffers)
 				Array.Clear(buffer, 0, todoInFrames);
+
+			foreach (int[][] buffers in groupBuffers.Values)
+			{
+				foreach (int[] buffer in buffers)
+					Array.Clear(buffer, 0, todoInFrames);
+			}
 		}
 
 
@@ -475,6 +604,14 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				DoTimedEvents();
 				IncreaseCurrentTime(framesToProcess);
 
+				// Set all the mixer channels to enabled/disabled depending on the user state
+				for (int i = 0; i < virtualChannelCount; i++)
+				{
+					// virtualChannelNumber can be higher than ChannelsEnabled.Length for e.g. Impulse Tracker modules
+					bool channelEnabled = i >= currentMixerInfo.ChannelsEnabled.Length || currentMixerInfo.ChannelsEnabled[i];
+					mixerChannelInfo[i].Enabled = channelEnabled;
+				}
+
 				int todoInFrames = framesToProcess;
 				while (todoInFrames > 0)
 				{
@@ -485,8 +622,15 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						{
 							currentPlayer.Play();
 
-							// Get the visualizer channels
-							ChannelChanged[] channelChanges = currentPlayer.SupportVisualChannels ? currentPlayer.VisualChannels2 : null;
+							// Parse the channels and initialize mixer and visualizer channels
+							ChannelChanged[] channelChanges = ParseChannel(currentPlayer.VirtualChannels, mixerChannelInfo);
+
+							// Set the enable/disable flag in the visualizer channels
+							if (channelChanges != null)
+							{
+								for (int i = 0; i < virtualChannelCount; i++)
+									channelChanges[i]?.Enabled = mixerChannelInfo[i].Enabled;
+							}
 
 							// If at least one channel has changed its information,
 							// tell visual agents about it
@@ -506,9 +650,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 								timedEventHandler.AddEvent(new PlayerEvent(this, e), framesTakenSinceLastCall);
 
 							framesTakenSinceLastCall = 0;
-							framesLeft = (int)currentPlayer.VirtualChannels.MixedBufferChannels[0].GetBufferLength();
+							framesLeft = CalculateFramesUntilNextPlayCall(mixerFrequency);
 
-							currentChannelOffset = 0;
+							BuildChannelMap();
 
 							if (currentPlayer.HasEndReached)
 							{
@@ -543,30 +687,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					// Prepare the mixing buffers
 					ClearMixingBuffers(leftInFrames);
 
-					// Copy player buffers
-					uint bufLen = 0;
-					PlayBufferFlag playFlag = PlayBufferFlag.None;
-
-					for (int i = 0; i < mixerChannelCount; i++)
-					{
-						MixedBufferChannel channel = (MixedBufferChannel)currentPlayer.VirtualChannels.MixedBufferChannels[i];
-
-						if (i == 0)
-						{
-							bufLen = channel.GetBufferLength();
-							playFlag = channel.GetPlayBufferFlag();
-						}
-						else
-						{
-							if (channel.GetBufferLength() != bufLen)
-								throw new InvalidOperationException($"All channels must use the same buffer length {bufLen}, but buffer {i} has set {channel.GetBufferLength()}");
-
-							if (channel.GetPlayBufferFlag() != playFlag)
-								throw new InvalidOperationException($"All channels must use the same play buffer flag {playFlag}, but buffer {i} has set {channel.GetPlayBufferFlag()}");
-						}
-
-						AddPlayerSamples(channel, currentChannelOffset, mixingBuffers[i], 0, leftInFrames);
-					}
+					// And mix it
+					ChannelMixing(theMixer, currentMixerInfo, mixerFrequency, stereoSeparation, mixerBufferMap, mixerChannelInfo, currentPlayer.VirtualChannels, 0, leftInFrames, downMixer.PlayerSpeakerToChannelMap);
 
 					// Add the effects and convert the mixed data into
 					// the output buffer. This is done for each chunk
@@ -579,7 +701,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					framesLeft -= leftInFrames;
 					todoInFrames -= leftInFrames;
 					totalFrames += leftInFrames;
-					currentChannelOffset += leftInFrames;
+
+					// Check all the channels to see if they are still active
+					SetChannelAsActive(currentPlayer.VirtualChannels, mixerChannelInfo);
 				}
 			}
 
@@ -590,33 +714,45 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 		/********************************************************************/
 		/// <summary>
-		/// Convert the output from the player to 32-bit samples
+		/// Will stop any playing samples in the channels
 		/// </summary>
 		/********************************************************************/
-		private void AddPlayerSamples(MixedBufferChannel channel, int channelOffset, int[] mixingBuffer, int offsetInFrames, int todoInFrames)
+		private void ClearChannels()
 		{
-			int countInFrames = Math.Min(todoInFrames, (int)channel.GetBufferLength() - offsetInFrames);
-			if (countInFrames > 0)
+			for (int i = 0; i < virtualChannelCount; i++)
 			{
-				int vol = MasterVolume * 128;
-
-				if (channel.GetPlayBufferFlag().HasFlag(PlayBufferFlag._16Bit))
+				mixerChannelInfo[i] = new MixerChannelInfo
 				{
-					// 16-bit
-					Span<short> source = SampleHelper.ConvertSampleTypeTo16Bit(channel.GetBuffer(), channel.GetStartOffset());
-
-					for (int i = 0; i < countInFrames; i++)
-						mixingBuffer[offsetInFrames++] = (int)((((long)source[channelOffset + i] << 16) * vol) / 32768);
-				}
-				else
-				{
-					// 8-bit
-					Span<sbyte> source = SampleHelper.ConvertSampleTypeTo8Bit(channel.GetBuffer(), channel.GetStartOffset());
-
-					for (int i = 0; i < countInFrames; i++)
-						mixingBuffer[offsetInFrames++] = (int)((((long)source[channelOffset + i] << 32) * vol) / 32768);
-				}
+					Enabled = true,
+					Kick = false,
+					Active = false,
+					Flags = MixerChannelFlag.None,
+					SampleInfo = new MixerChannelSampleInfo(),
+					Frequency = 10000,
+					Volume = 0,
+					Panning = (int)((((i & 3) == 0) || ((i & 3) == 3)) ? ChannelPanningType.Left : ChannelPanningType.Right),
+					RampVolume = 0,
+					PanningVolume = new int[mixerChannelCount],
+					OldPanningVolume = new int[mixerChannelCount],
+					Current = 0,
+					Increment = 0
+				};
 			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Sets a new stereo separation value in percent
+		/// </summary>
+		/********************************************************************/
+		private void SetStereoSeparation(int separation)
+		{
+			if (separation > 100)
+				separation = 100;
+
+			stereoSeparation = (separation * 128) / 100;
 		}
 
 
@@ -629,12 +765,108 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		private void ProcessMixedData(MixerInfo currentMixerInfo, Span<int> outputBuffer, int todoInFrames)
 		{
+			// Now convert the mixed data to real 32 bit samples
+			foreach (int[] buffer in mixingBuffers)
+				theMixer.ConvertMixedData(buffer, todoInFrames);
+
+			foreach (int[][] buffers in groupBuffers.Values)
+			{
+				foreach (int[] buffer in buffers)
+					theMixer.ConvertMixedData(buffer, todoInFrames);
+			}
+
+			// Add extra effects if enabled and mix all buffers into mixingBuffers
+			AddEffects(todoInFrames);
+
 			// Convert to output format
 			downMixer.ConvertToOutputFormat(currentMixerInfo, mixingBuffers, outputBuffer, todoInFrames);
+
+			lock (currentPlayer)
+			{
+				// Add Amiga low-pass filter if enabled
+				if (currentMixerInfo.EmulateFilter && currentPlayer.AmigaFilter)
+					amigaFilter.Apply(outputBuffer, todoInFrames);
+			}
 
 			// Add equalizer if enabled
 			if (currentMixerInfo.EnableEqualizer)
 				equalizer.Apply(outputBuffer, todoInFrames);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Build a map of output buffers for each channel
+		/// </summary>
+		/********************************************************************/
+		private void BuildChannelMap()
+		{
+			IEffectMaster effectMaster = currentPlayer.EffectMaster;
+			if (effectMaster != null)
+			{
+				IReadOnlyDictionary<int, int> groupMap = effectMaster.GetChannelGroups();
+
+				for (int i = 0; i < virtualChannelCount; i++)
+				{
+					if ((groupMap != null) && groupMap.TryGetValue(i, out int group))
+					{
+						if (!groupBuffers.TryGetValue(group, out int[][] buffer))
+						{
+							// No buffer found, allocate a new one
+							buffer = CreateMixerBuffers();
+							groupBuffers[group] = buffer;
+						}
+
+						for (int j = 0; j < mixerChannelCount; j++)
+							mixerBufferMap[i][j] = buffer[j];
+					}
+					else
+					{
+						// If channel is not mapped, use global buffer
+						for (int j = 0; j < mixerChannelCount; j++)
+							mixerBufferMap[i][j] = mixingBuffers[j];
+					}
+				}
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Adds extra DSP effects from e.g. the current player
+		/// </summary>
+		/********************************************************************/
+		private void AddEffects(int todoInFrames)
+		{
+			// Add effect on each group and mix them together
+			lock (currentPlayer)
+			{
+				IEffectMaster effectMaster = currentPlayer.EffectMaster;
+				if (effectMaster != null)
+				{
+					foreach (KeyValuePair<int, int[][]> pair in groupBuffers)
+					{
+						effectMaster.AddChannelGroupEffects(pair.Key, pair.Value, todoInFrames, (uint)mixerFrequency);
+
+						for (int i = 0; i < mixerChannelCount; i++)
+						{
+							int[] effectBuffer = pair.Value[i];
+							int[] destBuffer = mixingBuffers[i];
+
+							for (int j = 0; j < todoInFrames; j++)
+							{
+								long val = (long)destBuffer[j] + effectBuffer[j];
+								val = (val >= int.MaxValue) ? int.MaxValue - 1 : (val < int.MinValue) ? int.MinValue : val;
+								destBuffer[j] = (int)val;
+							}
+						}
+					}
+
+					effectMaster.AddGlobalEffects(mixingBuffers, todoInFrames, (uint)mixerFrequency);
+				}
+			}
 		}
 		#endregion
 	}

@@ -10,10 +10,9 @@ using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Library.Containers;
-using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers;
 
-namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
+namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 {
 	/// <summary>
 	/// This mixer is used when player use buffer mode
@@ -130,7 +129,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix all the channels together
 		/// </summary>
 		/********************************************************************/
-		protected override void ChannelMixing(MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, VirtualChannelInfo virtualChannelInfo, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
+		protected override void ChannelMixing(Mixer mixer, MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, VirtualChannelInfo virtualChannelInfo, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
 		{
 			// Loop through all the channels and mix the samples into the buffer
 			for (int i = 0; i < mixerChannels.Length; i++)
@@ -140,7 +139,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 				if (channelInfo.Kick)
 				{
-					channelInfo.Current = ((long)channelSampleInfo.Sample.Start) << FracBits;
+					channelInfo.Current = ((long)channelSampleInfo.Sample.Start) << Mixer.FracBits;
 					channelInfo.Kick = false;
 					channelInfo.Active = true;
 				}
@@ -150,7 +149,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 				if (channelInfo.Active)
 				{
-					channelInfo.Increment = ((long)channelInfo.Frequency << FracBits) / mixerFrequency;
+					channelInfo.Increment = ((long)channelInfo.Frequency << Mixer.FracBits) / mixerFrequency;
 
 					int vol = channelInfo.Enabled ? channelInfo.Volume : 0;
 
@@ -196,7 +195,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						}
 					}
 
-					AddChannel(currentMixerInfo, channelInfo, channelMap[i], offsetInFrames, todoInFrames, playerSpeakerToChannelMap);
+					AddChannel(mixer, currentMixerInfo, channelInfo, channelMap[i], offsetInFrames, todoInFrames, playerSpeakerToChannelMap);
 				}
 			}
 		}
@@ -208,7 +207,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix a channel into the buffer
 		/// </summary>
 		/********************************************************************/
-		private void AddChannel(MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, int[][] mixingBuffers, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
+		private void AddChannel(Mixer mixer, MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, int[][] mixingBuffers, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
 		{
 			// todoInFrames at this point is actually the same as todoInSamples, since it works on the
 			// sample to be mixed into the buf[] and the sample is in mono
@@ -225,7 +224,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			}
 
 			// The current size of the playing sample in fixed point
-			long idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << FracBits) - 1 : 0;
+			long idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << Mixer.FracBits) - 1 : 0;
 
 			while (todoInFrames > 0)
 			{
@@ -246,13 +245,13 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					{
 						// Left channel
 						if (channelInfo.PanningVolume[frontLeftSpeaker] != 0)
-							newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 2, channelInfo.PanningVolume[frontLeftSpeaker], channelInfo.OldPanningVolume[frontLeftSpeaker], ref rampVolume, mixingBuffers[frontLeftSpeaker], offsetInFrames, done, ref levelSum);
+							newCurrent = mixer.MixSample(currentMixerInfo, channelInfo, sampleData, 0, 2, channelInfo.PanningVolume[frontLeftSpeaker], channelInfo.OldPanningVolume[frontLeftSpeaker], ref rampVolume, mixingBuffers[frontLeftSpeaker], offsetInFrames, done, ref levelSum);
 
 						// Right channel
 						if (channelInfo.PanningVolume[frontRightSpeaker] != 0)
 						{
 							rampVolume = channelInfo.RampVolume;
-							newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 1, 2, channelInfo.PanningVolume[frontRightSpeaker], channelInfo.OldPanningVolume[frontRightSpeaker], ref rampVolume, mixingBuffers[frontRightSpeaker], offsetInFrames, done, ref levelSum);
+							newCurrent = mixer.MixSample(currentMixerInfo, channelInfo, sampleData, 1, 2, channelInfo.PanningVolume[frontRightSpeaker], channelInfo.OldPanningVolume[frontRightSpeaker], ref rampVolume, mixingBuffers[frontRightSpeaker], offsetInFrames, done, ref levelSum);
 						}
 					}
 					else
@@ -268,9 +267,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 									rampVolume = channelInfo.RampVolume;
 
 									if (i == frontRightSpeaker)
-										newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, -channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
+										newCurrent = mixer.MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, -channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
 									else
-										newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
+										newCurrent = mixer.MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
 								}
 							}
 						}
@@ -281,7 +280,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 								if (channelInfo.PanningVolume[i] != 0)
 								{
 									rampVolume = channelInfo.RampVolume;
-									newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
+									newCurrent = mixer.MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
 								}
 							}
 						}

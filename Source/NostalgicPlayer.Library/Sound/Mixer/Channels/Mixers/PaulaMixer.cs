@@ -9,10 +9,9 @@ using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
-using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers;
 
-namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
+namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 {
 	/// <summary>
 	/// This mixer is used when player use Paula simulation
@@ -84,7 +83,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix all the channels together
 		/// </summary>
 		/********************************************************************/
-		protected override void ChannelMixing(MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, VirtualChannelInfo virtualChannelInfo, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
+		protected override void ChannelMixing(Mixer mixer, MixerInfo currentMixerInfo, int mixerFrequency, int stereoSeparation, int[][][] channelMap, MixerChannelInfo[] mixerChannels, VirtualChannelInfo virtualChannelInfo, int offsetInFrames, int todoInFrames, ReadOnlyDictionary<SpeakerFlag, int> playerSpeakerToChannelMap)
 		{
 			// Loop through all the channels and mix the samples into the buffer
 			for (int i = 0; i < mixerChannels.Length; i++)
@@ -94,7 +93,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 				if (channelInfo.Kick)
 				{
-					channelInfo.Current = ((long)channelSampleInfo.Sample.Start) << FracBits;
+					channelInfo.Current = ((long)channelSampleInfo.Sample.Start) << Mixer.FracBits;
 					channelInfo.Kick = false;
 					channelInfo.Active = true;
 				}
@@ -104,7 +103,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 
 				if (channelInfo.Active)
 				{
-					channelInfo.Increment = ((long)channelInfo.Frequency << FracBits) / mixerFrequency;
+					channelInfo.Increment = ((long)channelInfo.Frequency << Mixer.FracBits) / mixerFrequency;
 
 					int vol = channelInfo.Enabled ? channelInfo.Volume : 0;
 
@@ -118,7 +117,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					channelInfo.PanningVolume[frontLeftSpeaker] = (vol * ((int)ChannelPanningType.Right - pan)) >> 8;
 					channelInfo.PanningVolume[frontRightSpeaker] = (vol * pan) >> 8;
 
-					AddChannel(currentMixerInfo, channelInfo, virtualChannelInfo.PaulaChannels[i], channelMap[i], offsetInFrames, todoInFrames);
+					AddChannel(mixer, currentMixerInfo, channelInfo, virtualChannelInfo.PaulaChannels[i], channelMap[i], offsetInFrames, todoInFrames);
 				}
 			}
 		}
@@ -130,7 +129,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/// Mix a channel into the buffer
 		/// </summary>
 		/********************************************************************/
-		private void AddChannel(MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, IPaulaChannel paulaChannel, int[][] mixingBuffers, int offsetInFrames, int todoInFrames)
+		private void AddChannel(Mixer mixer, MixerInfo currentMixerInfo, MixerChannelInfo channelInfo, IPaulaChannel paulaChannel, int[][] mixingBuffers, int offsetInFrames, int todoInFrames)
 		{
 			// todoInFrames at this point is actually the same as todoInSamples, since it works on the
 			// sample to be mixed into the buf[] and the sample is in mono
@@ -147,7 +146,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			}
 
 			// The current size of the playing sample in fixed point
-			long idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << FracBits) - 1 : 0;
+			long idxEnd = channelSampleInfo.Sample.Length != 0 ? ((long)(channelSampleInfo.Sample.Start + channelSampleInfo.Sample.Length) << Mixer.FracBits) - 1 : 0;
 
 			while (todoInFrames > 0)
 			{
@@ -165,10 +164,10 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					channelSampleInfo.Sample.Length = result.Length;
 
 					sampleData = result.NewSampleAddress;
-					channelInfo.Current = (long)result.StartOffset << FracBits;
-					idxEnd = result.Length != 0 ? ((long)(result.StartOffset + result.Length) << FracBits) - 1 : 0;
+					channelInfo.Current = (long)result.StartOffset << Mixer.FracBits;
+					idxEnd = result.Length != 0 ? ((long)(result.StartOffset + result.Length) << Mixer.FracBits) - 1 : 0;
 
-					long maxIdx = ((long)sampleData.Length << FracBits) - 1;
+					long maxIdx = ((long)sampleData.Length << Mixer.FracBits) - 1;
 					if (idxEnd > maxIdx)
 						idxEnd = maxIdx;
 
@@ -219,7 +218,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 						if (channelInfo.PanningVolume[i] != 0)
 						{
 							rampVolume = channelInfo.RampVolume;
-							newCurrent = MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
+							newCurrent = mixer.MixSample(currentMixerInfo, channelInfo, sampleData, 0, 1, channelInfo.PanningVolume[i], channelInfo.OldPanningVolume[i], ref rampVolume, mixingBuffers[i], offsetInFrames, done, ref levelSum);
 						}
 					}
 
