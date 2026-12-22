@@ -20,6 +20,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 		private bool dmaState;
 		private bool kick;
 		private bool noteKicked;
+		private bool looping;
 
 		private short currentNumber;
 		private Array currentSample;
@@ -67,6 +68,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 			newNumber = sampleNumber;
 			newSample = sampleData;
 			newOffset = startOffset;
+
+			if (dmaState)
+				looping = IsLooping(newSample, newOffset, newLength);
 		}
 
 
@@ -82,6 +86,9 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 				throw new ArgumentException("Length may not be zero", nameof(length));
 
 			newLength = length * 2U;
+
+			if (dmaState)
+				looping = IsLooping(newSample, newOffset, newLength);
 		}
 
 
@@ -147,6 +154,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 				currentLength = newLength;
 
 				kick = true;
+				looping = IsLooping(currentSample, currentOffset, currentLength);
 			}
 
 			dmaState = enabled;
@@ -233,9 +241,42 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 			kick = false;
 			noteKicked = false;
 
-			bool looping = ((currentSample == newSample) && (currentOffset == newOffset) && (currentLength == newLength) && (currentLength > 4)) || ((currentLength > 4) && (currentLength <= 128));
-
 			return new ChannelChanged(!dmaState, kicking, currentNumber, -1, -1, currentLength, looping, false, null, (ushort)vol, freq, level);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Will try to detect, if the sample is looping
+		/// </summary>
+		/********************************************************************/
+		private bool IsLooping(Array sampleData, uint startOffset, uint sampleLength)
+		{
+			if (sampleLength <= 4)
+				return false;
+
+			int start = (int)startOffset;
+			int end = start + (int)Math.Min(sampleLength, (uint)(sampleData.Length - start));
+
+			if (sampleData is sbyte[] signedSamples)
+			{
+				for (int i = start; i < end; i++)
+				{
+					if (signedSamples[i] != 0)
+						return true;
+				}
+			}
+			else if (sampleData is byte[] unsignedSamples)
+			{
+				for (int i = start; i < end; i++)
+				{
+					if (unsignedSamples[i] != 0)
+						return true;
+				}
+			}
+
+			return false;
 		}
 	}
 }
