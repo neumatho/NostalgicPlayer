@@ -21,6 +21,6 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// <summary>
 		/// Holds the channels used by visuals
 		/// </summary>
-		ChannelChanged[] VisualChannels2 { get; }//XX skal omdøbes
+		ChannelChanged[] VisualChannels { get; }
 	}
 }

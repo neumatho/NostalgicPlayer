@@ -195,7 +195,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/// Set the output frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public void SetOutputFormat2(uint mixerFrequency, int channels)
+		public void SetOutputFormat(uint mixerFrequency, int channels)
 		{
 			libXmp.Xmp_Set_Player(Xmp_Player.MixerFrequency, (int)mixerFrequency);
 			libXmp.Xmp_Set_Player(Xmp_Player.MixerChannels, channels);
@@ -209,7 +209,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public void ChangeMixerConfiguration2(PlayerMixerInfo mixerInfo)
+		public void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
 		{
 			libXmp.Xmp_Set_Player(Xmp_Player.Mix, mixerInfo.StereoSeparator);
 			libXmp.Xmp_Set_Player(Xmp_Player.Surround, (int)mixerInfo.SurroundMode);
@@ -612,7 +612,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/// Holds the channels used by visuals
 		/// </summary>
 		/********************************************************************/
-		public ChannelChanged[] VisualChannels2 => libXmp.Xmp_Get_Visualizer_Channels();
+		public ChannelChanged[] VisualChannels => libXmp.Xmp_Get_Visualizer_Channels();
 		#endregion
 
 		#region Duration calculation

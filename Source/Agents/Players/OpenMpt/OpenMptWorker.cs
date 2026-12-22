@@ -245,7 +245,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 		/// Set the output frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public void SetOutputFormat2(uint mixerFrequency, int channels)
+		public void SetOutputFormat(uint mixerFrequency, int channels)
 		{
 			mixerFreq = mixerFrequency;
 		}
@@ -258,7 +258,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public void ChangeMixerConfiguration2(PlayerMixerInfo mixerInfo)
+		public void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
 		{
 			module.Set_Render_Param(Render_Param.StereoSeparation_Percent, mixerInfo.StereoSeparator);
 			surroundMode = mixerInfo.SurroundMode;
@@ -604,7 +604,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OpenMpt
 		/// Holds the channels used by visuals
 		/// </summary>
 		/********************************************************************/
-		public ChannelChanged[] VisualChannels2
+		public ChannelChanged[] VisualChannels
 		{
 			get
 			{

@@ -748,7 +748,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		/// Holds the channels used by visuals
 		/// </summary>
 		/********************************************************************/
-		public ChannelChanged[] VisualChannels2 => null;
+		public ChannelChanged[] VisualChannels => null;
 		#endregion
 
 		#region Duration calculation

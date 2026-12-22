@@ -53,7 +53,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 				int totalPositions = GetTotalNumberOfPositions();
 
 				if (this is IMixedBufferPlayer mixedBufferPlayer)
-					mixedBufferPlayer.SetOutputFormat2(MixerFrequency, 2);
+					mixedBufferPlayer.SetOutputFormat(MixerFrequency, 2);
 
 				originalPositionSubSong = new int[totalPositions];
 				Array.Fill(originalPositionSubSong, -1);

@@ -117,34 +117,6 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 
 		/********************************************************************/
 		/// <summary>
-		/// Is only called if BufferMode is set in the SupportFlags. It tells
-		/// your player what frequency the NostalgicPlayer mixer is using.
-		/// You can use it if you want or you can use your own output
-		/// frequency, but if you also using BufferDirect, you need to use
-		/// this frequency and number of channels
-		/// </summary>
-		/********************************************************************/
-		public virtual void SetOutputFormat(uint mixerFrequency, int channels)//XX
-		{
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Is only called if BufferDirect is set in the SupportFlags. It
-		/// tells your player about the different mixer settings you need to
-		/// take care of
-		/// </summary>
-		/********************************************************************/
-		public virtual void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)//XX
-		{
-		}
-
-
-
-		/********************************************************************/
-		/// <summary>
 		/// This is the main player method
 		/// </summary>
 		/********************************************************************/
@@ -226,16 +198,6 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		{
 			get; set;
 		}
-
-
-
-		/********************************************************************/
-		/// <summary>
-		/// Holds the channels used by visuals. Only needed for players using
-		/// buffer mode if possible
-		/// </summary>
-		/********************************************************************/
-		public virtual ChannelChanged[] VisualChannels => null;//XX
 
 
 

@@ -49,7 +49,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 				int totalSubSongs = SubSongs.Number;
 
 				if (this is IMixedBufferPlayer mixedBufferPlayer)
-					mixedBufferPlayer.SetOutputFormat2(MixerFrequency, 2);
+					mixedBufferPlayer.SetOutputFormat(MixerFrequency, 2);
 
 				for (currentSubSong = 0; currentSubSong < totalSubSongs; currentSubSong++)
 				{

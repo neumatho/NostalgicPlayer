@@ -294,7 +294,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 
 			lock (currentPlayer)
 			{
-				currentPlayer.SetOutputFormat2((uint)outputInformation.Frequency, outputInformation.Channels);
+				currentPlayer.SetOutputFormat((uint)outputInformation.Frequency, outputInformation.Channels);
 
 				downMixer = new DownMixer(currentPlayer.SpeakerFlags, outputInformation.AvailableSpeakers, disableCenterSpeaker);
 			}
@@ -351,7 +351,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 
 			lock (currentPlayer)
 			{
-				currentPlayer.ChangeMixerConfiguration2(mixerInfo);
+				currentPlayer.ChangeMixerConfiguration(mixerInfo);
 			}
 		}
 
@@ -493,7 +493,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 							currentPlayer.Play();
 
 							// Get the visualizer channels
-							ChannelChanged[] channelChanges = currentPlayer.SupportVisualChannels ? currentPlayer.VisualChannels2 : null;
+							ChannelChanged[] channelChanges = currentPlayer.SupportVisualChannels ? currentPlayer.VisualChannels : null;
 
 							// If at least one channel has changed its information,
 							// tell visual agents about it

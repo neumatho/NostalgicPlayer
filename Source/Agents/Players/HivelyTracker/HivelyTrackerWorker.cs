@@ -533,7 +533,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		/// Set the output frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public void SetOutputFormat2(uint mixerFrequency, int channels)
+		public void SetOutputFormat(uint mixerFrequency, int channels)
 		{
 			mixerFreq = mixerFrequency;
 			mixerChannels = channels;
@@ -552,7 +552,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public void ChangeMixerConfiguration2(PlayerMixerInfo mixerInfo)
+		public void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
 		{
 			stereoSeparation = mixerInfo.StereoSeparator;
 
@@ -742,7 +742,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 		/// Holds the channels used by visuals
 		/// </summary>
 		/********************************************************************/
-		public ChannelChanged[] VisualChannels2 => visualizerChannels.Select((x, i) =>
+		public ChannelChanged[] VisualChannels => visualizerChannels.Select((x, i) =>
 				new ChannelChanged(enabledChannels[i], x.Muted, x.NoteKicked, x.SampleNumber, -1, -1, 0x280, true, false, x.SamplePosition, x.Volume, x.Frequency, x.Level)).ToArray();
 		#endregion
 
@@ -812,7 +812,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.HivelyTracker
 			}
 
 			if (lastMixerInfo != null)
-				ChangeMixerConfiguration2(lastMixerInfo);
+				ChangeMixerConfiguration(lastMixerInfo);
 
 			UpdateModuleInformation();
 

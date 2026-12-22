@@ -108,7 +108,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 				}
 			}
 
-			return currentPlayer.SupportVisualChannels ? currentPlayer.VisualChannels2 : null;
+			return currentPlayer.SupportVisualChannels ? currentPlayer.VisualChannels : null;
 		}
 
 

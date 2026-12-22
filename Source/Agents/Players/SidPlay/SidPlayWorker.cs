@@ -449,7 +449,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Set the output frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public void SetOutputFormat2(uint mixerFrequency, int channels)
+		public void SetOutputFormat(uint mixerFrequency, int channels)
 		{
 			engineConfig.frequency = mixerFrequency;
 
@@ -474,7 +474,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// take care of
 		/// </summary>
 		/********************************************************************/
-		public void ChangeMixerConfiguration2(PlayerMixerInfo mixerInfo)
+		public void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
 		{
 			for (int i = ModuleChannelCount; i >= 0; i--)
 				engine.Mute((uint)i / 3, (uint)i % 3, !mixerInfo.ChannelsEnabled[i]);
@@ -812,7 +812,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Holds the channels used by visuals
 		/// </summary>
 		/********************************************************************/
-		public ChannelChanged[] VisualChannels2 => null;
+		public ChannelChanged[] VisualChannels => null;
 		#endregion
 
 		#region Duration calculation

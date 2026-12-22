@@ -53,22 +53,6 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		void CleanupSound();
 
 		/// <summary>
-		/// Is only called if BufferMode is set in the SupportFlags. It tells
-		/// your player what frequency the NostalgicPlayer mixer is using.
-		/// You can use it if you want or you can use your own output
-		/// frequency, but if you also using BufferDirect, you need to use
-		/// this frequency and number of channels
-		/// </summary>
-		void SetOutputFormat(uint mixerFrequency, int channels);//XX
-
-		/// <summary>
-		/// Is only called if BufferDirect is set in the SupportFlags. It
-		/// tells your player about the different mixer settings you need to
-		/// take care of
-		/// </summary>
-		void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo);//XX
-
-		/// <summary>
 		/// This is the main player method
 		/// </summary>
 		void Play();
@@ -116,12 +100,6 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		VirtualChannelInfo VirtualChannels { get; set; }
 
 		/// <summary>
-		/// Holds the channels used by visuals. Only needed for players using
-		/// buffer mode if possible
-		/// </summary>
-		ChannelChanged[] VisualChannels { get; }//XX
-
-		/// <summary>
 		/// Return an effect master instance if the player adds extra mixer
 		/// effects to the output
 		/// </summary>
@@ -140,6 +118,6 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// <summary>
 		/// Event called when the player change sub-song
 		/// </summary>
-		public event SubSongChangedEventHandler SubSongChanged;
+		event SubSongChangedEventHandler SubSongChanged;
 	}
 }
