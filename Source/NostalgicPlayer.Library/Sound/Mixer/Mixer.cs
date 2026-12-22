@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using Polycode.NostalgicPlayer.Kit.Containers;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers;
 using Polycode.NostalgicPlayer.Library.Utility;
 
@@ -31,6 +32,36 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		public const int ClickBuffer = 1 << ClickShift;
 
 		private const int MixBitShift = 7;
+
+		/********************************************************************/
+		/// <summary>
+		/// Will stop any playing samples in the channels
+		/// </summary>
+		/********************************************************************/
+		public void ClearChannels(MixerChannelInfo[] mixerChannels, int mixerChannelCount)
+		{
+			for (int i = 0; i < mixerChannels.Length; i++)
+			{
+				mixerChannels[i] = new MixerChannelInfo
+				{
+					Enabled = true,
+					Kick = false,
+					Active = false,
+					Flags = MixerChannelFlag.None,
+					SampleInfo = new MixerChannelSampleInfo(),
+					Frequency = 10000,
+					Volume = 0,
+					Panning = (int)((((i & 3) == 0) || ((i & 3) == 3)) ? ChannelPanningType.Left : ChannelPanningType.Right),
+					RampVolume = 0,
+					PanningVolume = new int[mixerChannelCount],
+					OldPanningVolume = new int[mixerChannelCount],
+					Current = 0,
+					Increment = 0
+				};
+			}
+		}
+
+
 
 		/********************************************************************/
 		/// <summary>

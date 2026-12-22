@@ -48,6 +48,10 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 
 		private int framesTakenSinceLastCall;		// Holds number of frames taken since the last call to Play(). Used by channel visualizers
 
+		private int stereoSeparation;				// This is the stereo separation (0-128)
+
+		private ExtraChannelMixer extraChannelMixer;
+
 		private const int MasterVolume = 256;
 
 		/********************************************************************/
@@ -109,7 +113,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 				currentPlayer.VirtualChannels = CreateVirtualChannels(mixerChannelCount);
 
 				// Initialize extra channels
-//XX				InitializeExtraChannels(playerConfiguration.MixerConfiguration.ExtraChannels);
+				extraChannelMixer = new ExtraChannelMixer();
+				extraChannelMixer.Initialize(playerConfiguration.MixerConfiguration.ExtraChannels, mixerChannelCount);
 			}
 			catch (Exception ex)
 			{
@@ -132,7 +137,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 		public override void Cleanup()
 		{
 			// Cleanup extra channels
-//XX			CleanupExtraChannels();
+			extraChannelMixer?.Cleanup();
+			extraChannelMixer = null;
 
 			// Deallocate mixer
 			downMixer = null;
@@ -294,21 +300,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 			}
 
 			// Initialize extra channels
-/*			if (extraChannelsMixer != null)
-			{
-				extraChannelsMixingBuffer = CreateMixerBuffers();
-				extraChannelsMixer.SetOutputFormat(outputInformation);
-
-				extraChannelsMixerBufferMap = new int[extraChannelsNumber][][];
-
-				for (int i = 0; i < extraChannelsNumber; i++)
-				{
-					extraChannelsMixerBufferMap[i] = new int[mixerChannelCount][];
-
-					for (int j = 0; j < mixerChannelCount; j++)
-						extraChannelsMixerBufferMap[i][j] = extraChannelsMixingBuffer[j];
-				}
-			}*///XX
+			extraChannelMixer.SetOutputFormat(outputInformation, mixerChannelCount);
 		}
 
 
@@ -331,6 +323,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 		{
 			base.ChangeConfiguration(mixerConfiguration);
 
+			SetStereoSeparation(mixerConfiguration.StereoSeparator);
 			currentVisualizer?.SetVisualsLatency(mixerConfiguration.VisualsLatency);
 
 			lock (mixerInfoLock)
@@ -397,12 +390,12 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 				outputBuffer.Slice(0, frameCount * outputChannelCount).Clear();
 
 			// Mix extra channels into the output buffer
-/*			int extraFramesProcessed = MixExtraChannels(currentMixerInfo, framesToProcess);
+			int extraFramesProcessed = extraChannelMixer.MixExtraChannels(currentMixerInfo, stereoSeparation, framesToProcess, downMixer);
 			if (extraFramesProcessed > 0)
-				AddExtraChannelsIntoOutput(currentMixerInfo, outputBuffer, extraFramesProcessed);
-*///XX
+				extraChannelMixer.AddExtraChannelsIntoOutput(currentMixerInfo, outputBuffer, outputChannelCount, extraFramesProcessed, downMixer);
+
 			// Calculate total frames really written
-			int totalFrames = totalFramesProcessed;//XXMath.Max(totalFramesProcessed, extraFramesProcessed);
+			int totalFrames = Math.Max(totalFramesProcessed, extraFramesProcessed);
 
 			// Tell visual agents about the mixed data
 			currentVisualizer.TellAgentsAboutMixedData(outputBuffer, Math.Max(totalFrames, framesToProcess), downMixer.GetVisualizersChannelMapping(currentMixerInfo), outputChannelCount);
@@ -448,6 +441,21 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 		{
 			foreach (int[] buffer in mixingBuffers)
 				Array.Clear(buffer, 0, todoInFrames);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Sets a new stereo separation value in percent
+		/// </summary>
+		/********************************************************************/
+		private void SetStereoSeparation(int separation)
+		{
+			if (separation > 100)
+				separation = 100;
+
+			stereoSeparation = (separation * 128) / 100;
 		}
 
 
