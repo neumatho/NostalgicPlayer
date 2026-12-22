@@ -11,6 +11,7 @@ using Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Kit.Utility;
@@ -20,7 +21,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 	/// <summary>
 	/// Main worker class
 	/// </summary>
-	internal class SawteethWorker : ModulePlayerWithSubSongDurationAgentBase
+	internal class SawteethWorker : ModulePlayerWithSubSongDurationAgentBase, IBufferPlayer
 	{
 		private const int CurrentFileVersion = 1200;
 		private const int MaxChan = 12;
@@ -41,7 +42,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		private byte instrumentCount;
 		private byte breakPCount;
 
-		private ChannelInfo[] chan;
+		private VoiceInfo[] voices;
 		public Part[] parts;
 		public Ins[] ins;
 		private BreakPoint[] breakPoints;
@@ -58,10 +59,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 
 		/********************************************************************/
 		/// <summary>
-		/// Return some flags telling what the player supports
+		/// Tells which virtual channels the play want to use
 		/// </summary>
 		/********************************************************************/
-		public override ModulePlayerSupportFlag SupportFlags => base.SupportFlags | ModulePlayerSupportFlag.BufferMode;
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.Buffer;
 
 		#region Identify
 		/********************************************************************/
@@ -155,30 +156,30 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 				// Channels
 				//
 				channelCount = Read8Bit(moduleStream);
-				chan = new ChannelInfo[channelCount];
+				voices = new VoiceInfo[channelCount];
 
 				for (int i = 0; i < channelCount; i++)
 				{
-					ChannelInfo chanInfo = new ChannelInfo();
+					VoiceInfo voiceInfo = new VoiceInfo();
 
-					chanInfo.Left = Read8Bit(moduleStream);
-					chanInfo.Right = Read8Bit(moduleStream);
-					chanInfo.Len = Read16Bit(moduleStream);
+					voiceInfo.Left = Read8Bit(moduleStream);
+					voiceInfo.Right = Read8Bit(moduleStream);
+					voiceInfo.Len = Read16Bit(moduleStream);
 
 					// Previous we did not have loop points
 					if (stVersion < 910)
-						chanInfo.LLoop = 0;
+						voiceInfo.LLoop = 0;
 					else
-						chanInfo.LLoop = Read16Bit(moduleStream);
+						voiceInfo.LLoop = Read16Bit(moduleStream);
 
 					// Previous we did not have right loop points
 					if (stVersion < 1200)
-						chanInfo.RLoop = (ushort)(chanInfo.Len - 1);
+						voiceInfo.RLoop = (ushort)(voiceInfo.Len - 1);
 					else
-						chanInfo.RLoop = Read16Bit(moduleStream);
+						voiceInfo.RLoop = Read16Bit(moduleStream);
 
 					// Check the channel length
-					if ((chanInfo.Len < 1) || (chanInfo.Len > ChnSteps))
+					if ((voiceInfo.Len < 1) || (voiceInfo.Len > ChnSteps))
 					{
 						errorMessage = Resources.IDS_SAW_ERR_LOADING_CHANNELS;
 						Cleanup();
@@ -186,13 +187,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 						return AgentResult.Error;
 					}
 
-					if (chanInfo.RLoop >= chanInfo.Len)
-						chanInfo.RLoop = (ushort)(chanInfo.Len - 1);
+					if (voiceInfo.RLoop >= voiceInfo.Len)
+						voiceInfo.RLoop = (ushort)(voiceInfo.Len - 1);
 
 					// Sequence
-					chanInfo.Steps = new ChStep[chanInfo.Len];
+					voiceInfo.Steps = new ChStep[voiceInfo.Len];
 
-					for (int j = 0; j < chanInfo.Len; j++)
+					for (int j = 0; j < voiceInfo.Len; j++)
 					{
 						ChStep step = new ChStep();
 
@@ -200,7 +201,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 						step.Transp = (sbyte)Read8Bit(moduleStream);
 						step.DAmp = Read8Bit(moduleStream);
 
-						chanInfo.Steps[j] = step;
+						voiceInfo.Steps[j] = step;
 					}
 
 					if (moduleStream.EndOfStream)
@@ -211,7 +212,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 						return AgentResult.Error;
 					}
 
-					chan[i] = chanInfo;
+					voices[i] = voiceInfo;
 				}
 
 				//
@@ -278,10 +279,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 				// Check to see if any channels points to a part that does not exist
 				for (int i = 0; i < channelCount; i++)
 				{
-					for (int j = 0; j < chan[i].Len; j++)
+					for (int j = 0; j < voices[i].Len; j++)
 					{
-						if (chan[i].Steps[j].Part >= partCount)
-							chan[i].Steps[j].Part = (byte)(partCount - 1);
+						if (voices[i].Steps[j].Part >= partCount)
+							voices[i].Steps[j].Part = (byte)(partCount - 1);
 					}
 				}
 
@@ -502,7 +503,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 			p = new Implementation.Player[channelCount];
 
 			for (byte i = 0; i < channelCount; i++)
-				p[i] = new Implementation.Player(this, chan[i], i);
+				p[i] = new Implementation.Player(this, voices[i], i);
 
 			// Allocate buffers to hold the output to play
 			outBuffers = new short[channelCount][];
@@ -576,13 +577,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 					Array.Clear(outBuffers[c], 0, spsPal);
 
 				// Calculate panning value
-				ushort pan = (ushort)((((256 - chan[c].Left) * 256) + (256 * chan[c].Right)) / 512);
+				ushort pan = (ushort)((((256 - voices[c].Left) * 256) + (256 * voices[c].Right)) / 512);
 
 				// Tell NostalgicPlayer what to play in this channel
-				VirtualChannels[c].PlayBuffer(outBuffers[c], 0, spsPal, PlayBufferFlag._16Bit);
-				VirtualChannels[c].SetFrequency(44100);
-				VirtualChannels[c].SetVolume(256);
-				VirtualChannels[c].SetPanning(pan);
+				VirtualChannels.BufferChannels[c].PlayBuffer(outBuffers[c], 0, spsPal, PlayBufferFlag._16Bit, 44100);
+				VirtualChannels.BufferChannels[c].SetVolume(256);
+				VirtualChannels.BufferChannels[c].SetPanning(pan);
 			}
 
 			// PAL looping
@@ -593,8 +593,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 				playingInfo.Looped = true;
 				playingInfo.Pals = 0;
 
-				for (int cnt = 0; cnt < chan[0].LLoop; cnt++)
-					playingInfo.Pals += (uint)(parts[chan[0].Steps[cnt].Part].Sps * parts[chan[0].Steps[cnt].Part].Len);
+				for (int cnt = 0; cnt < voices[0].LLoop; cnt++)
+					playingInfo.Pals += (uint)(parts[voices[0].Steps[cnt].Part].Sps * parts[voices[0].Steps[cnt].Part].Len);
 			}
 
 			// Break point part
@@ -731,6 +731,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 
 			return true;
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tell whether the player can return visual channels or not
+		/// </summary>
+		/********************************************************************/
+		public bool SupportVisualChannels => false;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds the channels used by visuals
+		/// </summary>
+		/********************************************************************/
+		public ChannelChanged[] VisualChannels => null;
 		#endregion
 
 		#region Duration calculation
@@ -830,7 +848,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 			breakPoints = null;
 			ins = null;
 			parts = null;
-			chan = null;
+			voices = null;
 		}
 
 
@@ -1109,7 +1127,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			return FormatChannelValues(channelCount, i => chan[i].RLoop + 1);
+			return FormatChannelValues(channelCount, i => voices[i].RLoop + 1);
 		}
 
 

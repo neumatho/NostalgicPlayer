@@ -841,7 +841,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FutureComposer
 		{
 			// Get the voice data
 			VoiceInfo voiData = voiceData[chan];
-			IChannel channel = VirtualChannels[chan];
+			IModuleChannel channel = VirtualChannels.ModuleChannels[chan];
 
 			// Check for end of pattern or "END" mark in pattern
 			if ((voiData.PatternPos == 32) || (voiData.CurPattern.PatternRows[voiData.PatternPos].Note == 0x49))
@@ -971,7 +971,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FutureComposer
 		{
 			// Get the voice data
 			VoiceInfo voiData = voiceData[chan];
-			IChannel channel = VirtualChannels[chan];
+			IModuleChannel channel = VirtualChannels.ModuleChannels[chan];
 
 			// Parse the frequency sequence commands
 			bool oneMore;

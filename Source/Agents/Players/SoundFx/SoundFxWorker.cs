@@ -32,7 +32,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		private uint songLength;
 
 		private GlobalPlayingInfo playingInfo;
-		private Channel[] channelInfo;
+		private VoiceInfo[] voices;
 
 		private bool endReached;
 
@@ -280,10 +280,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			else
 			{
 				// Run any realtime effects
-				MakeEffects(channelInfo[0], VirtualChannels[0]);
-				MakeEffects(channelInfo[1], VirtualChannels[1]);
-				MakeEffects(channelInfo[2], VirtualChannels[2]);
-				MakeEffects(channelInfo[3], VirtualChannels[3]);
+				MakeEffects(voices[0], VirtualChannels.ModuleChannels[0]);
+				MakeEffects(voices[1], VirtualChannels.ModuleChannels[1]);
+				MakeEffects(voices[2], VirtualChannels.ModuleChannels[2]);
+				MakeEffects(voices[3], VirtualChannels.ModuleChannels[3]);
 			}
 
 			// Have we reached the end of the module
@@ -457,7 +457,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/********************************************************************/
 		protected override ISnapshot CreateSnapshot()
 		{
-			return new Snapshot(playingInfo, channelInfo);
+			return new Snapshot(playingInfo, voices);
 		}
 
 
@@ -473,10 +473,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 
 			// Start to make a clone of the snapshot
 			Snapshot currentSnapshot = (Snapshot)snapshot;
-			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Channels);
+			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Voices);
 
 			playingInfo = clonedSnapshot.PlayingInfo;
-			channelInfo = clonedSnapshot.Channels;
+			voices = clonedSnapshot.Voices;
 
 			UpdateModuleInformation();
 
@@ -502,7 +502,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 
 			endReached = false;
 
-			channelInfo = ArrayHelper.InitializeArray<Channel>(4);
+			voices = ArrayHelper.InitializeArray<VoiceInfo>(4);
 
 			// Calculate the frequency to play with
 			SetCiaTimerTempo(delay);
@@ -522,7 +522,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			samples = null;
 
 			playingInfo = null;
-			channelInfo = null;
+			voices = null;
 		}
 
 
@@ -538,10 +538,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			uint[] patternAdr = patterns[orders[playingInfo.TrackPos]];
 
 			// Parse the pattern data
-			PlayNote(channelInfo[0], VirtualChannels[0], patternAdr[playingInfo.PosCounter]);
-			PlayNote(channelInfo[1], VirtualChannels[1], patternAdr[playingInfo.PosCounter + 1]);
-			PlayNote(channelInfo[2], VirtualChannels[2], patternAdr[playingInfo.PosCounter + 2]);
-			PlayNote(channelInfo[3], VirtualChannels[3], patternAdr[playingInfo.PosCounter + 3]);
+			PlayNote(voices[0], VirtualChannels.ModuleChannels[0], patternAdr[playingInfo.PosCounter]);
+			PlayNote(voices[1], VirtualChannels.ModuleChannels[1], patternAdr[playingInfo.PosCounter + 1]);
+			PlayNote(voices[2], VirtualChannels.ModuleChannels[2], patternAdr[playingInfo.PosCounter + 2]);
+			PlayNote(voices[3], VirtualChannels.ModuleChannels[3], patternAdr[playingInfo.PosCounter + 3]);
 
 			// Do we need to break the current pattern?
 			if (playingInfo.BreakFlag)
@@ -581,10 +581,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/// Parse one channel pattern line
 		/// </summary>
 		/********************************************************************/
-		private void PlayNote(Channel channel, IChannel virtChannel, uint patternData)
+		private void PlayNote(VoiceInfo voiceInfo, IModuleChannel channel, uint patternData)
 		{
 			// Remember the pattern data
-			channel.PatternData = patternData;
+			voiceInfo.PatternData = patternData;
 
 			// If there is a PIC command, don't parse the pattern data
 			if ((patternData & 0xffff0000) != 0xfffd0000)
@@ -599,15 +599,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 					Sample curSample = samples[sampleNum - 1];
 
 					// Get the sample information
-					channel.SampleNumber = (short)(sampleNum - 1);
-					channel.Sample = curSample.SampleAddr;
-					channel.SampleLen = curSample.Length;
-					channel.Volume = curSample.Volume;
-					channel.LoopStart = curSample.LoopStart;
-					channel.LoopLength = curSample.LoopLength;
+					voiceInfo.SampleNumber = (short)(sampleNum - 1);
+					voiceInfo.Sample = curSample.SampleAddr;
+					voiceInfo.SampleLen = curSample.Length;
+					voiceInfo.Volume = curSample.Volume;
+					voiceInfo.LoopStart = curSample.LoopStart;
+					voiceInfo.LoopLength = curSample.LoopLength;
 
 					// Get current volume
-					short volume = (short)channel.Volume;
+					short volume = (short)voiceInfo.Volume;
 
 					// Any volume effects
 					switch ((patternData & 0x00000f00) >> 8)
@@ -634,14 +634,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 					}
 
 					// Change the volume on the channel
-					virtChannel.SetAmigaVolume((ushort)volume);
+					channel.SetAmigaVolume((ushort)volume);
 				}
 			}
 
 			// Do we have a pattern PIC command?
 			if ((patternData & 0xffff0000) == 0xfffd0000)
 			{
-				channel.PatternData &= 0xffff0000;
+				voiceInfo.PatternData &= 0xffff0000;
 				return;
 			}
 
@@ -649,16 +649,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 				return;
 
 			// Stop sliding and stepping
-			channel.SlideSpeed = 0;
-			channel.StepValue = 0;
+			voiceInfo.SlideSpeed = 0;
+			voiceInfo.StepValue = 0;
 
 			// Get the period
-			channel.CurrentNote = (ushort)(((patternData & 0xffff0000) >> 16) & 0xefff);
+			voiceInfo.CurrentNote = (ushort)(((patternData & 0xffff0000) >> 16) & 0xefff);
 
 			// Do we have a pattern STP command?
 			if ((patternData & 0xffff0000) == 0xfffe0000)
 			{
-				virtChannel.Mute();
+				channel.Mute();
 				return;
 			}
 
@@ -666,25 +666,25 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			if ((patternData & 0xffff0000) == 0xfffc0000)
 			{
 				playingInfo.BreakFlag = true;
-				channel.PatternData &= 0xefffffff;
+				voiceInfo.PatternData &= 0xefffffff;
 				return;
 			}
 
 			// Do we have a pattern ??? command?
 			if ((patternData & 0xffff0000) == 0xfffb0000)
 			{
-				channel.PatternData &= 0xefffffff;
+				voiceInfo.PatternData &= 0xefffffff;
 				return;
 			}
 
 			// Play the note
-			if (channel.Sample != null)
+			if (voiceInfo.Sample != null)
 			{
-				virtChannel.PlaySample(channel.SampleNumber, channel.Sample, 0, channel.SampleLen);
-				virtChannel.SetAmigaPeriod(channel.CurrentNote);
+				channel.PlaySample(voiceInfo.SampleNumber, voiceInfo.Sample, 0, voiceInfo.SampleLen);
+				channel.SetAmigaPeriod(voiceInfo.CurrentNote);
 
-				if (channel.LoopLength > 2)
-					virtChannel.SetLoop(channel.LoopStart, channel.LoopLength);
+				if (voiceInfo.LoopLength > 2)
+					channel.SetLoop(voiceInfo.LoopStart, voiceInfo.LoopLength);
 			}
 		}
 
@@ -695,82 +695,82 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/// Runs all the realtime effects
 		/// </summary>
 		/********************************************************************/
-		private void MakeEffects(Channel channel, IChannel virtChannel)
+		private void MakeEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
-			if (channel.StepValue != 0)
+			if (voiceInfo.StepValue != 0)
 			{
 				// Well, we need to pitch step the note
-				if (channel.StepValue < 0)
+				if (voiceInfo.StepValue < 0)
 				{
 					// Step it up
-					channel.StepNote = (ushort)(channel.StepNote + channel.StepValue);
+					voiceInfo.StepNote = (ushort)(voiceInfo.StepNote + voiceInfo.StepValue);
 
-					if (channel.StepNote <= channel.StepEndNote)
+					if (voiceInfo.StepNote <= voiceInfo.StepEndNote)
 					{
-						channel.StepValue = 0;
-						channel.StepNote = channel.StepEndNote;
+						voiceInfo.StepValue = 0;
+						voiceInfo.StepNote = voiceInfo.StepEndNote;
 					}
 				}
 				else
 				{
 					// Step it down
-					channel.StepNote = (ushort)(channel.StepNote + channel.StepValue);
+					voiceInfo.StepNote = (ushort)(voiceInfo.StepNote + voiceInfo.StepValue);
 
-					if (channel.StepNote >= channel.StepEndNote)
+					if (voiceInfo.StepNote >= voiceInfo.StepEndNote)
 					{
-						channel.StepValue = 0;
-						channel.StepNote = channel.StepEndNote;
+						voiceInfo.StepValue = 0;
+						voiceInfo.StepNote = voiceInfo.StepEndNote;
 					}
 				}
 
 				// Set the new period on the channel
-				channel.CurrentNote = channel.StepNote;
-				virtChannel.SetAmigaPeriod(channel.CurrentNote);
+				voiceInfo.CurrentNote = voiceInfo.StepNote;
+				channel.SetAmigaPeriod(voiceInfo.CurrentNote);
 			}
 			else
 			{
-				if (channel.SlideSpeed != 0)
+				if (voiceInfo.SlideSpeed != 0)
 				{
-					ushort value = (ushort)(channel.SlideParam & 0x0f);
+					ushort value = (ushort)(voiceInfo.SlideParam & 0x0f);
 
 					if (value != 0)
 					{
-						if (++channel.SlideControl == value)
+						if (++voiceInfo.SlideControl == value)
 						{
-							channel.SlideControl = 0;
-							value = (ushort)((channel.SlideParam << 4) << 3);
+							voiceInfo.SlideControl = 0;
+							value = (ushort)((voiceInfo.SlideParam << 4) << 3);
 
-							if (!channel.SlideDirection)
+							if (!voiceInfo.SlideDirection)
 							{
-								channel.SlidePeriod += 8;
-								value += channel.SlideSpeed;
+								voiceInfo.SlidePeriod += 8;
+								value += voiceInfo.SlideSpeed;
 
-								if (value == channel.SlidePeriod)
-									channel.SlideDirection = true;
+								if (value == voiceInfo.SlidePeriod)
+									voiceInfo.SlideDirection = true;
 							}
 							else
 							{
-								channel.SlidePeriod -= 8;
-								value -= channel.SlideSpeed;
+								voiceInfo.SlidePeriod -= 8;
+								value -= voiceInfo.SlideSpeed;
 
-								if (value == channel.SlidePeriod)
-									channel.SlideDirection = false;
+								if (value == voiceInfo.SlidePeriod)
+									voiceInfo.SlideDirection = false;
 							}
 
 							// Set the new period on the channel
-							channel.CurrentNote = channel.SlidePeriod;
-							virtChannel.SetAmigaPeriod(channel.SlidePeriod);
+							voiceInfo.CurrentNote = voiceInfo.SlidePeriod;
+							channel.SetAmigaPeriod(voiceInfo.SlidePeriod);
 						}
 					}
 				}
 
 				// Well, do we have any effects we need to run
-				switch ((channel.PatternData & 0x00000f00) >> 8)
+				switch ((voiceInfo.PatternData & 0x00000f00) >> 8)
 				{
 					// Arpeggio
 					case 1:
 					{
-						Arpeggio(channel, virtChannel);
+						Arpeggio(voiceInfo, channel);
 						break;
 					}
 
@@ -779,23 +779,23 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 					{
 						ushort newPeriod;
 
-						short bendValue = (short)((channel.PatternData & 0x000000f0) >> 4);
+						short bendValue = (short)((voiceInfo.PatternData & 0x000000f0) >> 4);
 						if (bendValue != 0)
-							newPeriod = (ushort)(((channel.PatternData & 0xefff0000) >> 16) + bendValue);
+							newPeriod = (ushort)(((voiceInfo.PatternData & 0xefff0000) >> 16) + bendValue);
 						else
 						{
-							bendValue = (short)(channel.PatternData & 0x0000000f);
+							bendValue = (short)(voiceInfo.PatternData & 0x0000000f);
 							if (bendValue != 0)
-								newPeriod = (ushort)(((channel.PatternData & 0xefff0000) >> 16) - bendValue);
+								newPeriod = (ushort)(((voiceInfo.PatternData & 0xefff0000) >> 16) - bendValue);
 							else
 								break;
 						}
 
 						// Play the new period
-						virtChannel.SetAmigaPeriod(newPeriod);
+						channel.SetAmigaPeriod(newPeriod);
 
 						// Put the new period into the pattern data
-						channel.PatternData = (channel.PatternData & 0x1000ffff) | ((uint)newPeriod << 16);
+						voiceInfo.PatternData = (voiceInfo.PatternData & 0x1000ffff) | ((uint)newPeriod << 16);
 						break;
 					}
 
@@ -820,14 +820,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 					// SetStepUp
 					case 7:
 					{
-						StepFinder(channel, false);
+						StepFinder(voiceInfo, false);
 						break;
 					}
 
 					// SetStepDown
 					case 8:
 					{
-						StepFinder(channel, true);
+						StepFinder(voiceInfo, true);
 						break;
 					}
 
@@ -838,10 +838,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 					// of it in Flod 4.1, which this is based on
 					case 9:
 					{
-						channel.SlideSpeed = channel.SlidePeriod = channel.CurrentNote;
-						channel.SlideParam = (ushort)(channel.PatternData & 0x000000ff);
-						channel.SlideDirection = false;
-						channel.SlideControl = 0;
+						voiceInfo.SlideSpeed = voiceInfo.SlidePeriod = voiceInfo.CurrentNote;
+						voiceInfo.SlideParam = (ushort)(voiceInfo.PatternData & 0x000000ff);
+						voiceInfo.SlideDirection = false;
+						voiceInfo.SlideControl = 0;
 						break;
 					}
 				}
@@ -855,7 +855,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/// Parse and run the arpeggio effect
 		/// </summary>
 		/********************************************************************/
-		private void Arpeggio(Channel channel, IChannel virtChannel)
+		private void Arpeggio(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			short index;
 
@@ -865,20 +865,20 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 				case 1:
 				case 5:
 				{
-					index = (short)((channel.PatternData & 0x000000f0) >> 4);
+					index = (short)((voiceInfo.PatternData & 0x000000f0) >> 4);
 					break;
 				}
 
 				case 2:
 				case 4:
 				{
-					index = (short)(channel.PatternData & 0x0000000f);
+					index = (short)(voiceInfo.PatternData & 0x0000000f);
 					break;
 				}
 
 				default:
 				{
-					virtChannel.SetAmigaPeriod(channel.CurrentNote);
+					channel.SetAmigaPeriod(voiceInfo.CurrentNote);
 					return;
 				}
 			}
@@ -892,7 +892,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 					return;
 
 				// Found the period, break the loop
-				if (Tables.NoteTable[note] == channel.CurrentNote)
+				if (Tables.NoteTable[note] == voiceInfo.CurrentNote)
 					break;
 
 				// Get the next period
@@ -900,7 +900,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			}
 
 			// Set the period
-			virtChannel.SetAmigaPeriod((ushort)Tables.NoteTable[note + index]);
+			channel.SetAmigaPeriod((ushort)Tables.NoteTable[note + index]);
 		}
 
 
@@ -910,19 +910,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 		/// Initialize the step values
 		/// </summary>
 		/********************************************************************/
-		private void StepFinder(Channel channel, bool stepDown)
+		private void StepFinder(VoiceInfo voiceInfo, bool stepDown)
 		{
 			// Find the step value and the end index
-			short stepValue = (short)(channel.PatternData & 0x0000000f);
-			short endIndex = (short)((channel.PatternData & 0x000000f0) >> 4);
+			short stepValue = (short)(voiceInfo.PatternData & 0x0000000f);
+			short endIndex = (short)((voiceInfo.PatternData & 0x000000f0) >> 4);
 
 			if (stepDown)
 				stepValue = (short)-stepValue;
 			else
 				endIndex = (short)-endIndex;
 
-			channel.StepNote = channel.CurrentNote;
-			channel.StepValue = stepValue;
+			voiceInfo.StepNote = voiceInfo.CurrentNote;
+			voiceInfo.StepValue = stepValue;
 
 			// Find the period in the period table
 			int note = 20;
@@ -931,12 +931,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 				// Couldn't find the period, so don't really step anywhere
 				if (Tables.NoteTable[note] == -1)
 				{
-					channel.StepEndNote = channel.CurrentNote;
+					voiceInfo.StepEndNote = voiceInfo.CurrentNote;
 					return;
 				}
 
 				// Found the period, break the loop
-				if (Tables.NoteTable[note] == channel.CurrentNote)
+				if (Tables.NoteTable[note] == voiceInfo.CurrentNote)
 					break;
 
 				// Get the next period
@@ -944,7 +944,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFx
 			}
 
 			// Get the end note
-			channel.StepEndNote = (ushort)Tables.NoteTable[note + endIndex];
+			voiceInfo.StepEndNote = (ushort)Tables.NoteTable[note + endIndex];
 		}
 
 

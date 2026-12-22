@@ -7,7 +7,6 @@ using System;
 using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
-using Polycode.NostalgicPlayer.Kit.Sound;
 using Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
@@ -17,10 +16,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 	/// </summary>
 	internal class TfmxVoice : PaulaVoice
 	{
-		private readonly PaulaChannel paulaChannel;
+		private readonly IPaulaChannel paulaChannel;
 		private ushort loopCount;
 		private bool isOn;
-		private bool retrig;
 
 		private readonly SampleInfo[] allSamples;
 		private short sampleNumber;
@@ -30,9 +28,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public TfmxVoice(IChannel channel, SampleInfo[] samples)
+		public TfmxVoice(IPaulaChannel channel, SampleInfo[] samples)
 		{
-			paulaChannel = new PaulaChannel(channel);
+			paulaChannel = channel;
 			channel.Interrupt = HandleInterrupt;
 			isOn = false;
 
@@ -49,9 +47,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 		/********************************************************************/
 		public override void On()
 		{
-			retrig = true;
 			TakeNextBuf();
-			retrig = false;
 
 			paulaChannel.SetDma(true);
 			isOn = true;
@@ -97,8 +93,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 					if (length == 0)
 						length = 1;
 
-					paulaChannel.SetAddress(sampleNumber, segment.Array, (uint)segment.Offset, retrig);
-					paulaChannel.Length = length;
+					paulaChannel.SetAddress(sampleNumber, segment.Array, (uint)segment.Offset);
+					paulaChannel.SetLength(length);
 				}
 			}
 		}
@@ -124,8 +120,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 		/********************************************************************/
 		public void UpdateRegisters()
 		{
-			paulaChannel.Period = Paula.Period;
-			paulaChannel.Volume = Paula.Volume > 64 ? (ushort)64 : Paula.Volume;
+			paulaChannel.SetPeriod(Paula.Period);
+			paulaChannel.SetVolume(Paula.Volume > 64 ? (ushort)64 : Paula.Volume);
 		}
 
 
@@ -139,7 +135,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Tfmx
 		{
 			loopCount++;
 
-			return paulaChannel.Interrupt();
+			return paulaChannel.DefaultInterruptHandler();
 		}
 
 

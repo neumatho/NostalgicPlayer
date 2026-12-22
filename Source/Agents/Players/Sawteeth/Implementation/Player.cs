@@ -20,7 +20,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 
 		private readonly SawteethWorker song;
 		private readonly ChStep[] step;
-		private readonly ChannelInfo ch;
+		private readonly VoiceInfo voiceInfo;
 		private InsPly ip;
 
 		private Step currStep;
@@ -48,13 +48,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public Player(SawteethWorker s, ChannelInfo chn, byte chanNum)
+		public Player(SawteethWorker s, VoiceInfo voiceInfo, byte chanNum)
 		{
 			myChannel = chanNum;
 
 			song = s;
-			step = chn.Steps;
-			ch = chn;
+			step = voiceInfo.Steps;
+			this.voiceInfo = voiceInfo;
 
 			ip = new InsPly(s);
 			buffer = new float[s.spsPal];
@@ -111,7 +111,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 
 				if (currStep.Note != 0)
 				{
-					targetFreq = song.n2f[currStep.Note + ch.Steps[seqCount].Transp];
+					targetFreq = song.n2f[currStep.Note + voiceInfo.Steps[seqCount].Transp];
 					freqStep = 1.0f;
 
 					if ((currStep.Eff & 0xf0) != 0x30)
@@ -226,9 +226,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 					stepC = 0;
 					seqCount++;
 
-					if (seqCount > ch.RLoop)
+					if (seqCount > voiceInfo.RLoop)
 					{
-						seqCount = ch.LLoop;	// Limit
+						seqCount = voiceInfo.LLoop;	// Limit
 						tmpLoop = true;
 					}
 
@@ -380,7 +380,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Sawteeth.Implementation
 					stepC = 0;
 					seqCount++;
 
-					if (seqCount >= ch.Len)
+					if (seqCount >= voiceInfo.Len)
 						seqCount = 0;
 
 					currPart = song.parts[step[seqCount].Part];

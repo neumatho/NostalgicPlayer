@@ -370,8 +370,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.Piano.Display
 					}
 				}
 
-				if (channelChangedInfo.Looping)
-					visualChannelInfo.Pulsing = true;
+				visualChannelInfo.Pulsing = channelChangedInfo.Looping;
 
 				if (channelChangedInfo.SamplePosition.HasValue)
 				{

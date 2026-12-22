@@ -9,8 +9,8 @@ using System.Linq;
 using Polycode.NostalgicPlayer.Agent.Player.RichardJoseph.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
-using Polycode.NostalgicPlayer.Kit.Sound;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 {
@@ -28,11 +28,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 
 		private GlobalPlayingInfo playingInfo;
 		private VoiceInfo[] voices;
-		private PaulaChannel[] channels;
 
 		private const int InfoPositionLengthLine = 0;
 		private const int InfoPositionLine = 3;
 		private const int InfoTrackLine = 4;
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		/********************************************************************/
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.Paula;
 
 		#region Identify
 		/********************************************************************/
@@ -388,11 +394,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 
 				voices[i] = voiceInfo;
 			}
-
-			channels = new PaulaChannel[4];
-
-			for (int i = 0; i < 4; i++)
-				channels[i] = new PaulaChannel(VirtualChannels[i]);
 		}
 
 
@@ -406,7 +407,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		{
 			playingInfo = null;
 			voices = null;
-			channels = null;
 
 			samples = null;
 			envelopes = null;

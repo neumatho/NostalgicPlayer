@@ -884,7 +884,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 			}
 
 			for (int i = 0; i < 4; i++)
-				PlayRow(voices[i], VirtualChannels[i]);
+				PlayRow(voices[i], VirtualChannels.ModuleChannels[i]);
 
 			playingInfo.RowPosition++;
 		}
@@ -896,7 +896,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 		/// Initialize channel for a single row
 		/// </summary>
 		/********************************************************************/
-		private void PlayRow(VoiceInfo voiceInfo, IChannel channel)
+		private void PlayRow(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.CurrentVolume = 0;
 			voiceInfo.SlideSpeed = 0;
@@ -1162,7 +1162,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 		private void DoEffectsAndSynths()
 		{
 			for (int i = 0; i < 4; i++)
-				DoEffects(voices[i], VirtualChannels[i]);
+				DoEffects(voices[i], VirtualChannels.ModuleChannels[i]);
 		}
 
 
@@ -1172,7 +1172,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 		/// Run effects for a single channel
 		/// </summary>
 		/********************************************************************/
-		private void DoEffects(VoiceInfo voiceInfo, IChannel channel)
+		private void DoEffects(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.TransposedInstrument == 0)
 			{
@@ -1212,7 +1212,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 		/// Handle arpeggio
 		/// </summary>
 		/********************************************************************/
-		private PeriodInfo DoArpeggio(Instrument instr, VoiceInfo voiceInfo, IChannel channel)
+		private PeriodInfo DoArpeggio(Instrument instr, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			ushort period, previousPeriod;
 
@@ -1339,7 +1339,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 		/// Handle ADSR
 		/// </summary>
 		/********************************************************************/
-		private bool DoAdsr(Instrument instr, VoiceInfo voiceInfo, IChannel channel)
+		private bool DoAdsr(Instrument instr, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.AdsrEnabled)
 			{
@@ -1374,7 +1374,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Synthesis
 		/// Handle envelope generator counter
 		/// </summary>
 		/********************************************************************/
-		private void DoEnvelopeGeneratorCounter(Instrument instr, VoiceInfo voiceInfo, IChannel channel)
+		private void DoEnvelopeGeneratorCounter(Instrument instr, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if ((voiceInfo.EnvelopeGeneratorCounterMode != EnvelopeGeneratorCounterMode.Off) && !voiceInfo.EnvelopeGeneratorCounterDisabled)
 			{

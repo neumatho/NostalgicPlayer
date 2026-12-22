@@ -13,7 +13,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.AmosMusicBank.Containers
 	/// </summary>
 	internal class VoiceInfo : IDeepCloneable<VoiceInfo>
 	{
-		public delegate void EffectFunc(VoiceInfo voiceInfo, IChannel channel);
+		public delegate void EffectFunc(VoiceInfo voiceInfo, IModuleChannel channel);
 
 		public int ChannelNumber { get; set; }
 

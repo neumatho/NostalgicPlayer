@@ -18,10 +18,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10.Containers
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public Snapshot(GlobalPlayingInfo playingInfo, ChannelInfo[] channels)
+		public Snapshot(GlobalPlayingInfo playingInfo, VoiceInfo[] voices)
 		{
 			PlayingInfo = playingInfo.MakeDeepClone();
-			Channels = ArrayHelper.CloneObjectArray(channels);
+			Voices = ArrayHelper.CloneObjectArray(voices);
 		}
 
 
@@ -43,7 +43,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic10.Containers
 		/// 
 		/// </summary>
 		/********************************************************************/
-		public ChannelInfo[] Channels
+		public VoiceInfo[] Voices
 		{
 			get;
 		}

@@ -3,7 +3,10 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers;
 
 namespace Polycode.NostalgicPlayer.Library.Sound
 {
@@ -31,9 +34,25 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 		/// Get a new instance of the mixer
 		/// </summary>
 		/********************************************************************/
-		public Mixer.Mixer GetMixer()
+		public IMixer GetMixer(VirtualChannelType channelType)
 		{
-			return applicationContext.Container.GetInstance<Mixer.Mixer>();
+			switch (channelType)
+			{
+				case VirtualChannelType.Module:
+					return applicationContext.Container.GetInstance<ModuleMixer>();
+
+				case VirtualChannelType.Buffer:
+					return applicationContext.Container.GetInstance<BufferMixer>();
+
+				case VirtualChannelType.MixedBuffer:
+					return applicationContext.Container.GetInstance<MixedBufferMixer>();
+
+				case VirtualChannelType.Paula:
+					return applicationContext.Container.GetInstance<PaulaMixer>();
+
+				default:
+					throw new NotImplementedException($"Channel type {channelType} not implemented");
+			}
 		}
 
 

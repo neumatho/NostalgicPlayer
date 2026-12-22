@@ -2894,7 +2894,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FaceTheMusic
 				if (chn != -1)
 				{
 					VoiceInfo voiceInfo = voices[i];
-					IChannel channel = VirtualChannels[chn];
+					IModuleChannel channel = VirtualChannels.ModuleChannels[chn];
 
 					if (voiceInfo.RetrigSample)
 					{

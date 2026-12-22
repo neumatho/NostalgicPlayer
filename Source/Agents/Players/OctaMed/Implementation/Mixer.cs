@@ -235,12 +235,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OctaMed.Implementation
 
 				// Okay, tell NostalgicPlayer to play the sample
 				if (len > startOffs)
-					worker.VirtualChannels[chNum].PlaySample((short)instNum, sampAdr, startOffs, len - startOffs, playSampleFlag);
+					worker.VirtualChannels.ModuleChannels[chNum].PlaySample((short)instNum, sampAdr, startOffs, len - startOffs, playSampleFlag);
 			}
 
 			// Set loop
 			if (((flags & PlayFlag.Loop) != 0) && (loopLen > 2))
-				worker.VirtualChannels[chNum].SetLoop(loopStart, loopLen, (flags & PlayFlag.PingPongLoop) != 0 ? ChannelLoopType.PingPong : ChannelLoopType.Normal);
+				worker.VirtualChannels.ModuleChannels[chNum].SetLoop(loopStart, loopLen, (flags & PlayFlag.PingPongLoop) != 0 ? ChannelLoopType.PingPong : ChannelLoopType.Normal);
 		}
 
 
@@ -256,7 +256,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OctaMed.Implementation
 			if (chNum >= channels)
 				return;
 
-			worker.VirtualChannels[chNum].SetPosition(change, true);
+			worker.VirtualChannels.ModuleChannels[chNum].SetPosition(change, true);
 		}
 
 
@@ -271,7 +271,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OctaMed.Implementation
 			if (chNum >= channels)
 				return;
 
-			worker.VirtualChannels[chNum].SetPosition(newPos, false);
+			worker.VirtualChannels.ModuleChannels[chNum].SetPosition(newPos, false);
 		}
 
 
@@ -293,7 +293,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OctaMed.Implementation
 			}
 
 			// Tell NostalgicPlayer about the frequency change
-			worker.VirtualChannels[chNum].SetFrequency((uint)freq);
+			worker.VirtualChannels.ModuleChannels[chNum].SetFrequency((uint)freq);
 		}
 
 
@@ -309,8 +309,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OctaMed.Implementation
 				return;
 
 			// Now set the volume and panning
-			worker.VirtualChannels[chNum].SetVolume((ushort)(volume * 2));
-			worker.VirtualChannels[chNum].SetPanning((ushort)(pan * 8 + 128));
+			worker.VirtualChannels.ModuleChannels[chNum].SetVolume((ushort)(volume * 2));
+			worker.VirtualChannels.ModuleChannels[chNum].SetPanning((ushort)(pan * 8 + 128));
 		}
 
 
@@ -341,14 +341,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OctaMed.Implementation
 				if (startSyn[chNum])
 				{
 					// Yes, do it
-					worker.VirtualChannels[chNum].PlaySample((short)instNum, data, 0, length);
+					worker.VirtualChannels.ModuleChannels[chNum].PlaySample((short)instNum, data, 0, length);
 					startSyn[chNum] = false;
 				}
 				else
-					worker.VirtualChannels[chNum].SetSample(data, 0, length);
+					worker.VirtualChannels.ModuleChannels[chNum].SetSample(data, 0, length);
 
 				// Set the loop
-				worker.VirtualChannels[chNum].SetLoop(0, length);
+				worker.VirtualChannels.ModuleChannels[chNum].SetLoop(0, length);
 			}
 		}
 		#endregion
@@ -362,7 +362,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.OctaMed.Implementation
 		private void DoMuteChannel(uint chNum)
 		{
 			if (chNum < channels)
-				worker.VirtualChannels[chNum].Mute();
+				worker.VirtualChannels.ModuleChannels[chNum].Mute();
 		}
 		#endregion
 	}

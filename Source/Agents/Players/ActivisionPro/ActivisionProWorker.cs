@@ -209,7 +209,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				if (playingInfo.SpeedVariationCounter == 0)
 				{
@@ -232,7 +232,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				uint period = (uint)(voiceInfo.Period - voiceInfo.FineTune);
 				channel.SetAmigaPeriod(period);
@@ -1488,7 +1488,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 			playingInfo.SpeedVariationCounter = 0;
 
 			for (int i = 0; i < 4; i++)
-				VirtualChannels[i].Mute();
+				VirtualChannels.ModuleChannels[i].Mute();
 
 			InitializeVoiceInfo();
 
@@ -1690,7 +1690,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ActivisionPro
 		/// Will go to the next track position and parse it
 		/// </summary>
 		/********************************************************************/
-		private void ParseNextTrackPosition(int channelNumber, VoiceInfo voiceInfo, IChannel channel)
+		private void ParseNextTrackPosition(int channelNumber, VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (voiceInfo.TrackNumber == 0xfe)
 			{

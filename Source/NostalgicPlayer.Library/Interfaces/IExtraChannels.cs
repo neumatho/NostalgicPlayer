@@ -25,7 +25,7 @@ namespace Polycode.NostalgicPlayer.Library.Interfaces
 		/// <summary>
 		/// Play the extra channels
 		/// </summary>
-		bool PlayChannels(IChannel[] channels);
+		bool PlayChannels(IModuleChannel[] channels);
 
 		/// <summary>
 		/// Return the number of extra channels

@@ -334,7 +334,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players
 							}
 
 							if (volume != 0x80)
-								PlaySample(worker.VirtualChannels[i], sampleNumber, note, volume);
+								PlaySample(worker.VirtualChannels.ModuleChannels[i], sampleNumber, note, volume);
 						}
 					}
 					else
@@ -455,7 +455,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players
 		/// Play a new sample
 		/// </summary>
 		/********************************************************************/
-		private void PlaySample(IChannel channel, byte sampleNumber, byte note, byte volume)
+		private void PlaySample(IModuleChannel channel, byte sampleNumber, byte note, byte volume)
 		{
 			Sample sample = moduleData.Samples[sampleNumber];
 

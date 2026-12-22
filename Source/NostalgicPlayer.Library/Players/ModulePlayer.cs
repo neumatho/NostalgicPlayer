@@ -9,12 +9,14 @@ using System.Threading;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Library.Agent;
 using Polycode.NostalgicPlayer.Library.Containers;
 using Polycode.NostalgicPlayer.Library.Loaders;
 using Polycode.NostalgicPlayer.Library.Sound;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels;
 
 namespace Polycode.NostalgicPlayer.Library.Players
 {
@@ -235,7 +237,7 @@ namespace Polycode.NostalgicPlayer.Library.Players
 					}
 
 					// Tell all visuals to start
-					bool channelChangeEnabled = ((currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferMode) == 0) || ((currentPlayer.SupportFlags & (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize)) == (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize));
+					bool channelChangeVisualsEnabled = (currentPlayer is not IVisualChannels) || ((currentPlayer is IVisualChannels visual) && visual.SupportVisualChannels);
 
 					// Set before the first visual is told, so they are told to stop
 					// even if one of them fails to start
@@ -245,7 +247,7 @@ namespace Polycode.NostalgicPlayer.Library.Players
 					{
 						visualAgent.CleanupVisual();
 
-						if (!channelChangeEnabled && (visualAgent is IChannelChangeVisualAgent))
+						if (!channelChangeVisualsEnabled && (visualAgent is IChannelChangeVisualAgent))
 							continue;
 
 						visualAgent.InitVisual(StaticModuleInformation.Channels, StaticModuleInformation.VirtualChannels, StaticModuleInformation.PlayBackSpeakers);
@@ -618,18 +620,74 @@ namespace Polycode.NostalgicPlayer.Library.Players
 		{
 			if (currentPlayer is IDuration durationPlayer)
 			{
+				VirtualChannelType channelType = currentPlayer.VirtualChannelType;
+
 				SpeakerFlag speakerFlags = currentPlayer.SpeakerFlags;
 				int mixerChannelCount = Enum.GetValues<SpeakerFlag>().Count(flag => (speakerFlags & flag) != 0);	// Count number of bits set
-				int virtualChannelCount = (currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferDirect) != 0 ? mixerChannelCount : currentPlayer.VirtualChannelCount;
+				int virtualChannelCount = currentPlayer is IMixedBufferPlayer ? mixerChannelCount : currentPlayer.VirtualChannelCount;
 
-				currentPlayer.VirtualChannels = new IChannel[virtualChannelCount];
-
-				for (int i = 0; i < currentPlayer.VirtualChannels.Length; i++)
-					currentPlayer.VirtualChannels[i] = new DummyChannel();
+				currentPlayer.VirtualChannels = CreateVirtualChannel(channelType, virtualChannelCount);
 
 				allSongsInfo = durationPlayer.CalculateDuration();
 				if ((allSongsInfo != null) && (allSongsInfo.Length == 0))
 					allSongsInfo = null;
+			}
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return a virtual channel object with the right channels
+		/// initialized
+		/// </summary>
+		/********************************************************************/
+		private VirtualChannelInfo CreateVirtualChannel(VirtualChannelType channelType, int channelCount)
+		{
+			switch (channelType)
+			{
+				case VirtualChannelType.Module:
+				{
+					IModuleChannel[] channels = new IModuleChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new ModuleDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
+				case VirtualChannelType.Buffer:
+				{
+					IBufferChannel[] channels = new IBufferChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new BufferDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
+				case VirtualChannelType.MixedBuffer:
+				{
+					IMixedBufferChannel[] channels = new IMixedBufferChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new MixedBufferDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
+				case VirtualChannelType.Paula:
+				{
+					IPaulaChannel[] channels = new IPaulaChannel[channelCount];
+
+					for (int i = 0; i < channelCount; i++)
+						channels[i] = new PaulaDummyChannel();
+
+					return new VirtualChannelInfo(channels);
+				}
+
+				default:
+					throw new NotImplementedException($"Channel type {channelType} not implemented");
 			}
 		}
 		#endregion

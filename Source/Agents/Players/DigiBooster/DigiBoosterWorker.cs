@@ -32,7 +32,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		private Pattern[] patterns;
 
 		private GlobalPlayingInfo playingInfo;
-		private ChannelInfo[] channels;
+		private VoiceInfo[] voices;
 
 		private bool endReached;
 
@@ -256,11 +256,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 					for (int i = 0; i < numberOfChannels; i++)
 					{
-						ChannelInfo channelInfo = channels[i];
+						VoiceInfo voiceInfo = voices[i];
 
-						channelInfo.LoopPatternPosition = 0;
-						channelInfo.LoopSongPosition = 0;
-						channelInfo.LoopHowMany = 0;
+						voiceInfo.LoopPatternPosition = 0;
+						voiceInfo.LoopSongPosition = 0;
+						voiceInfo.LoopHowMany = 0;
 					}
 				}
 
@@ -271,10 +271,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 			}
 
 			for (int i = 0; i < numberOfChannels; i++)
-				PlayVoice(channels[i], VirtualChannels[i]);
+				PlayVoice(voices[i], VirtualChannels.ModuleChannels[i]);
 
 			for (int i = 0; i < numberOfChannels; i++)
-				ParseVoice(channels[i], playingInfo.CurrentRow[i]);
+				ParseVoice(voices[i], playingInfo.CurrentRow[i]);
 
 			if (playingInfo.PauseVbl > 0)
 			{
@@ -300,7 +300,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 				ShowSongPosition();
 				ShowPattern();
 
-				if (HasPositionBeenVisited(playingInfo.SongPosition) && channels.All(x => x.LoopHowMany == 0))
+				if (HasPositionBeenVisited(playingInfo.SongPosition) && voices.All(x => x.LoopHowMany == 0))
 					endReached = true;
 
 				MarkPositionAsVisited(playingInfo.SongPosition);
@@ -503,7 +503,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/********************************************************************/
 		protected override ISnapshot CreateSnapshot()
 		{
-			return new Snapshot(playingInfo, channels);
+			return new Snapshot(playingInfo, voices);
 		}
 
 
@@ -519,10 +519,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 			// Start to make a clone of the snapshot
 			Snapshot currentSnapshot = (Snapshot)snapshot;
-			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Channels);
+			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Voices);
 
 			playingInfo = clonedSnapshot.PlayingInfo;
-			channels = clonedSnapshot.Channels;
+			voices = clonedSnapshot.Voices;
 
 			UpdateModuleInformation();
 
@@ -710,10 +710,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 			endReached = false;
 
-			channels = ArrayHelper.InitializeArray<ChannelInfo>(numberOfChannels);
+			voices = ArrayHelper.InitializeArray<VoiceInfo>(numberOfChannels);
 
 			for (int i = 0; i < numberOfChannels; i++)
-				VirtualChannels[i].SetPanning((ushort)panPos[i]);
+				VirtualChannels.ModuleChannels[i].SetPanning((ushort)panPos[i]);
 
 			SetBpmTempo(playingInfo.CiaTempo);
 		}
@@ -732,7 +732,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 			patterns = null;
 
 			playingInfo = null;
-			channels = null;
+			voices = null;
 		}
 
 
@@ -742,72 +742,72 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Play the different voices with the right samples
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(ChannelInfo channelInfo, IChannel channel)
+		private void PlayVoice(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
-			if (channelInfo.MainPeriod != 0)
+			if (voiceInfo.MainPeriod != 0)
 			{
 				bool retrig = false;
 
-				if (channelInfo.OffEnable)
+				if (voiceInfo.OffEnable)
 				{
-					channelInfo.OffEnable = false;
+					voiceInfo.OffEnable = false;
 					retrig = true;
 
-					if (channelInfo.PlayPointer)
+					if (voiceInfo.PlayPointer)
 					{
-						if ((channelInfo.LastRoundInfo.Effect == Effect.Glissando) || (channelInfo.LastRoundInfo.Effect == Effect.GlissandoVolumeSlide))
+						if ((voiceInfo.LastRoundInfo.Effect == Effect.Glissando) || (voiceInfo.LastRoundInfo.Effect == Effect.GlissandoVolumeSlide))
 							retrig = false;
 					}
 				}
 
-				if (channelInfo.MainPeriod == -1)
+				if (voiceInfo.MainPeriod == -1)
 				{
 					channel.Mute();
 
-					channelInfo.PlayPointer = true;
-					channelInfo.MainPeriod = 0;
+					voiceInfo.PlayPointer = true;
+					voiceInfo.MainPeriod = 0;
 				}
 				else
 				{
-					channel.SetAmigaPeriod((uint)channelInfo.MainPeriod);
+					channel.SetAmigaPeriod((uint)voiceInfo.MainPeriod);
 
-					byte vol = channelInfo.MainVolume;
+					byte vol = voiceInfo.MainVolume;
 					if (vol > 64)
 						vol = 64;
 
 					channel.SetAmigaVolume(vol);
 
-					if (channelInfo.RobotEnable)
+					if (voiceInfo.RobotEnable)
 					{
 						if (retrig)
-							channel.PlaySample((short)(channelInfo.OldSampleNumber - 1), channelInfo.RobotBuffers[0], 0, (uint)channelInfo.RobotBytesToPlay);
+							channel.PlaySample((short)(voiceInfo.OldSampleNumber - 1), voiceInfo.RobotBuffers[0], 0, (uint)voiceInfo.RobotBytesToPlay);
 						else
-							channel.SetSample(channelInfo.RobotBuffers[0], 0, (uint)channelInfo.RobotBytesToPlay);
+							channel.SetSample(voiceInfo.RobotBuffers[0], 0, (uint)voiceInfo.RobotBytesToPlay);
 
-						channel.SetLoop(channelInfo.RobotBuffers[0], 0, (uint)channelInfo.RobotBytesToPlay);
+						channel.SetLoop(voiceInfo.RobotBuffers[0], 0, (uint)voiceInfo.RobotBytesToPlay);
 
-						(channelInfo.RobotBuffers[0], channelInfo.RobotBuffers[1]) = (channelInfo.RobotBuffers[1], channelInfo.RobotBuffers[0]);
+						(voiceInfo.RobotBuffers[0], voiceInfo.RobotBuffers[1]) = (voiceInfo.RobotBuffers[1], voiceInfo.RobotBuffers[0]);
 					}
 					else
 					{
 						if (retrig)
 						{
-							Sample sample = samples[channelInfo.OldSampleNumber - 1];
+							Sample sample = samples[voiceInfo.OldSampleNumber - 1];
 
-							if (channelInfo.BackwardEnabled != 0)
+							if (voiceInfo.BackwardEnabled != 0)
 							{
-								channel.PlaySample((short)(channelInfo.OldSampleNumber - 1), channelInfo.SampleData, 0, sample.Length, PlaySampleFlag.Backwards);
+								channel.PlaySample((short)(voiceInfo.OldSampleNumber - 1), voiceInfo.SampleData, 0, sample.Length, PlaySampleFlag.Backwards);
 
-								if ((channelInfo.BackwardEnabled == 2) && (sample.LoopLength > 0))
+								if ((voiceInfo.BackwardEnabled == 2) && (sample.LoopLength > 0))
 									channel.SetLoop(sample.LoopStart, sample.LoopLength);
 							}
 							else
 							{
-								uint length = sample.Length - channelInfo.StartOffset;
+								uint length = sample.Length - voiceInfo.StartOffset;
 
 								if (length > 0)
 								{
-									channel.PlaySample((short)(channelInfo.OldSampleNumber - 1), channelInfo.SampleData, channelInfo.StartOffset, length);
+									channel.PlaySample((short)(voiceInfo.OldSampleNumber - 1), voiceInfo.SampleData, voiceInfo.StartOffset, length);
 
 									if (sample.LoopLength > 0)
 										channel.SetLoop(sample.LoopStart, sample.LoopLength);
@@ -817,7 +817,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 									// Trying to play an empty sample
 									if (sample.LoopLength > 0)
 									{
-										channel.PlaySample((short)(channelInfo.OldSampleNumber - 1), channelInfo.SampleData, sample.LoopStart, sample.LoopLength);
+										channel.PlaySample((short)(voiceInfo.OldSampleNumber - 1), voiceInfo.SampleData, sample.LoopStart, sample.LoopLength);
 										channel.SetLoop(sample.LoopStart, sample.LoopLength);
 									}
 									else
@@ -827,11 +827,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 						}
 					}
 
-					channelInfo.PlayPointer = true;
+					voiceInfo.PlayPointer = true;
 				}
 			}
 
-			channelInfo.IsActive = channel.IsActive;
+			voiceInfo.IsActive = channel.IsActive;
 		}
 
 
@@ -841,76 +841,76 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Parses the next row of pattern data and prepare the voice
 		/// </summary>
 		/********************************************************************/
-		private void ParseVoice(ChannelInfo channelInfo, TrackLine trackLine)
+		private void ParseVoice(VoiceInfo voiceInfo, TrackLine trackLine)
 		{
-			channelInfo.Volume = channelInfo.OldVolume;
+			voiceInfo.Volume = voiceInfo.OldVolume;
 
 			if ((playingInfo.Tempo != 0) && (playingInfo.Count >= playingInfo.Tempo))
 			{
-				ParseRowData(channelInfo, trackLine);
-				DoTriggerEffects(channelInfo);
+				ParseRowData(voiceInfo, trackLine);
+				DoTriggerEffects(voiceInfo);
 			}
 
 			if ((playingInfo.Tempo - 1) == playingInfo.Count)
 			{
-				Effect effect = channelInfo.LastRoundInfo.Effect;
+				Effect effect = voiceInfo.LastRoundInfo.Effect;
 
 				if (effect == Effect.GlissandoVolumeSlide)
 				{
-					channelInfo.LastRoundInfo.Effect = Effect.Glissando;
-					channelInfo.LastRoundInfo.EffectArg = 0;
+					voiceInfo.LastRoundInfo.Effect = Effect.Glissando;
+					voiceInfo.LastRoundInfo.EffectArg = 0;
 				}
 				else
 				{
 					if (effect == Effect.Extra)
 					{
-						ExtraEffect extraEffect = (ExtraEffect)(channelInfo.LastRoundInfo.EffectArg & 0xf0);
+						ExtraEffect extraEffect = (ExtraEffect)(voiceInfo.LastRoundInfo.EffectArg & 0xf0);
 
 						if ((extraEffect != ExtraEffect.CutSample) && (extraEffect != ExtraEffect.Retrace))
 						{
-							channelInfo.LastRoundInfo.Effect = Effect.None;
-							channelInfo.LastRoundInfo.EffectArg = 0;
+							voiceInfo.LastRoundInfo.Effect = Effect.None;
+							voiceInfo.LastRoundInfo.EffectArg = 0;
 						}
 					}
 					else if ((effect != Effect.Robot) && (effect != Effect.Glissando) && (effect != Effect.Vibrato) && (effect != Effect.Arpeggio))
 					{
-						channelInfo.LastRoundInfo.Effect = Effect.None;
-						channelInfo.LastRoundInfo.EffectArg = 0;
+						voiceInfo.LastRoundInfo.Effect = Effect.None;
+						voiceInfo.LastRoundInfo.EffectArg = 0;
 					}
 				}
 			}
 
-			TestPeriod(channelInfo);
-			EffectCommands(channelInfo);
-			TestPeriod(channelInfo);
+			TestPeriod(voiceInfo);
+			EffectCommands(voiceInfo);
+			TestPeriod(voiceInfo);
 
-			channelInfo.GlissandoOldPeriod = channelInfo.LastRoundInfo.Period;
-			channelInfo.OldVolume = channelInfo.Volume;
+			voiceInfo.GlissandoOldPeriod = voiceInfo.LastRoundInfo.Period;
+			voiceInfo.OldVolume = voiceInfo.Volume;
 
-			if (channelInfo.LastRoundInfo.Period == 0)
+			if (voiceInfo.LastRoundInfo.Period == 0)
 			{
-				if (channelInfo.MainPeriod != 0)
-					channelInfo.MainPeriod = -1;
+				if (voiceInfo.MainPeriod != 0)
+					voiceInfo.MainPeriod = -1;
 			}
 			else
 			{
-				channelInfo.MainPeriod = (short)channelInfo.LastRoundInfo.Period;
-				channelInfo.MainVolume = channelInfo.Volume;
+				voiceInfo.MainPeriod = (short)voiceInfo.LastRoundInfo.Period;
+				voiceInfo.MainVolume = voiceInfo.Volume;
 
-				if (channelInfo.BackwardEnabled == 0)
+				if (voiceInfo.BackwardEnabled == 0)
 				{
-					if ((channelInfo.LastRoundInfo.Effect == Effect.Extra) && ((ExtraEffect)(channelInfo.LastRoundInfo.EffectArg & 0xf0) == ExtraEffect.BackwardPlay))
-						channelInfo.BackwardEnabled = (byte)((channelInfo.LastRoundInfo.EffectArg & 0x0f) == 0 ? 1 : 2);
+					if ((voiceInfo.LastRoundInfo.Effect == Effect.Extra) && ((ExtraEffect)(voiceInfo.LastRoundInfo.EffectArg & 0xf0) == ExtraEffect.BackwardPlay))
+						voiceInfo.BackwardEnabled = (byte)((voiceInfo.LastRoundInfo.EffectArg & 0x0f) == 0 ? 1 : 2);
 					else
 					{
-						if (channelInfo.LastRoundInfo.Effect == Effect.Robot)
-							RobotEffect(channelInfo, channelInfo.LastRoundInfo.EffectArg);
+						if (voiceInfo.LastRoundInfo.Effect == Effect.Robot)
+							RobotEffect(voiceInfo, voiceInfo.LastRoundInfo.EffectArg);
 						else
 						{
-							if (channelInfo.RobotEnable)
+							if (voiceInfo.RobotEnable)
 							{
-								channelInfo.OffEnable = true;
-								channelInfo.RobotEnable = false;
+								voiceInfo.OffEnable = true;
+								voiceInfo.RobotEnable = false;
 							}
 						}
 					}
@@ -925,25 +925,25 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Parses the next row of pattern data
 		/// </summary>
 		/********************************************************************/
-		private void ParseRowData(ChannelInfo channelInfo, TrackLine trackLine)
+		private void ParseRowData(VoiceInfo voiceInfo, TrackLine trackLine)
 		{
 			bool oldPeriod = true;
 
-			if (!playingInfo.PauseEnabled && !channelInfo.OnOffChannel && (trackLine.Period != 0))
+			if (!playingInfo.PauseEnabled && !voiceInfo.OnOffChannel && (trackLine.Period != 0))
 			{
 				if (trackLine.Effect == Effect.Glissando)
-					channelInfo.GlissandoNewPeriod = 0;
+					voiceInfo.GlissandoNewPeriod = 0;
 
-				channelInfo.VibratoPeriod = 0;
-				channelInfo.OffEnable = true;
+				voiceInfo.VibratoPeriod = 0;
+				voiceInfo.OffEnable = true;
 
-				channelInfo.OriginalPeriod = FindPeriod(channelInfo, trackLine);
-				channelInfo.LastRoundInfo.Period = channelInfo.OriginalPeriod;
+				voiceInfo.OriginalPeriod = FindPeriod(voiceInfo, trackLine);
+				voiceInfo.LastRoundInfo.Period = voiceInfo.OriginalPeriod;
 
 				oldPeriod = false;
 			}
 
-			byte sampleNumber = channelInfo.LastRoundInfo.SampleNumber;
+			byte sampleNumber = voiceInfo.LastRoundInfo.SampleNumber;
 			Effect effect = Effect.None;
 			byte effectArg = 0;
 
@@ -956,17 +956,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 					if (trackLine.SampleNumber != 0)
 					{
-						byte number = sampleNumber == 0 ? channelInfo.OldSampleNumber : sampleNumber;
+						byte number = sampleNumber == 0 ? voiceInfo.OldSampleNumber : sampleNumber;
 
 						if (oldPeriod && (number != 0))
-							channelInfo.Volume = samples[number - 1].Volume;
+							voiceInfo.Volume = samples[number - 1].Volume;
 						else
 						{
 							sampleNumber = trackLine.SampleNumber;
 
 							if (effect == Effect.Glissando)
 							{
-								if (!channelInfo.IsActive)
+								if (!voiceInfo.IsActive)
 								{
 									sampleNumber = 0;
 									effect = Effect.None;
@@ -976,13 +976,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 							}
 							else
 							{
-								channelInfo.SampleData = samples[sampleNumber - 1].SampleData;
-								channelInfo.StartOffset = 0;
+								voiceInfo.SampleData = samples[sampleNumber - 1].SampleData;
+								voiceInfo.StartOffset = 0;
 							}
 
-							channelInfo.Volume = samples[sampleNumber - 1].Volume;
-							channelInfo.OldSampleNumber = sampleNumber;
-							channelInfo.BackwardEnabled = 0;
+							voiceInfo.Volume = samples[sampleNumber - 1].Volume;
+							voiceInfo.OldSampleNumber = sampleNumber;
+							voiceInfo.BackwardEnabled = 0;
 							return;
 						}
 					}
@@ -990,11 +990,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 				if (trackLine.Period != 0)
 				{
-					sampleNumber = channelInfo.OldSampleNumber;
+					sampleNumber = voiceInfo.OldSampleNumber;
 
 					if ((effect == Effect.Glissando) || (effect == Effect.GlissandoVolumeSlide))
 					{
-						if (!channelInfo.IsActive)
+						if (!voiceInfo.IsActive)
 						{
 							sampleNumber = 0;
 							effect = Effect.None;
@@ -1005,22 +1005,22 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 					{
 						if (sampleNumber == 0)
 						{
-							channelInfo.SampleData = null;
-							channelInfo.StartOffset = 0;
+							voiceInfo.SampleData = null;
+							voiceInfo.StartOffset = 0;
 						}
 						else
 						{
-							channelInfo.SampleData = samples[sampleNumber - 1].SampleData;
-							channelInfo.StartOffset = 0;
+							voiceInfo.SampleData = samples[sampleNumber - 1].SampleData;
+							voiceInfo.StartOffset = 0;
 						}
 					}
 				}
 			}
 			finally
 			{
-				channelInfo.LastRoundInfo.SampleNumber = sampleNumber;
-				channelInfo.LastRoundInfo.Effect = effect;
-				channelInfo.LastRoundInfo.EffectArg = effectArg;
+				voiceInfo.LastRoundInfo.SampleNumber = sampleNumber;
+				voiceInfo.LastRoundInfo.Effect = effect;
+				voiceInfo.LastRoundInfo.EffectArg = effectArg;
 			}
 		}
 
@@ -1031,11 +1031,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Find the period to play
 		/// </summary>
 		/********************************************************************/
-		private ushort FindPeriod(ChannelInfo channelInfo, TrackLine trackLine)
+		private ushort FindPeriod(VoiceInfo voiceInfo, TrackLine trackLine)
 		{
 			byte sampleNumber = trackLine.SampleNumber;
 			if (sampleNumber == 0)
-				sampleNumber = channelInfo.OldSampleNumber;
+				sampleNumber = voiceInfo.OldSampleNumber;
 
 			if (sampleNumber == 0)
 				return 0;
@@ -1066,17 +1066,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Check given period for "out-of-bounds" values
 		/// </summary>
 		/********************************************************************/
-		private void TestPeriod(ChannelInfo channelInfo)
+		private void TestPeriod(VoiceInfo voiceInfo)
 		{
-			if (channelInfo.LastRoundInfo.Period == 0)
+			if (voiceInfo.LastRoundInfo.Period == 0)
 			{
-				channelInfo.LastRoundInfo.Period = 0;
-				channelInfo.LastRoundInfo.SampleNumber = 0;
-				channelInfo.LastRoundInfo.Effect = Effect.None;
-				channelInfo.LastRoundInfo.EffectArg = 0;
+				voiceInfo.LastRoundInfo.Period = 0;
+				voiceInfo.LastRoundInfo.SampleNumber = 0;
+				voiceInfo.LastRoundInfo.Effect = Effect.None;
+				voiceInfo.LastRoundInfo.EffectArg = 0;
 			}
-			else if (channelInfo.LastRoundInfo.Period < 113)
-				channelInfo.LastRoundInfo.Period = 113;
+			else if (voiceInfo.LastRoundInfo.Period < 113)
+				voiceInfo.LastRoundInfo.Period = 113;
 		}
 
 
@@ -1086,33 +1086,33 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Check for effects that only run once
 		/// </summary>
 		/********************************************************************/
-		private void DoTriggerEffects(ChannelInfo channelInfo)
+		private void DoTriggerEffects(VoiceInfo voiceInfo)
 		{
-			if ((channelInfo.LastRoundInfo.SampleNumber == 0) || (samples[channelInfo.LastRoundInfo.SampleNumber - 1].SampleData == null))
+			if ((voiceInfo.LastRoundInfo.SampleNumber == 0) || (samples[voiceInfo.LastRoundInfo.SampleNumber - 1].SampleData == null))
 			{
-				channelInfo.LastRoundInfo.Period = 0;
-				channelInfo.LastRoundInfo.SampleNumber = 0;
+				voiceInfo.LastRoundInfo.Period = 0;
+				voiceInfo.LastRoundInfo.SampleNumber = 0;
 			}
 
-			EffectCommands2(channelInfo);
+			EffectCommands2(voiceInfo);
 
-			if (channelInfo.OnOffChannel)
+			if (voiceInfo.OnOffChannel)
 			{
-				channelInfo.LastRoundInfo.Period = 0;
-				channelInfo.LastRoundInfo.SampleNumber = 0;
-				channelInfo.LastRoundInfo.Effect = Effect.None;
-				channelInfo.LastRoundInfo.EffectArg = 0;
+				voiceInfo.LastRoundInfo.Period = 0;
+				voiceInfo.LastRoundInfo.SampleNumber = 0;
+				voiceInfo.LastRoundInfo.Effect = Effect.None;
+				voiceInfo.LastRoundInfo.EffectArg = 0;
 			}
 			else
 			{
-				if ((channelInfo.LastRoundInfo.Effect == Effect.Extra) && ((ExtraEffect)channelInfo.LastRoundInfo.EffectArg == ExtraEffect.StopPlaying))
+				if ((voiceInfo.LastRoundInfo.Effect == Effect.Extra) && ((ExtraEffect)voiceInfo.LastRoundInfo.EffectArg == ExtraEffect.StopPlaying))
 				{
-					channelInfo.OffEnable = true;
+					voiceInfo.OffEnable = true;
 
-					channelInfo.LastRoundInfo.Period = 0;
-					channelInfo.LastRoundInfo.SampleNumber = 0;
-					channelInfo.LastRoundInfo.Effect = Effect.None;
-					channelInfo.LastRoundInfo.EffectArg = 0;
+					voiceInfo.LastRoundInfo.Period = 0;
+					voiceInfo.LastRoundInfo.SampleNumber = 0;
+					voiceInfo.LastRoundInfo.Effect = Effect.None;
+					voiceInfo.LastRoundInfo.EffectArg = 0;
 				}
 			}
 		}
@@ -1124,10 +1124,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Handle effects which are only run once
 		/// </summary>
 		/********************************************************************/
-		private void EffectCommands2(ChannelInfo channelInfo)
+		private void EffectCommands2(VoiceInfo voiceInfo)
 		{
-			Effect effect = channelInfo.LastRoundInfo.Effect;
-			byte effectArg = channelInfo.LastRoundInfo.EffectArg;
+			Effect effect = voiceInfo.LastRoundInfo.Effect;
+			byte effectArg = voiceInfo.LastRoundInfo.EffectArg;
 
 			if ((effect != Effect.None) || (effectArg != 0))
 			{
@@ -1135,7 +1135,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 				{
 					case Effect.SampleOffset:
 					{
-						SampleOffsetMain(channelInfo, effectArg);
+						SampleOffsetMain(voiceInfo, effectArg);
 						break;
 					}
 
@@ -1147,7 +1147,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 					case Effect.SetVolume:
 					{
-						SetVolume(channelInfo, effectArg);
+						SetVolume(voiceInfo, effectArg);
 						break;
 					}
 
@@ -1178,43 +1178,43 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 							case ExtraEffect.ChannelOnOff:
 							{
-								ChannelOnOff(channelInfo, effectArg);
+								ChannelOnOff(voiceInfo, effectArg);
 								break;
 							}
 
 							case ExtraEffect.FineSlideUp:
 							{
-								FineSlideUp(channelInfo, effectArg);
+								FineSlideUp(voiceInfo, effectArg);
 								break;
 							}
 
 							case ExtraEffect.FineSlideDown:
 							{
-								FineSlideDown(channelInfo, effectArg);
+								FineSlideDown(voiceInfo, effectArg);
 								break;
 							}
 
 							case ExtraEffect.Loop:
 							{
-								Loop(channelInfo, effectArg);
+								Loop(voiceInfo, effectArg);
 								break;
 							}
 
 							case ExtraEffect.SampleOffset:
 							{
-								SampleOffsetExtra(channelInfo, effectArg);
+								SampleOffsetExtra(voiceInfo, effectArg);
 								break;
 							}
 
 							case ExtraEffect.FineVolumeUp:
 							{
-								FineVolumeUp(channelInfo, effectArg);
+								FineVolumeUp(voiceInfo, effectArg);
 								break;
 							}
 
 							case ExtraEffect.FineVolumeDown:
 							{
-								FineVolumeDown(channelInfo, effectArg);
+								FineVolumeDown(voiceInfo, effectArg);
 								break;
 							}
 
@@ -1238,10 +1238,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Handle effects which are run for every tick
 		/// </summary>
 		/********************************************************************/
-		private void EffectCommands(ChannelInfo channelInfo)
+		private void EffectCommands(VoiceInfo voiceInfo)
 		{
-			Effect effect = channelInfo.LastRoundInfo.Effect;
-			byte effectArg = channelInfo.LastRoundInfo.EffectArg;
+			Effect effect = voiceInfo.LastRoundInfo.Effect;
+			byte effectArg = voiceInfo.LastRoundInfo.EffectArg;
 
 			if ((effect != Effect.None) || (effectArg != 0))
 			{
@@ -1249,49 +1249,49 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 				{
 					case Effect.Arpeggio:
 					{
-						Arpeggio(channelInfo, effectArg);
+						Arpeggio(voiceInfo, effectArg);
 						break;
 					}
 
 					case Effect.PortamentoUp:
 					{
-						PortamentoUp(channelInfo, effectArg);
+						PortamentoUp(voiceInfo, effectArg);
 						break;
 					}
 
 					case Effect.PortamentoDown:
 					{
-						PortamentoDown(channelInfo, effectArg);
+						PortamentoDown(voiceInfo, effectArg);
 						break;
 					}
 
 					case Effect.Glissando:
 					{
-						Glissando(channelInfo, effectArg);
+						Glissando(voiceInfo, effectArg);
 						break;
 					}
 
 					case Effect.Vibrato:
 					{
-						Vibrato(channelInfo, effectArg);
+						Vibrato(voiceInfo, effectArg);
 						break;
 					}
 
 					case Effect.GlissandoVolumeSlide:
 					{
-						GlissandoVolumeSlide(channelInfo, effectArg);
+						GlissandoVolumeSlide(voiceInfo, effectArg);
 						break;
 					}
 
 					case Effect.VibratoVolumeSlide:
 					{
-						VibratoVolumeSlide(channelInfo, effectArg);
+						VibratoVolumeSlide(voiceInfo, effectArg);
 						break;
 					}
 
 					case Effect.VolumeSlide:
 					{
-						VolumeSlide(channelInfo, effectArg);
+						VolumeSlide(voiceInfo, effectArg);
 						break;
 					}
 
@@ -1304,13 +1304,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 						{
 							case ExtraEffect.Retrace:
 							{
-								Retrace(channelInfo, effectArg);
+								Retrace(voiceInfo, effectArg);
 								break;
 							}
 
 							case ExtraEffect.CutSample:
 							{
-								CutSample(channelInfo, effectArg);
+								CutSample(voiceInfo, effectArg);
 								break;
 							}
 						}
@@ -1328,40 +1328,40 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void Loop(ChannelInfo channelInfo, byte effectArg)
+		private void Loop(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (effectArg == 0)
 			{
-				if (channelInfo.LoopHowMany == 0)
+				if (voiceInfo.LoopHowMany == 0)
 				{
-					channelInfo.LoopPatternPosition = (sbyte)(playingInfo.PatternPosition - 1);
-					channelInfo.LoopSongPosition = playingInfo.SongPosition;
+					voiceInfo.LoopPatternPosition = (sbyte)(playingInfo.PatternPosition - 1);
+					voiceInfo.LoopSongPosition = playingInfo.SongPosition;
 				}
 			}
 			else
 			{
-				if (channelInfo.LoopHowMany != 0)
+				if (voiceInfo.LoopHowMany != 0)
 				{
-					channelInfo.LoopHowMany--;
+					voiceInfo.LoopHowMany--;
 
-					if (channelInfo.LoopHowMany == 0)
+					if (voiceInfo.LoopHowMany == 0)
 					{
-						channelInfo.LoopPatternPosition = 0;
-						channelInfo.LoopSongPosition = 0;
-						channelInfo.LoopHowMany = 0;
+						voiceInfo.LoopPatternPosition = 0;
+						voiceInfo.LoopSongPosition = 0;
+						voiceInfo.LoopHowMany = 0;
 					}
 					else
 					{
-						playingInfo.PatternPosition = channelInfo.LoopPatternPosition;
-						playingInfo.SongPosition = channelInfo.LoopSongPosition;
+						playingInfo.PatternPosition = voiceInfo.LoopPatternPosition;
+						playingInfo.SongPosition = voiceInfo.LoopSongPosition;
 					}
 				}
 				else
 				{
-					channelInfo.LoopHowMany = effectArg;
+					voiceInfo.LoopHowMany = effectArg;
 
-					playingInfo.PatternPosition = channelInfo.LoopPatternPosition;
-					playingInfo.SongPosition = channelInfo.LoopSongPosition;
+					playingInfo.PatternPosition = voiceInfo.LoopPatternPosition;
+					playingInfo.SongPosition = voiceInfo.LoopSongPosition;
 				}
 			}
 		}
@@ -1431,12 +1431,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void SampleOffsetMain(ChannelInfo channelInfo, byte effectArg)
+		private void SampleOffsetMain(VoiceInfo voiceInfo, byte effectArg)
 		{
-			channelInfo.StartOffset += (channelInfo.SampleOffset * 65536U) + (effectArg * 256U);
+			voiceInfo.StartOffset += (voiceInfo.SampleOffset * 65536U) + (effectArg * 256U);
 
-			if (channelInfo.StartOffset > channelInfo.SampleData.Length)
-				channelInfo.StartOffset = (uint)channelInfo.SampleData.Length;
+			if (voiceInfo.StartOffset > voiceInfo.SampleData.Length)
+				voiceInfo.StartOffset = (uint)voiceInfo.SampleData.Length;
 		}
 
 
@@ -1446,9 +1446,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void SampleOffsetExtra(ChannelInfo channelInfo, byte effectArg)
+		private void SampleOffsetExtra(VoiceInfo voiceInfo, byte effectArg)
 		{
-			channelInfo.SampleOffset = effectArg;
+			voiceInfo.SampleOffset = effectArg;
 		}
 
 
@@ -1476,12 +1476,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void ChannelOnOff(ChannelInfo channelInfo, byte effectArg)
+		private void ChannelOnOff(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (effectArg == 0)
-				channelInfo.OnOffChannel = true;
+				voiceInfo.OnOffChannel = true;
 			else if (effectArg == 1)
-				channelInfo.OnOffChannel = false;
+				voiceInfo.OnOffChannel = false;
 		}
 
 
@@ -1506,19 +1506,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void Retrace(ChannelInfo channelInfo, byte effectArg)
+		private void Retrace(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (playingInfo.Count == 1)
-				channelInfo.RetraceCount = 0;
+				voiceInfo.RetraceCount = 0;
 
-			if (channelInfo.RetraceCount == (effectArg - 1))
+			if (voiceInfo.RetraceCount == (effectArg - 1))
 			{
-				channelInfo.OffEnable = true;
-				channelInfo.StartOffset = 0;
-				channelInfo.RetraceCount = 0;
+				voiceInfo.OffEnable = true;
+				voiceInfo.StartOffset = 0;
+				voiceInfo.RetraceCount = 0;
 			}
 			else
-				channelInfo.RetraceCount++;
+				voiceInfo.RetraceCount++;
 		}
 
 
@@ -1528,10 +1528,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void CutSample(ChannelInfo channelInfo, byte effectArg)
+		private void CutSample(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (playingInfo.Count == effectArg)
-				channelInfo.Volume = 0;
+				voiceInfo.Volume = 0;
 		}
 
 
@@ -1541,13 +1541,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void Arpeggio(ChannelInfo channelInfo, byte effectArg)
+		private void Arpeggio(VoiceInfo voiceInfo, byte effectArg)
 		{
 			byte arp = Tables.ArpeggioList[playingInfo.Count - 1];
 
 			if (arp == 0)
 			{
-				channelInfo.LastRoundInfo.Period = channelInfo.OriginalPeriod;
+				voiceInfo.LastRoundInfo.Period = voiceInfo.OriginalPeriod;
 				return;
 			}
 
@@ -1556,7 +1556,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 			else
 				effectArg = (byte)((effectArg & 0xf0) >> 4);
 
-			ushort period = channelInfo.OriginalPeriod;
+			ushort period = voiceInfo.OriginalPeriod;
 
 			for (byte i = 0; i < 36; i++)
 			{
@@ -1571,7 +1571,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 				}
 			}
 
-			channelInfo.LastRoundInfo.Period = period;
+			voiceInfo.LastRoundInfo.Period = period;
 		}
 
 
@@ -1581,17 +1581,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void PortamentoUp(ChannelInfo channelInfo, byte effectArg)
+		private void PortamentoUp(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (effectArg == 0)
-				effectArg = channelInfo.PortamentoUpOldValue;
+				effectArg = voiceInfo.PortamentoUpOldValue;
 			else
-				channelInfo.PortamentoUpOldValue = effectArg;
+				voiceInfo.PortamentoUpOldValue = effectArg;
 
-			channelInfo.LastRoundInfo.Period -= effectArg;
+			voiceInfo.LastRoundInfo.Period -= effectArg;
 
-			if (channelInfo.LastRoundInfo.Period < 113)
-				channelInfo.LastRoundInfo.Period = 113;
+			if (voiceInfo.LastRoundInfo.Period < 113)
+				voiceInfo.LastRoundInfo.Period = 113;
 		}
 
 
@@ -1601,17 +1601,17 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void PortamentoDown(ChannelInfo channelInfo, byte effectArg)
+		private void PortamentoDown(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (effectArg == 0)
-				effectArg = channelInfo.PortamentoDownOldValue;
+				effectArg = voiceInfo.PortamentoDownOldValue;
 			else
-				channelInfo.PortamentoDownOldValue = effectArg;
+				voiceInfo.PortamentoDownOldValue = effectArg;
 
-			channelInfo.LastRoundInfo.Period += effectArg;
+			voiceInfo.LastRoundInfo.Period += effectArg;
 
-			if (channelInfo.LastRoundInfo.Period > 856)
-				channelInfo.LastRoundInfo.Period = 856;
+			if (voiceInfo.LastRoundInfo.Period > 856)
+				voiceInfo.LastRoundInfo.Period = 856;
 		}
 
 
@@ -1621,9 +1621,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void SetVolume(ChannelInfo channelInfo, byte effectArg)
+		private void SetVolume(VoiceInfo voiceInfo, byte effectArg)
 		{
-			channelInfo.Volume = effectArg;
+			voiceInfo.Volume = effectArg;
 		}
 
 
@@ -1633,24 +1633,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void VolumeSlide(ChannelInfo channelInfo, byte effectArg)
+		private void VolumeSlide(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (effectArg == 0)
-				effectArg = channelInfo.SlideVolumeOld;
+				effectArg = voiceInfo.SlideVolumeOld;
 			else
-				channelInfo.SlideVolumeOld = effectArg;
+				voiceInfo.SlideVolumeOld = effectArg;
 
 			if (effectArg < 0x10)
 			{
-				channelInfo.Volume -= effectArg;
-				if ((sbyte)channelInfo.Volume < 0)
-					channelInfo.Volume = 0;
+				voiceInfo.Volume -= effectArg;
+				if ((sbyte)voiceInfo.Volume < 0)
+					voiceInfo.Volume = 0;
 			}
 			else
 			{
-				channelInfo.Volume += (byte)(effectArg >> 4);
-				if (channelInfo.Volume > 64)
-					channelInfo.Volume = 64;
+				voiceInfo.Volume += (byte)(effectArg >> 4);
+				if (voiceInfo.Volume > 64)
+					voiceInfo.Volume = 64;
 			}
 		}
 
@@ -1661,15 +1661,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void FineSlideDown(ChannelInfo channelInfo, byte effectArg)
+		private void FineSlideDown(VoiceInfo voiceInfo, byte effectArg)
 		{
-			channelInfo.LastRoundInfo.Period += effectArg;
+			voiceInfo.LastRoundInfo.Period += effectArg;
 
-			if (channelInfo.LastRoundInfo.Period > 856)
-				channelInfo.LastRoundInfo.Period = 856;
+			if (voiceInfo.LastRoundInfo.Period > 856)
+				voiceInfo.LastRoundInfo.Period = 856;
 
-			channelInfo.LastRoundInfo.Effect = Effect.None;
-			channelInfo.LastRoundInfo.EffectArg = 0;
+			voiceInfo.LastRoundInfo.Effect = Effect.None;
+			voiceInfo.LastRoundInfo.EffectArg = 0;
 		}
 
 
@@ -1679,15 +1679,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void FineSlideUp(ChannelInfo channelInfo, byte effectArg)
+		private void FineSlideUp(VoiceInfo voiceInfo, byte effectArg)
 		{
-			channelInfo.LastRoundInfo.Period -= effectArg;
+			voiceInfo.LastRoundInfo.Period -= effectArg;
 
-			if (channelInfo.LastRoundInfo.Period < 113)
-				channelInfo.LastRoundInfo.Period = 113;
+			if (voiceInfo.LastRoundInfo.Period < 113)
+				voiceInfo.LastRoundInfo.Period = 113;
 
-			channelInfo.LastRoundInfo.Effect = Effect.None;
-			channelInfo.LastRoundInfo.EffectArg = 0;
+			voiceInfo.LastRoundInfo.Effect = Effect.None;
+			voiceInfo.LastRoundInfo.EffectArg = 0;
 		}
 
 
@@ -1697,15 +1697,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void FineVolumeUp(ChannelInfo channelInfo, byte effectArg)
+		private void FineVolumeUp(VoiceInfo voiceInfo, byte effectArg)
 		{
-			channelInfo.Volume += effectArg;
+			voiceInfo.Volume += effectArg;
 
-			if (channelInfo.Volume > 64)
-				channelInfo.Volume = 64;
+			if (voiceInfo.Volume > 64)
+				voiceInfo.Volume = 64;
 
-			channelInfo.LastRoundInfo.Effect = Effect.None;
-			channelInfo.LastRoundInfo.EffectArg = 0;
+			voiceInfo.LastRoundInfo.Effect = Effect.None;
+			voiceInfo.LastRoundInfo.EffectArg = 0;
 		}
 
 
@@ -1715,15 +1715,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void FineVolumeDown(ChannelInfo channelInfo, byte effectArg)
+		private void FineVolumeDown(VoiceInfo voiceInfo, byte effectArg)
 		{
-			channelInfo.Volume -= effectArg;
+			voiceInfo.Volume -= effectArg;
 
-			if ((sbyte)channelInfo.Volume < 0)
-				channelInfo.Volume = 0;
+			if ((sbyte)voiceInfo.Volume < 0)
+				voiceInfo.Volume = 0;
 
-			channelInfo.LastRoundInfo.Effect = Effect.None;
-			channelInfo.LastRoundInfo.EffectArg = 0;
+			voiceInfo.LastRoundInfo.Effect = Effect.None;
+			voiceInfo.LastRoundInfo.EffectArg = 0;
 		}
 
 
@@ -1733,56 +1733,56 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void Glissando(ChannelInfo channelInfo, byte effectArg)
+		private void Glissando(VoiceInfo voiceInfo, byte effectArg)
 		{
 			if (effectArg == 0)
-				effectArg = channelInfo.GlissandoOldValue;
+				effectArg = voiceInfo.GlissandoOldValue;
 
 			if (playingInfo.Count == 1)
-				channelInfo.GlissandoOldValue = effectArg;
+				voiceInfo.GlissandoOldValue = effectArg;
 
-			if (channelInfo.GlissandoOldPeriod == 0)
+			if (voiceInfo.GlissandoOldPeriod == 0)
 				return;
 
-			if (channelInfo.GlissandoNewPeriod == 0)
+			if (voiceInfo.GlissandoNewPeriod == 0)
 			{
-				channelInfo.GlissandoNewPeriod = channelInfo.LastRoundInfo.Period;
-				channelInfo.LastRoundInfo.Period = channelInfo.GlissandoOldPeriod;
-				channelInfo.GlissandoEnable = false;
+				voiceInfo.GlissandoNewPeriod = voiceInfo.LastRoundInfo.Period;
+				voiceInfo.LastRoundInfo.Period = voiceInfo.GlissandoOldPeriod;
+				voiceInfo.GlissandoEnable = false;
 
-				if (channelInfo.GlissandoNewPeriod == channelInfo.LastRoundInfo.Period)
+				if (voiceInfo.GlissandoNewPeriod == voiceInfo.LastRoundInfo.Period)
 				{
-					channelInfo.GlissandoNewPeriod = 0;
+					voiceInfo.GlissandoNewPeriod = 0;
 					return;
 				}
 
-				if (channelInfo.GlissandoNewPeriod < channelInfo.LastRoundInfo.Period)
-					channelInfo.GlissandoEnable = true;
+				if (voiceInfo.GlissandoNewPeriod < voiceInfo.LastRoundInfo.Period)
+					voiceInfo.GlissandoEnable = true;
 			}
 			else
 			{
-				if (channelInfo.GlissandoEnable)
+				if (voiceInfo.GlissandoEnable)
 				{
-					channelInfo.GlissandoOldPeriod -= effectArg;
+					voiceInfo.GlissandoOldPeriod -= effectArg;
 
-					if (channelInfo.GlissandoOldPeriod <= channelInfo.GlissandoNewPeriod)
+					if (voiceInfo.GlissandoOldPeriod <= voiceInfo.GlissandoNewPeriod)
 					{
-						channelInfo.GlissandoOldPeriod = channelInfo.GlissandoNewPeriod;
-						channelInfo.GlissandoNewPeriod = 0;
+						voiceInfo.GlissandoOldPeriod = voiceInfo.GlissandoNewPeriod;
+						voiceInfo.GlissandoNewPeriod = 0;
 					}
 				}
 				else
 				{
-					channelInfo.GlissandoOldPeriod += effectArg;
+					voiceInfo.GlissandoOldPeriod += effectArg;
 
-					if (channelInfo.GlissandoOldPeriod >= channelInfo.GlissandoNewPeriod)
+					if (voiceInfo.GlissandoOldPeriod >= voiceInfo.GlissandoNewPeriod)
 					{
-						channelInfo.GlissandoOldPeriod = channelInfo.GlissandoNewPeriod;
-						channelInfo.GlissandoNewPeriod = 0;
+						voiceInfo.GlissandoOldPeriod = voiceInfo.GlissandoNewPeriod;
+						voiceInfo.GlissandoNewPeriod = 0;
 					}
 				}
 
-				channelInfo.LastRoundInfo.Period = channelInfo.GlissandoOldPeriod;
+				voiceInfo.LastRoundInfo.Period = voiceInfo.GlissandoOldPeriod;
 			}
 		}
 
@@ -1793,10 +1793,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void GlissandoVolumeSlide(ChannelInfo channelInfo, byte effectArg)
+		private void GlissandoVolumeSlide(VoiceInfo voiceInfo, byte effectArg)
 		{
-			VolumeSlide(channelInfo, effectArg);
-			Glissando(channelInfo, 0);
+			VolumeSlide(voiceInfo, effectArg);
+			Glissando(voiceInfo, 0);
 		}
 
 
@@ -1806,10 +1806,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void VibratoVolumeSlide(ChannelInfo channelInfo, byte effectArg)
+		private void VibratoVolumeSlide(VoiceInfo voiceInfo, byte effectArg)
 		{
-			VolumeSlide(channelInfo, effectArg);
-			Vibrato(channelInfo, 0);
+			VolumeSlide(voiceInfo, effectArg);
+			Vibrato(voiceInfo, 0);
 		}
 
 
@@ -1819,42 +1819,42 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// 
 		/// </summary>
 		/********************************************************************/
-		private void Vibrato(ChannelInfo channelInfo, byte effectArg)
+		private void Vibrato(VoiceInfo voiceInfo, byte effectArg)
 		{
-			if ((playingInfo.Count == playingInfo.Tempo) && (channelInfo.VibratoPeriod == 0))
-				channelInfo.VibratoPeriod = channelInfo.LastRoundInfo.Period;
+			if ((playingInfo.Count == playingInfo.Tempo) && (voiceInfo.VibratoPeriod == 0))
+				voiceInfo.VibratoPeriod = voiceInfo.LastRoundInfo.Period;
 
-			ushort period = channelInfo.VibratoPeriod;
+			ushort period = voiceInfo.VibratoPeriod;
 
 			try
 			{
 				if (playingInfo.Count == (playingInfo.Tempo - 1))
 				{
-					channelInfo.VibratoPeriod = 0;
+					voiceInfo.VibratoPeriod = 0;
 					return;
 				}
 
 				if ((effectArg & 0x0f) == 0)
-					effectArg |= (byte)(channelInfo.VibratoOldValue & 0x0f);
+					effectArg |= (byte)(voiceInfo.VibratoOldValue & 0x0f);
 
 				if ((effectArg & 0xf0) == 0)
-					effectArg |= (byte)(channelInfo.VibratoOldValue & 0xf0);
+					effectArg |= (byte)(voiceInfo.VibratoOldValue & 0xf0);
 
-				channelInfo.VibratoOldValue = effectArg;
+				voiceInfo.VibratoOldValue = effectArg;
 
-				ushort vibVal = Tables.VibratoSin[(channelInfo.VibratoValue >> 2) & 0x1f];
+				ushort vibVal = Tables.VibratoSin[(voiceInfo.VibratoValue >> 2) & 0x1f];
 				vibVal = (ushort)(((effectArg & 0x0f) * vibVal) >> 7);
 
-				if (channelInfo.VibratoValue < 0)
+				if (voiceInfo.VibratoValue < 0)
 					period -= vibVal;
 				else
 					period += vibVal;
 
-				channelInfo.VibratoValue += (sbyte)((effectArg >> 2) & 0x3c);
+				voiceInfo.VibratoValue += (sbyte)((effectArg >> 2) & 0x3c);
 			}
 			finally
 			{
-				channelInfo.LastRoundInfo.Period = period;
+				voiceInfo.LastRoundInfo.Period = period;
 			}
 		}
 
@@ -1865,24 +1865,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 		/// Add robot effect on the sample
 		/// </summary>
 		/********************************************************************/
-		private void RobotEffect(ChannelInfo channelInfo, byte effectArg)
+		private void RobotEffect(VoiceInfo voiceInfo, byte effectArg)
 		{
-			if (!channelInfo.RobotEnable)
+			if (!voiceInfo.RobotEnable)
 			{
-				channelInfo.OffEnable = true;
-				channelInfo.RobotEnable = true;
-				channelInfo.RobotCurrentPosition = 0;
+				voiceInfo.OffEnable = true;
+				voiceInfo.RobotEnable = true;
+				voiceInfo.RobotCurrentPosition = 0;
 			}
 
 			// Calculate number of bytes to play from the sample in one tick
-			int tickBytes = ((35468 * 125 / playingInfo.CiaTempo) / channelInfo.MainPeriod) * 2 + 2;
+			int tickBytes = ((35468 * 125 / playingInfo.CiaTempo) / voiceInfo.MainPeriod) * 2 + 2;
 
-			MakeRobotBuffer(channelInfo, tickBytes);
+			MakeRobotBuffer(voiceInfo, tickBytes);
 
 			if (effectArg == 0)
-				effectArg = channelInfo.RobotOldValue;
+				effectArg = voiceInfo.RobotOldValue;
 			else
-				channelInfo.RobotOldValue = effectArg;
+				voiceInfo.RobotOldValue = effectArg;
 
 			// Calculate what to play from the sample
 			int toPlayBytes = (tickBytes >> 6) * ((effectArg + 80) >> 2);
@@ -1892,22 +1892,22 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 			else
 				toPlayBytes = 2;
 
-			channelInfo.RobotBytesToPlay = toPlayBytes;
+			voiceInfo.RobotBytesToPlay = toPlayBytes;
 		}
 
 
 
 		/********************************************************************/
 		/// <summary>
-		/// Copy part of the playing sampling into it's own buffer. This is
+		/// Copy part of the playing sampling into its own buffer. This is
 		/// done to simulate loop
 		/// </summary>
 		/********************************************************************/
-		private void MakeRobotBuffer(ChannelInfo channelInfo, int tickBytes)
+		private void MakeRobotBuffer(VoiceInfo voiceInfo, int tickBytes)
 		{
-			if (channelInfo.RobotBuffers == null)
+			if (voiceInfo.RobotBuffers == null)
 			{
-				channelInfo.RobotBuffers = new sbyte[][]
+				voiceInfo.RobotBuffers = new sbyte[][]
 				{
 					// 2500 is the max number of bytes when using BPM 32 and period 113.
 					// Using double buffering, just in case the old buffer isn't done playing
@@ -1916,24 +1916,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 				};
 			}
 
-			Sample sample = samples[channelInfo.OldSampleNumber - 1];
+			Sample sample = samples[voiceInfo.OldSampleNumber - 1];
 
 			if (sample.LoopLength == 0)
 			{
-				int todo = Math.Min(tickBytes, (int)sample.Length - channelInfo.RobotCurrentPosition);
-				Array.Copy(sample.SampleData, channelInfo.RobotCurrentPosition, channelInfo.RobotBuffers[0], 0, todo);
+				int todo = Math.Min(tickBytes, (int)sample.Length - voiceInfo.RobotCurrentPosition);
+				Array.Copy(sample.SampleData, voiceInfo.RobotCurrentPosition, voiceInfo.RobotBuffers[0], 0, todo);
 
-				channelInfo.RobotCurrentPosition += todo;
+				voiceInfo.RobotCurrentPosition += todo;
 
-				if (channelInfo.RobotCurrentPosition >= sample.Length)
+				if (voiceInfo.RobotCurrentPosition >= sample.Length)
 				{
 					tickBytes -= todo;
 					if (tickBytes > 0)
-						Array.Clear(channelInfo.RobotBuffers[0], todo, tickBytes);
+						Array.Clear(voiceInfo.RobotBuffers[0], todo, tickBytes);
 
-					channelInfo.LastRoundInfo.Period = 0;
-					channelInfo.LastRoundInfo.Effect = Effect.None;
-					channelInfo.LastRoundInfo.EffectArg = 0;
+					voiceInfo.LastRoundInfo.Period = 0;
+					voiceInfo.LastRoundInfo.Effect = Effect.None;
+					voiceInfo.LastRoundInfo.EffectArg = 0;
 				}
 			}
 			else
@@ -1943,16 +1943,16 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DigiBooster
 
 				while (tickBytes > 0)
 				{
-					int todo = Math.Min(tickBytes, loopEnd - channelInfo.RobotCurrentPosition);
+					int todo = Math.Min(tickBytes, loopEnd - voiceInfo.RobotCurrentPosition);
 
-					Array.Copy(sample.SampleData, channelInfo.RobotCurrentPosition, channelInfo.RobotBuffers[0], destPos, todo);
+					Array.Copy(sample.SampleData, voiceInfo.RobotCurrentPosition, voiceInfo.RobotBuffers[0], destPos, todo);
 
-					channelInfo.RobotCurrentPosition += todo;
+					voiceInfo.RobotCurrentPosition += todo;
 					tickBytes -= todo;
 					destPos += todo;
 
-					if (channelInfo.RobotCurrentPosition >= loopEnd)
-						channelInfo.RobotCurrentPosition = (int)sample.LoopStart;
+					if (voiceInfo.RobotCurrentPosition >= loopEnd)
+						voiceInfo.RobotCurrentPosition = (int)sample.LoopStart;
 				}
 			}
 		}

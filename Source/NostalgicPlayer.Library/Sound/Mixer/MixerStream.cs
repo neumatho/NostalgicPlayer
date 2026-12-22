@@ -10,6 +10,7 @@ using System.Threading;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Library.Containers;
 
@@ -22,7 +23,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 	{
 		private readonly ISoundFactory soundFactory;
 
-		private Mixer mixer;
+		private IMixer mixer;
 		private Lock mixerLock;
 
 		/********************************************************************/
@@ -44,7 +45,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		/********************************************************************/
 		public bool Initialize(PlayerConfiguration playerConfiguration, out string errorMessage)
 		{
-			mixer = soundFactory.GetMixer();
+			// The order is important, else Cleanup() will fail
+			mixer = soundFactory.GetMixer(((IModulePlayerAgent)playerConfiguration.LoaderInfo.WorkerAgent).VirtualChannelType);
 			mixerLock = new Lock();
 
 			mixer.ClockUpdated += Mixer_ClockUpdated;

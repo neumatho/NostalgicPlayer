@@ -34,7 +34,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.VoodooSupremeSynthesizer.Contain
 		public int TrackPosition { get; set; }
 		public byte TickCounter { get; set; }
 
-		public bool NewNote { get; set; }
 		public sbyte Transpose { get; set; }
 		public ushort NotePeriod { get; set; }
 		public ushort TargetPeriod { get; set; }

@@ -1102,7 +1102,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.IffSmus
 				IInstrumentFormat format = voice.InstrumentFormat;
 
 				if (((voice.InstrumentSetupSequence != InstrumentSetup.Nothing) || (voice.Status != VoiceStatus.Silence)) && (format != null))
-					format.Setup(globalInfo, playingInfo, voice, VirtualChannels[i], i);
+					format.Setup(globalInfo, playingInfo, voice, VirtualChannels.ModuleChannels[i], i);
 
 				if (format != null)
 				{
@@ -1122,7 +1122,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.IffSmus
 				VoiceInfo voice = voices[i];
 
 				if (voice.Status != VoiceStatus.Silence)
-					voice.InstrumentFormat.Play(playingInfo, voice, VirtualChannels[i], i);
+					voice.InstrumentFormat.Play(playingInfo, voice, VirtualChannels.ModuleChannels[i], i);
 			}
 		}
 
@@ -1173,7 +1173,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.IffSmus
 
 				IInstrumentFormat format = voice.InstrumentFormat;
 				if (format != null)
-					format.Setup(globalInfo, playingInfo, voice, VirtualChannels[channelNumber], channelNumber);
+					format.Setup(globalInfo, playingInfo, voice, VirtualChannels.ModuleChannels[channelNumber], channelNumber);
 
 				voice.Status = VoiceStatus.Silence;
 				voice.InstrumentSetupSequence = InstrumentSetup.Nothing;

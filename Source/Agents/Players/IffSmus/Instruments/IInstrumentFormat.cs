@@ -24,12 +24,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.IffSmus.Instruments
 		/// <summary>
 		/// Initialize the instrument
 		/// </summary>
-		void Setup(GlobalInfo globalInfo, GlobalPlayingInfo playingInfo, VoiceInfo voice, IChannel channel, int channelNumber);
+		void Setup(GlobalInfo globalInfo, GlobalPlayingInfo playingInfo, VoiceInfo voice, IModuleChannel channel, int channelNumber);
 
 		/// <summary>
 		/// Play the initialized instrument
 		/// </summary>
-		void Play(GlobalPlayingInfo playingInfo, VoiceInfo voice, IChannel channel, int channelNumber);
+		void Play(GlobalPlayingInfo playingInfo, VoiceInfo voice, IModuleChannel channel, int channelNumber);
 
 		/// <summary>
 		/// Return sample information

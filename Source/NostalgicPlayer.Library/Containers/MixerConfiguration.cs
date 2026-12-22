@@ -22,7 +22,7 @@ namespace Polycode.NostalgicPlayer.Library.Containers
 		/********************************************************************/
 		public MixerConfiguration()
 		{
-			ChannelsEnabled = new bool[IChannel.MaxNumberOfChannels];
+			ChannelsEnabled = new bool[IModuleChannel.MaxNumberOfChannels];
 			Array.Fill(ChannelsEnabled, true);
 
 			// Initialize equalizer with flat response (0 dB on all bands)

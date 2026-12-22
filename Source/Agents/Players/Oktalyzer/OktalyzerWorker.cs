@@ -506,7 +506,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 			// Initialize the variables
 			playingInfo = new GlobalPlayingInfo
 			{
-				ChanInfo = ArrayHelper.InitializeArray<ChannelInfo>(8),
+				Voices = ArrayHelper.InitializeArray<VoiceInfo>(8),
 				CurrLine = ArrayHelper.InitializeArray<PatternLine>(8),
 				ChanVol = new sbyte[8],
 
@@ -526,7 +526,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 			// Set the channel panning + create the channel index
 			for (int i = 0, panNum = 0; i < chanNum; i++, panNum++)
 			{
-				VirtualChannels[i].SetPanning((ushort)Tables.PanPos[panNum]);
+				VirtualChannels.ModuleChannels[i].SetPanning((ushort)Tables.PanPos[panNum]);
 				chanIndex[i] = (byte)(panNum / 2);
 
 				if (!channelFlags[panNum / 2])
@@ -911,7 +911,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 		{
 			// Get the pattern and channel data
 			PatternLine pattData = playingInfo.CurrLine[channelNum];
-			ChannelInfo chanData = playingInfo.ChanInfo[channelNum];
+			VoiceInfo voiceInfo = playingInfo.Voices[channelNum];
 
 			// If we shouldn't play any note, well just return
 			if (pattData.Note == 0)
@@ -935,10 +935,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 					return;
 
 				// Just play the sample. Samples doesn't loop in mixed channels
-				VirtualChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
+				VirtualChannels.ModuleChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
 
-				chanData.ReleaseStart = 0;
-				chanData.ReleaseLength = 0;
+				voiceInfo.ReleaseStart = 0;
+				voiceInfo.ReleaseLength = 0;
 			}
 			else
 			{
@@ -955,27 +955,27 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				if (samp.RepeatLength == 0)
 				{
 					// No
-					VirtualChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
+					VirtualChannels.ModuleChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, samp.Length);
 
-					chanData.ReleaseStart = 0;
-					chanData.ReleaseLength = 0;
+					voiceInfo.ReleaseStart = 0;
+					voiceInfo.ReleaseLength = 0;
 				}
 				else
 				{
 					// Yes
-					VirtualChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, (uint)samp.RepeatStart + samp.RepeatLength);
-					VirtualChannels[channelNum].SetLoop(samp.RepeatStart, samp.RepeatLength);
+					VirtualChannels.ModuleChannels[channelNum].PlaySample(pattData.SampleNum, samp.SampleData, 0, (uint)samp.RepeatStart + samp.RepeatLength);
+					VirtualChannels.ModuleChannels[channelNum].SetLoop(samp.RepeatStart, samp.RepeatLength);
 
-					chanData.ReleaseStart = (uint)samp.RepeatStart + samp.RepeatLength;
-					chanData.ReleaseLength = samp.Length - chanData.ReleaseStart;
+					voiceInfo.ReleaseStart = (uint)samp.RepeatStart + samp.RepeatLength;
+					voiceInfo.ReleaseLength = samp.Length - voiceInfo.ReleaseStart;
 				}
 			}
 
 			// Find the period
-			chanData.CurrNote = note;
-			chanData.CurrPeriod = Tables.Periods[note];
+			voiceInfo.CurrNote = note;
+			voiceInfo.CurrPeriod = Tables.Periods[note];
 
-			VirtualChannels[channelNum].SetAmigaPeriod((uint)chanData.CurrPeriod);
+			VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 		}
 
 
@@ -996,10 +996,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 			// Now set the volume
 			for (int i = 0, j = 0; i < 4; i++, j++)
 			{
-				VirtualChannels[j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
+				VirtualChannels.ModuleChannels[j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
 
 				if (channelFlags[i])
-					VirtualChannels[++j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
+					VirtualChannels.ModuleChannels[++j].SetAmigaVolume((ushort)playingInfo.ChanVol[i]);
 			}
 		}
 
@@ -1032,36 +1032,36 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 		{
 			// Get the pattern and channel data
 			PatternLine pattData = playingInfo.CurrLine[channelNum];
-			ChannelInfo chanData = playingInfo.ChanInfo[channelNum];
+			VoiceInfo voiceInfo = playingInfo.Voices[channelNum];
 
 			switch (pattData.Effect)
 			{
 				// Effect '1': Portamento down
 				case 1:
 				{
-					chanData.CurrPeriod -= pattData.EffectArg;
-					if (chanData.CurrPeriod < 113)
-						chanData.CurrPeriod = 113;
+					voiceInfo.CurrPeriod -= pattData.EffectArg;
+					if (voiceInfo.CurrPeriod < 113)
+						voiceInfo.CurrPeriod = 113;
 
-					VirtualChannels[channelNum].SetAmigaPeriod((uint)chanData.CurrPeriod);
+					VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 					break;
 				}
 
 				// Effect '2': Portamento up
 				case 2:
 				{
-					chanData.CurrPeriod += pattData.EffectArg;
-					if (chanData.CurrPeriod > 856)
-						chanData.CurrPeriod = 856;
+					voiceInfo.CurrPeriod += pattData.EffectArg;
+					if (voiceInfo.CurrPeriod > 856)
+						voiceInfo.CurrPeriod = 856;
 
-					VirtualChannels[channelNum].SetAmigaPeriod((uint)chanData.CurrPeriod);
+					VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 					break;
 				}
 
 				// Effect 'A': Arpeggio type 1
 				case 10:
 				{
-					sbyte workNote = (sbyte)chanData.CurrNote;
+					sbyte workNote = (sbyte)voiceInfo.CurrNote;
 					sbyte arpNum = Tables.Arp10[playingInfo.SpeedCounter];
 
 					switch (arpNum)
@@ -1085,14 +1085,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 						}
 					}
 
-					PlayNote(channelNum, chanData, workNote);
+					PlayNote(channelNum, voiceInfo, workNote);
 					break;
 				}
 
 				// Effect 'B': Arpeggio type 2
 				case 11:
 				{
-					sbyte workNote = (sbyte)chanData.CurrNote;
+					sbyte workNote = (sbyte)voiceInfo.CurrNote;
 
 					switch (playingInfo.SpeedCounter & 0x3)
 					{
@@ -1116,14 +1116,14 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 						}
 					}
 
-					PlayNote(channelNum, chanData, workNote);
+					PlayNote(channelNum, voiceInfo, workNote);
 					break;
 				}
 
 				// Effect 'C': Arpeggio type 3
 				case 12:
 				{
-					sbyte workNote = (sbyte)chanData.CurrNote;
+					sbyte workNote = (sbyte)voiceInfo.CurrNote;
 					sbyte arpNum = Tables.Arp12[playingInfo.SpeedCounter];
 
 					if (arpNum == 0)
@@ -1150,7 +1150,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 							break;
 					}
 
-					PlayNote(channelNum, chanData, workNote);
+					PlayNote(channelNum, voiceInfo, workNote);
 					break;
 				}
 
@@ -1166,8 +1166,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				// Effect 'U': Increase note once per tick
 				case 30:
 				{
-					chanData.CurrNote += pattData.EffectArg;
-					PlayNote(channelNum, chanData, (sbyte)chanData.CurrNote);
+					voiceInfo.CurrNote += pattData.EffectArg;
+					PlayNote(channelNum, voiceInfo, (sbyte)voiceInfo.CurrNote);
 					break;
 				}
 
@@ -1183,8 +1183,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				// Effect 'D': Decrease note once per tick
 				case 13:
 				{
-					chanData.CurrNote -= pattData.EffectArg;
-					PlayNote(channelNum, chanData, (sbyte)chanData.CurrNote);
+					voiceInfo.CurrNote -= pattData.EffectArg;
+					PlayNote(channelNum, voiceInfo, (sbyte)voiceInfo.CurrNote);
 					break;
 				}
 
@@ -1202,7 +1202,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				{
 					if (playingInfo.SpeedCounter == 0)
 					{
-						ushort newPos = (ushort)(((pattData.EffectArg & 0xf0) >> 4) * 10 + (pattData.EffectArg & 0x0f));
+						ushort newPos = (ushort)((((pattData.EffectArg & 0xf0) >> 4) * 10) + (pattData.EffectArg & 0x0f));
 
 						if (newPos < songLength)
 							playingInfo.NewSongPos = (short)newPos;
@@ -1214,8 +1214,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				// Effect 'R': Release sample
 				case 27:
 				{
-					if ((chanData.ReleaseStart != 0) && (chanData.ReleaseLength != 0))
-						VirtualChannels[channelNum].SetSample(chanData.ReleaseStart, chanData.ReleaseLength);
+					if ((voiceInfo.ReleaseStart != 0) && (voiceInfo.ReleaseLength != 0))
+						VirtualChannels.ModuleChannels[channelNum].SetSample(voiceInfo.ReleaseStart, voiceInfo.ReleaseLength);
 
 					break;
 				}
@@ -1314,7 +1314,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 		/// Plays the note on the channel given
 		/// </summary>
 		/********************************************************************/
-		private void PlayNote(uint channelNum, ChannelInfo chanData, sbyte note)
+		private void PlayNote(uint channelNum, VoiceInfo voiceInfo, sbyte note)
 		{
 			// Check for out of bounds
 			if (note < 0)
@@ -1324,8 +1324,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer
 				note = 35;
 
 			// Play the note
-			chanData.CurrPeriod = Tables.Periods[note];
-			VirtualChannels[channelNum].SetAmigaPeriod((uint)chanData.CurrPeriod);
+			voiceInfo.CurrPeriod = Tables.Periods[note];
+			VirtualChannels.ModuleChannels[channelNum].SetAmigaPeriod((uint)voiceInfo.CurrPeriod);
 		}
 
 

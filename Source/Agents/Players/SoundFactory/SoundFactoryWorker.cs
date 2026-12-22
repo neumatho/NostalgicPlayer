@@ -191,7 +191,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 			for (int i = 3; i >= 0; i--)	// Need to take the voices backward, else will short.psf won't play correctly
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				if (voiceInfo.VoiceEnabled)
 					PlayVoice(voiceInfo, channel);
@@ -1012,7 +1012,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 							for (int i = 0; i < 4; i++)
 							{
 								voices[i].VoiceEnabled = false;
-								VirtualChannels[i].Mute();
+								VirtualChannels.ModuleChannels[i].Mute();
 							}
 
 							OnEndReachedOnAllChannels(0);
@@ -1033,7 +1033,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// Play a single voice
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(VoiceInfo voiceInfo, IChannel channel)
+		private void PlayVoice(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			Instrument instr = GetInstrument(voiceInfo);
 
@@ -1052,7 +1052,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// Parse the next note/opcode for the voice
 		/// </summary>
 		/********************************************************************/
-		private void NextNote(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void NextNote(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			byte opcode;
 
@@ -1461,7 +1461,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// 8E: End voice
 		/// </summary>
 		/********************************************************************/
-		private void DoOpcodeEnd(VoiceInfo voiceInfo, IChannel channel)
+		private void DoOpcodeEnd(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			channel.Mute();
 
@@ -1678,7 +1678,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// 99: Stop and pause voice
 		/// </summary>
 		/********************************************************************/
-		private void DoOpcodeStopAndPause(VoiceInfo voiceInfo, IChannel channel)
+		private void DoOpcodeStopAndPause(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			voiceInfo.NoteDuration = FetchWord(voiceInfo);
 
@@ -1738,7 +1738,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// Set a new note
 		/// </summary>
 		/********************************************************************/
-		private bool NewNote(VoiceInfo voiceInfo, IChannel channel, Instrument instr, byte note)
+		private bool NewNote(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr, byte note)
 		{
 			voiceInfo.Note = (byte)((note + voiceInfo.Transpose) & 127);
 
@@ -1991,7 +1991,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// Apply real-time effects
 		/// </summary>
 		/********************************************************************/
-		private void Modulator(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void Modulator(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			InstrumentFlag instrFlag = instr.EffectByte;
 
@@ -2250,7 +2250,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SoundFactory
 		/// Initialize the audio "hardware"
 		/// </summary>
 		/********************************************************************/
-		private void InHardware(VoiceInfo voiceInfo, IChannel channel, InstrumentFlag instrFlag)
+		private void InHardware(VoiceInfo voiceInfo, IModuleChannel channel, InstrumentFlag instrFlag)
 		{
 			ushort volume = voiceInfo.CurrentVolume;
 

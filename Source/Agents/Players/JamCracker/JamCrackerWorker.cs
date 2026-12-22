@@ -248,10 +248,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.JamCracker
 				playingInfo.WaitCnt = playingInfo.Wait;
 			}
 
-			SetChannel(variables[0], VirtualChannels[0]);
-			SetChannel(variables[1], VirtualChannels[1]);
-			SetChannel(variables[2], VirtualChannels[2]);
-			SetChannel(variables[3], VirtualChannels[3]);
+			SetChannel(variables[0], VirtualChannels.ModuleChannels[0]);
+			SetChannel(variables[1], VirtualChannels.ModuleChannels[1]);
+			SetChannel(variables[2], VirtualChannels.ModuleChannels[2]);
+			SetChannel(variables[3], VirtualChannels.ModuleChannels[3]);
 
 			// Have we reached the end of the module
 			if (endReached)
@@ -588,10 +588,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.JamCracker
 			NwNote(adr[++adrIndex], variables[2]);
 			NwNote(adr[++adrIndex], variables[3]);
 
-			SetVoice(variables[0], VirtualChannels[0]);
-			SetVoice(variables[1], VirtualChannels[1]);
-			SetVoice(variables[2], VirtualChannels[2]);
-			SetVoice(variables[3], VirtualChannels[3]);
+			SetVoice(variables[0], VirtualChannels.ModuleChannels[0]);
+			SetVoice(variables[1], VirtualChannels.ModuleChannels[1]);
+			SetVoice(variables[2], VirtualChannels.ModuleChannels[2]);
+			SetVoice(variables[3], VirtualChannels.ModuleChannels[3]);
 		}
 
 
@@ -798,7 +798,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.JamCracker
 		/// Will setup the voice in the channel structure
 		/// </summary>
 		/********************************************************************/
-		private void SetVoice(VoiceInfo voice, IChannel chan)
+		private void SetVoice(VoiceInfo voice, IModuleChannel chan)
 		{
 			if ((playingInfo.TmpDmacon & voice.Dmacon) != 0)
 			{
@@ -833,7 +833,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.JamCracker
 		/// Will setup the channel structure
 		/// </summary>
 		/********************************************************************/
-		private void SetChannel(VoiceInfo voice, IChannel chan)
+		private void SetChannel(VoiceInfo voice, IModuleChannel chan)
 		{
 			while (voice.Pers[0] == 0)
 				RotatePeriods(voice);

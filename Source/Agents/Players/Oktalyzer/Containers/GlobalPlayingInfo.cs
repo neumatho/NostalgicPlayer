@@ -21,7 +21,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer.Containers
 		public bool FilterStatus { get; set; }
 
 		public PatternLine[] CurrLine { get; set; }
-		public ChannelInfo[] ChanInfo { get; set; }
+		public VoiceInfo[] Voices { get; set; }
 		public sbyte[] ChanVol { get; set; }
 
 		/********************************************************************/
@@ -33,7 +33,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Oktalyzer.Containers
 		{
 			GlobalPlayingInfo clone = (GlobalPlayingInfo)MemberwiseClone();
 
-			clone.ChanInfo = ArrayHelper.CloneObjectArray(ChanInfo);
+			clone.Voices = ArrayHelper.CloneObjectArray(Voices);
 			clone.ChanVol = ArrayHelper.CloneArray(ChanVol);
 
 			return clone;

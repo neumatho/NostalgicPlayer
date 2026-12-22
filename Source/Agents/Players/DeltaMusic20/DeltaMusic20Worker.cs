@@ -33,7 +33,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		private sbyte startSpeed;
 
 		private GlobalPlayingInfo playingInfo;
-		private ChannelInfo[] channels;
+		private VoiceInfo[] voices;
 
 		private const int InfoPositionLine = 3;
 		private const int InfoTrackLine = 4;
@@ -368,7 +368,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 				playingInfo.Tick = playingInfo.PlaySpeed;
 
 			for (int i = 0; i < 4; i++)
-				ProcessChannel(i, channels[i]);
+				ProcessChannel(i, voices[i]);
 		}
 		#endregion
 
@@ -535,7 +535,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/********************************************************************/
 		protected override ISnapshot CreateSnapshot()
 		{
-			return new Snapshot(playingInfo, channels);
+			return new Snapshot(playingInfo, voices);
 		}
 
 
@@ -551,10 +551,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 
 			// Start to make a clone of the snapshot
 			Snapshot currentSnapshot = (Snapshot)snapshot;
-			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Channels);
+			Snapshot clonedSnapshot = new Snapshot(currentSnapshot.PlayingInfo, currentSnapshot.Voices);
 
 			playingInfo = clonedSnapshot.PlayingInfo;
-			channels = clonedSnapshot.Channels;
+			voices = clonedSnapshot.Voices;
 
 			UpdateModuleInformation();
 
@@ -579,11 +579,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 			};
 
 			// Initialize channel structure
-			channels = new ChannelInfo[4];
+			voices = new VoiceInfo[4];
 
 			for (int i = 0; i < 4; i++)
 			{
-				channels[i] = new ChannelInfo
+				voices[i] = new VoiceInfo
 				{
 					Track = tracks[i].Track,
 					TrackLoopPosition = tracks[i].LoopPosition,
@@ -623,7 +623,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 			waveforms = null;
 
 			playingInfo = null;
-			channels = null;
+			voices = null;
 		}
 
 
@@ -656,101 +656,101 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/// Process a single channel
 		/// </summary>
 		/********************************************************************/
-		private void ProcessChannel(int channelNumber, ChannelInfo channel)
+		private void ProcessChannel(int channelNumber, VoiceInfo voiceInfo)
 		{
-			if (channel.TrackLength == 0)
+			if (voiceInfo.TrackLength == 0)
 			{
 				OnEndReached(channelNumber);
 				return;
 			}
 
-			Instrument inst = channel.Instrument;
+			Instrument inst = voiceInfo.Instrument;
 
 			if (playingInfo.Tick == 0)
 			{
-				if (channel.BlockPosition == 0)
+				if (voiceInfo.BlockPosition == 0)
 				{
-					Track track = channel.Track[channel.NextTrackPosition];
-					channel.Transpose = track.Transpose;
-					channel.Block = blocks[track.BlockNumber];
+					Track track = voiceInfo.Track[voiceInfo.NextTrackPosition];
+					voiceInfo.Transpose = track.Transpose;
+					voiceInfo.Block = blocks[track.BlockNumber];
 
-					if (channel.NextTrackPosition <= channel.CurrentTrackPosition)
+					if (voiceInfo.NextTrackPosition <= voiceInfo.CurrentTrackPosition)
 						OnEndReached(channelNumber);
 
-					channel.CurrentTrackPosition = (short)channel.NextTrackPosition;
+					voiceInfo.CurrentTrackPosition = (short)voiceInfo.NextTrackPosition;
 
-					channel.NextTrackPosition++;
-					if (channel.NextTrackPosition >= channel.TrackLength)
-						channel.NextTrackPosition = channel.TrackLoopPosition >= channel.TrackLength ? (ushort)0 : channel.TrackLoopPosition;
+					voiceInfo.NextTrackPosition++;
+					if (voiceInfo.NextTrackPosition >= voiceInfo.TrackLength)
+						voiceInfo.NextTrackPosition = voiceInfo.TrackLoopPosition >= voiceInfo.TrackLength ? (ushort)0 : voiceInfo.TrackLoopPosition;
 
 					ShowSongPositions();
 					ShowTracks();
 				}
 
-				BlockLine block = channel.Block[channel.BlockPosition];
+				BlockLine block = voiceInfo.Block[voiceInfo.BlockPosition];
 
 				if (block.Note != 0)
 				{
-					channel.Note = block.Note;
-					channel.Period = Tables.Periods[channel.Note + channel.Transpose];
+					voiceInfo.Note = block.Note;
+					voiceInfo.Period = Tables.Periods[voiceInfo.Note + voiceInfo.Transpose];
 
-					inst = channel.Instrument = instruments[block.Instrument];
+					inst = voiceInfo.Instrument = instruments[block.Instrument];
 					if (inst != null)
 					{
 						if (inst.IsSample)
 						{
-							VirtualChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, 0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].PlaySample(inst.Number, inst.SampleData, 0, inst.SampleLength);
 
 							if (inst.RepeatLength > 1)
-								VirtualChannels[channelNumber].SetLoop(inst.RepeatStart, inst.RepeatLength);
+								VirtualChannels.ModuleChannels[channelNumber].SetLoop(inst.RepeatStart, inst.RepeatLength);
 						}
 						else
-							channel.RetriggerSound = true;
+							voiceInfo.RetriggerSound = true;
 
-						channel.SoundTableDelay = 0;
-						channel.SoundTablePosition = 0;
-						channel.ActualVolume = 0;
-						channel.VolumeSustain = 0;
-						channel.VolumePosition = 0;
-						channel.ArpeggioPosition = 0;
-						channel.VibratoDirection = false;
-						channel.VibratoPeriod = 0;
-						channel.VibratoDelay = inst.VibratoTable[0].Delay;
-						channel.VibratoPosition = 0;
-						channel.VibratoSustain = inst.VibratoTable[0].Sustain;
+						voiceInfo.SoundTableDelay = 0;
+						voiceInfo.SoundTablePosition = 0;
+						voiceInfo.ActualVolume = 0;
+						voiceInfo.VolumeSustain = 0;
+						voiceInfo.VolumePosition = 0;
+						voiceInfo.ArpeggioPosition = 0;
+						voiceInfo.VibratoDirection = false;
+						voiceInfo.VibratoPeriod = 0;
+						voiceInfo.VibratoDelay = inst.VibratoTable[0].Delay;
+						voiceInfo.VibratoPosition = 0;
+						voiceInfo.VibratoSustain = inst.VibratoTable[0].Sustain;
 					}
 					else
-						VirtualChannels[channelNumber].Mute();
+						VirtualChannels.ModuleChannels[channelNumber].Mute();
 				}
 
-				ParseEffect(channel, block.Effect, block.EffectArg);
+				ParseEffect(voiceInfo, block.Effect, block.EffectArg);
 
-				channel.BlockPosition++;
-				channel.BlockPosition &= 0x0f;
+				voiceInfo.BlockPosition++;
+				voiceInfo.BlockPosition &= 0x0f;
 			}
 
 			if (inst != null)
 			{
-				SoundTableHandler(channelNumber, channel, inst);
-				VibratoHandler(channel, inst);
-				VolumeHandler(channel, inst);
-				PortamentoHandler(channel);
-				ArpeggioHandler(channel);
+				SoundTableHandler(channelNumber, voiceInfo, inst);
+				VibratoHandler(voiceInfo, inst);
+				VolumeHandler(voiceInfo, inst);
+				PortamentoHandler(voiceInfo);
+				ArpeggioHandler(voiceInfo);
 
-				channel.VibratoPeriod -= (ushort)(inst.PitchBend - channel.PitchBend);
+				voiceInfo.VibratoPeriod -= (ushort)(inst.PitchBend - voiceInfo.PitchBend);
 
-				ushort newPeriod = (ushort)(channel.FinalPeriod + channel.VibratoPeriod);
-				VirtualChannels[channelNumber].SetAmigaPeriod(newPeriod);
+				ushort newPeriod = (ushort)(voiceInfo.FinalPeriod + voiceInfo.VibratoPeriod);
+				VirtualChannels.ModuleChannels[channelNumber].SetAmigaPeriod(newPeriod);
 
-				byte newVolume = (byte)((channel.ActualVolume >> 2) & 0x3f);
+				byte newVolume = (byte)((voiceInfo.ActualVolume >> 2) & 0x3f);
 
-				if (newVolume > channel.MaxVolume)
-					newVolume = channel.MaxVolume;
+				if (newVolume > voiceInfo.MaxVolume)
+					newVolume = voiceInfo.MaxVolume;
 
 				if (newVolume > playingInfo.GlobalVolume)
 					newVolume = playingInfo.GlobalVolume;
 
-				VirtualChannels[channelNumber].SetAmigaVolume(newVolume);
+				VirtualChannels.ModuleChannels[channelNumber].SetAmigaVolume(newVolume);
 			}
 		}
 
@@ -761,7 +761,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/// Parse effect
 		/// </summary>
 		/********************************************************************/
-		private void ParseEffect(ChannelInfo channel, Effect effect, byte effectArg)
+		private void ParseEffect(VoiceInfo voiceInfo, Effect effect, byte effectArg)
 		{
 			switch (effect)
 			{
@@ -779,25 +779,25 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 
 				case Effect.SetBendRateUp:
 				{
-					channel.PitchBend = (short)-(effectArg & 0x00ff);
+					voiceInfo.PitchBend = (short)-(effectArg & 0x00ff);
 					break;
 				}
 
 				case Effect.SetBendRateDown:
 				{
-					channel.PitchBend = (short)(effectArg & 0x00ff);
+					voiceInfo.PitchBend = (short)(effectArg & 0x00ff);
 					break;
 				}
 
 				case Effect.SetPortamento:
 				{
-					channel.Portamento = effectArg;
+					voiceInfo.Portamento = effectArg;
 					break;
 				}
 
 				case Effect.SetVolume:
 				{
-					channel.MaxVolume = (byte)(effectArg & 0x3f);
+					voiceInfo.MaxVolume = (byte)(effectArg & 0x3f);
 					break;
 				}
 
@@ -809,7 +809,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 
 				case Effect.SetArp:
 				{
-					channel.Arpeggio = arpeggios[effectArg & 0x3f];
+					voiceInfo.Arpeggio = arpeggios[effectArg & 0x3f];
 					break;
 				}
 			}
@@ -822,50 +822,50 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/// Find out what to play
 		/// </summary>
 		/********************************************************************/
-		private void SoundTableHandler(int channelNumber, ChannelInfo channel, Instrument inst)
+		private void SoundTableHandler(int channelNumber, VoiceInfo voiceInfo, Instrument inst)
 		{
 			if (!inst.IsSample)
 			{
-				if (channel.SoundTableDelay != 0)
-					channel.SoundTableDelay--;
+				if (voiceInfo.SoundTableDelay != 0)
+					voiceInfo.SoundTableDelay--;
 				else
 				{
-					channel.SoundTableDelay = inst.SampleNumber;
+					voiceInfo.SoundTableDelay = inst.SampleNumber;
 
-					byte data = inst.Table[channel.SoundTablePosition];
+					byte data = inst.Table[voiceInfo.SoundTablePosition];
 					if (data == 0xff)
 					{
-						channel.SoundTablePosition = inst.Table[channel.SoundTablePosition + 1];
+						voiceInfo.SoundTablePosition = inst.Table[voiceInfo.SoundTablePosition + 1];
 
-						data = inst.Table[channel.SoundTablePosition];
+						data = inst.Table[voiceInfo.SoundTablePosition];
 						if (data == 0xff)
 							return;
 					}
 
-					if (channel.RetriggerSound)
+					if (voiceInfo.RetriggerSound)
 					{
 						if (inst.SampleLength > 0)
 						{
-							VirtualChannels[channelNumber].PlaySample(inst.Number, waveforms[data], 0, inst.SampleLength);
-							VirtualChannels[channelNumber].SetLoop(0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].PlaySample(inst.Number, waveforms[data], 0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].SetLoop(0, inst.SampleLength);
 						}
 						else
-							VirtualChannels[channelNumber].Mute();
+							VirtualChannels.ModuleChannels[channelNumber].Mute();
 
-						channel.RetriggerSound = false;
+						voiceInfo.RetriggerSound = false;
 					}
 					else
 					{
 						if (inst.SampleLength > 0)
 						{
-							VirtualChannels[channelNumber].SetSample(waveforms[data], 0, inst.SampleLength);
-							VirtualChannels[channelNumber].SetLoop(0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].SetSample(waveforms[data], 0, inst.SampleLength);
+							VirtualChannels.ModuleChannels[channelNumber].SetLoop(0, inst.SampleLength);
 						}
 					}
 
-					channel.SoundTablePosition++;
-					if (channel.SoundTablePosition >= 48)
-						channel.SoundTablePosition = 0;
+					voiceInfo.SoundTablePosition++;
+					if (voiceInfo.SoundTablePosition >= 48)
+						voiceInfo.SoundTablePosition = 0;
 				}
 			}
 		}
@@ -877,31 +877,31 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/// Run the vibrato effect
 		/// </summary>
 		/********************************************************************/
-		private void VibratoHandler(ChannelInfo channel, Instrument inst)
+		private void VibratoHandler(VoiceInfo voiceInfo, Instrument inst)
 		{
-			VibratoInfo info = inst.VibratoTable[channel.VibratoPosition];
+			VibratoInfo info = inst.VibratoTable[voiceInfo.VibratoPosition];
 
-			if (channel.VibratoDirection)
-				channel.VibratoPeriod -= info.Speed;
+			if (voiceInfo.VibratoDirection)
+				voiceInfo.VibratoPeriod -= info.Speed;
 			else
-				channel.VibratoPeriod += info.Speed;
+				voiceInfo.VibratoPeriod += info.Speed;
 
-			channel.VibratoDelay--;
-			if (channel.VibratoDelay == 0)
+			voiceInfo.VibratoDelay--;
+			if (voiceInfo.VibratoDelay == 0)
 			{
-				channel.VibratoDelay = info.Delay;
-				channel.VibratoDirection = !channel.VibratoDirection;
+				voiceInfo.VibratoDelay = info.Delay;
+				voiceInfo.VibratoDirection = !voiceInfo.VibratoDirection;
 			}
 
-			if (channel.VibratoSustain != 0)
-				channel.VibratoSustain--;
+			if (voiceInfo.VibratoSustain != 0)
+				voiceInfo.VibratoSustain--;
 			else
 			{
-				channel.VibratoPosition++;
-				if (channel.VibratoPosition == 5)
-					channel.VibratoPosition = 4;
+				voiceInfo.VibratoPosition++;
+				if (voiceInfo.VibratoPosition == 5)
+					voiceInfo.VibratoPosition = 4;
 
-				channel.VibratoSustain = inst.VibratoTable[channel.VibratoPosition].Sustain;
+				voiceInfo.VibratoSustain = inst.VibratoTable[voiceInfo.VibratoPosition].Sustain;
 			}
 		}
 
@@ -912,42 +912,42 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/// Run the volume (envelope) effect
 		/// </summary>
 		/********************************************************************/
-		private void VolumeHandler(ChannelInfo channel, Instrument inst)
+		private void VolumeHandler(VoiceInfo voiceInfo, Instrument inst)
 		{
-			if (channel.VolumeSustain != 0)
-				channel.VolumeSustain--;
+			if (voiceInfo.VolumeSustain != 0)
+				voiceInfo.VolumeSustain--;
 			else
 			{
-				VolumeInfo info = inst.VolumeTable[channel.VolumePosition];
+				VolumeInfo info = inst.VolumeTable[voiceInfo.VolumePosition];
 
-				if (channel.ActualVolume >= info.Level)
+				if (voiceInfo.ActualVolume >= info.Level)
 				{
-					channel.ActualVolume -= info.Speed;
+					voiceInfo.ActualVolume -= info.Speed;
 
-					if (channel.ActualVolume < info.Level)
+					if (voiceInfo.ActualVolume < info.Level)
 					{
-						channel.ActualVolume = info.Level;
+						voiceInfo.ActualVolume = info.Level;
 
-						channel.VolumePosition++;
-						if (channel.VolumePosition == 5)
-							channel.VolumePosition = 4;
+						voiceInfo.VolumePosition++;
+						if (voiceInfo.VolumePosition == 5)
+							voiceInfo.VolumePosition = 4;
 
-						channel.VolumeSustain = info.Sustain;
+						voiceInfo.VolumeSustain = info.Sustain;
 					}
 				}
 				else
 				{
-					channel.ActualVolume += info.Speed;
+					voiceInfo.ActualVolume += info.Speed;
 
-					if (channel.ActualVolume > info.Level)
+					if (voiceInfo.ActualVolume > info.Level)
 					{
-						channel.ActualVolume = info.Level;
+						voiceInfo.ActualVolume = info.Level;
 
-						channel.VolumePosition++;
-						if (channel.VolumePosition == 5)
-							channel.VolumePosition = 4;
+						voiceInfo.VolumePosition++;
+						if (voiceInfo.VolumePosition == 5)
+							voiceInfo.VolumePosition = 4;
 
-						channel.VolumeSustain = info.Sustain;
+						voiceInfo.VolumeSustain = info.Sustain;
 					}
 				}
 			}
@@ -960,23 +960,23 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/// Run the portamento effect
 		/// </summary>
 		/********************************************************************/
-		private void PortamentoHandler(ChannelInfo channel)
+		private void PortamentoHandler(VoiceInfo voiceInfo)
 		{
-			if (channel.Portamento != 0)
+			if (voiceInfo.Portamento != 0)
 			{
-				if (channel.FinalPeriod >= channel.Period)
+				if (voiceInfo.FinalPeriod >= voiceInfo.Period)
 				{
-					channel.FinalPeriod -= channel.Portamento;
+					voiceInfo.FinalPeriod -= voiceInfo.Portamento;
 
-					if (channel.FinalPeriod < channel.Period)
-						channel.FinalPeriod = channel.Period;
+					if (voiceInfo.FinalPeriod < voiceInfo.Period)
+						voiceInfo.FinalPeriod = voiceInfo.Period;
 				}
 				else
 				{
-					channel.FinalPeriod += channel.Portamento;
+					voiceInfo.FinalPeriod += voiceInfo.Portamento;
 
-					if (channel.FinalPeriod > channel.Period)
-						channel.FinalPeriod = channel.Period;
+					if (voiceInfo.FinalPeriod > voiceInfo.Period)
+						voiceInfo.FinalPeriod = voiceInfo.Period;
 				}
 			}
 		}
@@ -988,27 +988,27 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/// Run the arpeggio effect
 		/// </summary>
 		/********************************************************************/
-		private void ArpeggioHandler(ChannelInfo channel)
+		private void ArpeggioHandler(VoiceInfo voiceInfo)
 		{
-			sbyte arp = channel.Arpeggio[channel.ArpeggioPosition];
+			sbyte arp = voiceInfo.Arpeggio[voiceInfo.ArpeggioPosition];
 
-			if ((channel.ArpeggioPosition != 0) && (arp == -128))
+			if ((voiceInfo.ArpeggioPosition != 0) && (arp == -128))
 			{
-				channel.ArpeggioPosition = 0;
+				voiceInfo.ArpeggioPosition = 0;
 
-				arp = channel.Arpeggio[0];
+				arp = voiceInfo.Arpeggio[0];
 			}
 
-			channel.ArpeggioPosition++;
-			channel.ArpeggioPosition &= 0x0f;
+			voiceInfo.ArpeggioPosition++;
+			voiceInfo.ArpeggioPosition &= 0x0f;
 
-			if (channel.Portamento == 0)
+			if (voiceInfo.Portamento == 0)
 			{
-				byte index = (byte)(arp + channel.Note + channel.Transpose);
+				byte index = (byte)(arp + voiceInfo.Note + voiceInfo.Transpose);
 				if (index >= Tables.Periods.Length)
 					index = (byte)(Tables.Periods.Length - 1);
 
-				channel.FinalPeriod = Tables.Periods[index];
+				voiceInfo.FinalPeriod = Tables.Periods[index];
 			}
 		}
 
@@ -1089,7 +1089,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/********************************************************************/
 		private string FormatPositionLengths()
 		{
-			return FormatChannelValues(4, i => channels[i].TrackLength);
+			return FormatChannelValues(4, i => voices[i].TrackLength);
 		}
 
 
@@ -1101,7 +1101,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		/********************************************************************/
 		private string FormatPositions()
 		{
-			return FormatChannelValues(4, i => channels[i].CurrentTrackPosition);
+			return FormatChannelValues(4, i => voices[i].CurrentTrackPosition);
 		}
 
 
@@ -1115,12 +1115,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.DeltaMusic20
 		{
 			return FormatChannelValues(4, i =>
 			{
-				int index = channels[i].CurrentTrackPosition;
+				int index = voices[i].CurrentTrackPosition;
 				if (index < 0)
 					index = 0;
 
-				if (index < channels[i].Track.Length)
-					return channels[i].Track[index].BlockNumber.ToString();
+				if (index < voices[i].Track.Length)
+					return voices[i].Track[index].BlockNumber.ToString();
 
 				return "-";
 			});

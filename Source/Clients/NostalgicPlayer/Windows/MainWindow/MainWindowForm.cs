@@ -911,7 +911,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/// Play the extra channels
 		/// </summary>
 		/********************************************************************/
-		public bool PlayChannels(IChannel[] channels)
+		public bool PlayChannels(IModuleChannel[] channels)
 		{
 			// Get the sample to play
 			if (IsSampleInfoWindowOpen())
@@ -950,7 +950,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 						}
 
 						SampleInfo sampleInfo = playInfo.SampleInfo;
-						IChannel channel = channels[playChannel];
+						IModuleChannel channel = channels[playChannel];
 
 						// Check the item to see if it's a legal sample
 						if (((sampleInfo.Sample != null) || (sampleInfo.MultiOctaveSamples != null)) && (sampleInfo.Length > 0))

@@ -132,7 +132,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 				RestartSong();
 
 				for (int i = 0; i < 4; i++)
-					VirtualChannels[i].Mute();
+					VirtualChannels.ModuleChannels[i].Mute();
 			}
 		}
 		#endregion

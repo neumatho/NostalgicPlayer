@@ -308,8 +308,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ArtOfNoise
 
 			for (int i = 0; i < numberOfChannels; i++)
 			{
-				SetupChannel(voices[i], VirtualChannels[i]);
-				VirtualChannels[i].SetPanning((ushort)(pannings[i]));
+				SetupChannel(voices[i], VirtualChannels.ModuleChannels[i]);
+				VirtualChannels.ModuleChannels[i].SetPanning((ushort)(pannings[i]));
 			}
 
 			// Have we reached the end of the module
@@ -2744,7 +2744,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ArtOfNoise
 		/// Tell NostalgicPlayer what to play
 		/// </summary>
 		/********************************************************************/
-		private void SetupChannel(VoiceInfo voiceInfo, IChannel channel)
+		private void SetupChannel(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if ((voiceInfo.FxCom != Effect.ExtraEffects) || ((ExtraEffect)(voiceInfo.FxDat & 0xf0) != ExtraEffect.NoteDelay))
 			{

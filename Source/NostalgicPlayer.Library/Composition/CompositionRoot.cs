@@ -8,7 +8,7 @@ using Polycode.NostalgicPlayer.Library.Loaders.FileDecrunchers;
 using Polycode.NostalgicPlayer.Library.Loaders.FileLoaders;
 using Polycode.NostalgicPlayer.Library.Players;
 using Polycode.NostalgicPlayer.Library.Sound;
-using Polycode.NostalgicPlayer.Library.Sound.Mixer;
+using Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers;
 using Polycode.NostalgicPlayer.Library.Sound.Resampler;
 using SimpleInjector;
 
@@ -92,7 +92,10 @@ namespace Polycode.NostalgicPlayer.Library.Composition
 			container.RegisterSingleton<ISoundFactory, SoundFactory>();
 			container.RegisterSingleton<IVisualizerFactory, VisualizerFactory>();
 
-			container.Register<Mixer>();
+			container.Register<ModuleMixer>();
+			container.Register<BufferMixer>();
+			container.Register<MixedBufferMixer>();
+			container.Register<PaulaMixer>();
 			container.Register<Resampler>();
 
 			container.Register<Visualizer>();

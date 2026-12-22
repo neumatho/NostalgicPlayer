@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Events;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 
 namespace Polycode.NostalgicPlayer.Kit.Interfaces
 {
@@ -52,22 +53,6 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		void CleanupSound();
 
 		/// <summary>
-		/// Is only called if BufferMode is set in the SupportFlags. It tells
-		/// your player what frequency the NostalgicPlayer mixer is using.
-		/// You can use it if you want or you can use your own output
-		/// frequency, but if you also using BufferDirect, you need to use
-		/// this frequency and number of channels
-		/// </summary>
-		void SetOutputFormat(uint mixerFrequency, int channels);
-
-		/// <summary>
-		/// Is only called if BufferDirect is set in the SupportFlags. It
-		/// tells your player about the different mixer settings you need to
-		/// take care of
-		/// </summary>
-		void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo);
-
-		/// <summary>
 		/// This is the main player method
 		/// </summary>
 		void Play();
@@ -76,6 +61,11 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// Return which speakers the player uses
 		/// </summary>
 		SpeakerFlag SpeakerFlags { get; }
+
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		VirtualChannelType VirtualChannelType { get; }
 
 		/// <summary>
 		/// Return the number of channels the module want to reserve
@@ -107,13 +97,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// <summary>
 		/// Holds all the virtual channel instances used to play the samples
 		/// </summary>
-		IChannel[] VirtualChannels { get; set; }
-
-		/// <summary>
-		/// Holds the channels used by visuals. Only needed for players using
-		/// buffer mode if possible
-		/// </summary>
-		ChannelChanged[] VisualChannels { get; }
+		VirtualChannelInfo VirtualChannels { get; set; }
 
 		/// <summary>
 		/// Return an effect master instance if the player adds extra mixer
@@ -134,6 +118,6 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces
 		/// <summary>
 		/// Event called when the player change sub-song
 		/// </summary>
-		public event SubSongChangedEventHandler SubSongChanged;
+		event SubSongChangedEventHandler SubSongChanged;
 	}
 }

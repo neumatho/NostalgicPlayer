@@ -1143,7 +1143,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				int position = voiceInfo.StartTrackRow + playingInfo.RowPosition;
 				TrackLine trackLine = position < trackLines.Length ? trackLines[position] : new TrackLine();
@@ -1167,7 +1167,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 		/// Initialize a single voice to play a sample
 		/// </summary>
 		/********************************************************************/
-		private void PlayVoice(VoiceInfo voiceInfo, IChannel channel)
+		private void PlayVoice(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			ushort note = voiceInfo.Note;
 			short instrNum = voiceInfo.Instrument;
@@ -1241,7 +1241,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 		/// Make sure the voice is silent
 		/// </summary>
 		/********************************************************************/
-		private void ForceQuiet(VoiceInfo voiceInfo, IChannel channel)
+		private void ForceQuiet(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			channel.Mute();
 
@@ -1313,7 +1313,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 		/// Begin to play a sample instrument
 		/// </summary>
 		/********************************************************************/
-		private void PlaySampleInstrument(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void PlaySampleInstrument(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			sbyte[] data = sampleData[instr.WaveformNumber];
 			if (data == null)
@@ -1363,7 +1363,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 		/// Begin to play a synthesis instrument
 		/// </summary>
 		/********************************************************************/
-		private void PlaySynthInstrument(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void PlaySynthInstrument(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			sbyte[] data = waveformData[instr.WaveformNumber];
 
@@ -1387,7 +1387,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 			for (int i = 0; i < 4; i++)
 			{
 				VoiceInfo voiceInfo = voices[i];
-				IChannel channel = VirtualChannels[i];
+				IModuleChannel channel = VirtualChannels.ModuleChannels[i];
 
 				UpdateVoiceEffect(voiceInfo, channel);
 			}
@@ -1400,7 +1400,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 		/// Run effects for a single channel
 		/// </summary>
 		/********************************************************************/
-		private void UpdateVoiceEffect(VoiceInfo voiceInfo, IChannel channel)
+		private void UpdateVoiceEffect(VoiceInfo voiceInfo, IModuleChannel channel)
 		{
 			if (((voiceInfo.Flag & 0x01) != 0) || (voiceInfo.InstrumentInfo == null))
 			{
@@ -1620,7 +1620,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SonicArranger
 		/// Handle ADSR
 		/// </summary>
 		/********************************************************************/
-		private void DoAdsr(VoiceInfo voiceInfo, IChannel channel, Instrument instr)
+		private void DoAdsr(VoiceInfo voiceInfo, IModuleChannel channel, Instrument instr)
 		{
 			if ((instr.AdsrLength + instr.AdsrRepeat) == 0)
 				channel.SetAmigaVolume((ushort)((voiceInfo.CurrentVolume * playingInfo.MasterVolume) / 64));

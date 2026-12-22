@@ -3,6 +3,8 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
+
 namespace Polycode.NostalgicPlayer.Library.Sound
 {
 	/// <summary>
@@ -13,7 +15,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 		/// <summary>
 		/// Get a new instance of the mixer
 		/// </summary>
-		Mixer.Mixer GetMixer();
+		IMixer GetMixer(VirtualChannelType channelType);
 
 		/// <summary>
 		/// Get a new instance of the resampler

@@ -14,6 +14,7 @@ using Polycode.NostalgicPlayer.Agent.Player.SidPlay.Roms;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
 using Polycode.NostalgicPlayer.Kit.Interfaces;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder;
@@ -24,7 +25,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 	/// <summary>
 	/// Main worker class
 	/// </summary>
-	internal class SidPlayWorker : ModulePlayerAgentBase, IDuration, IAgentSettingsRegistrar
+	internal class SidPlayWorker : ModulePlayerAgentBase, IMixedBufferPlayer, IDuration, IAgentSettingsRegistrar
 	{
 		private const int BufferSize = 512;
 		private const int ClockCyclesToPlay = 5000;
@@ -91,10 +92,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 
 		/********************************************************************/
 		/// <summary>
-		/// Return some flags telling what the player supports
+		/// Tells which virtual channels the play want to use
 		/// </summary>
 		/********************************************************************/
-		public override ModulePlayerSupportFlag SupportFlags => base.SupportFlags | ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.BufferDirect;
+		public override VirtualChannelType VirtualChannelType => VirtualChannelType.MixedBuffer;
 
 		#region Identify
 		/********************************************************************/
@@ -448,10 +449,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Set the output frequency and number of channels
 		/// </summary>
 		/********************************************************************/
-		public override void SetOutputFormat(uint mixerFrequency, int channels)
+		public void SetOutputFormat(uint mixerFrequency, int channels)
 		{
-			base.SetOutputFormat(mixerFrequency, channels);
-
 			engineConfig.frequency = mixerFrequency;
 
 			engine.Config(engineConfig, true);
@@ -465,6 +464,20 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			outputBuffer = new short[sidBuffers[0].Length * 2];
 			outputBufferLeftToDo = 0;
 			outputBufferPosition = 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tells your player about the different mixer settings you need to
+		/// take care of
+		/// </summary>
+		/********************************************************************/
+		public void ChangeMixerConfiguration(PlayerMixerInfo mixerInfo)
+		{
+			for (int i = ModuleChannelCount; i >= 0; i--)
+				engine.Mute((uint)i / 3, (uint)i % 3, !mixerInfo.ChannelsEnabled[i]);
 		}
 		#endregion
 
@@ -517,10 +530,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			while (todo > 0);
 
 			// Setup the NostalgicPlayer channel
-			IChannel channel = VirtualChannels[0];
+			IMixedBufferChannel channel = VirtualChannels.MixedBufferChannels[0];
 			channel.PlayBuffer(leftOutputBuffer, 0, BufferSize, PlayBufferFlag._16Bit);
 
-			channel = VirtualChannels[1];
+			channel = VirtualChannels.MixedBufferChannels[1];
 			channel.PlayBuffer(rightOutputBuffer, 0, BufferSize, PlayBufferFlag._16Bit);
 		}
 		#endregion
@@ -782,6 +795,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 
 			return true;
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Tell whether the player can return visual channels or not
+		/// </summary>
+		/********************************************************************/
+		public bool SupportVisualChannels => false;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Holds the channels used by visuals
+		/// </summary>
+		/********************************************************************/
+		public ChannelChanged[] VisualChannels => null;
 		#endregion
 
 		#region Duration calculation
