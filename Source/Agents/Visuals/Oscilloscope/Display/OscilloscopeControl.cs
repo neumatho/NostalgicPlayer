@@ -253,30 +253,30 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.Oscilloscope.Display
 
 			if (speakers.HasFlag(SpeakerFlag.FrontLeft))
 			{
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("FL", scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_FL, scopeType));
 
 				if (speakers.HasFlag(SpeakerFlag.FrontCenter))
-					oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("FC", scopeType));
+					oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_FC, scopeType));
 
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("FR", scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_FR, scopeType));
 			}
 			else if (speakers.HasFlag(SpeakerFlag.FrontCenter))
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("FC", scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_FC, scopeType));
 
 			if (speakers.HasFlag(SpeakerFlag.SideLeft))
 			{
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("SL", scopeType));
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("SR", scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_SL, scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_SR, scopeType));
 			}
 
 			if (speakers.HasFlag(SpeakerFlag.BackLeft))
 			{
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("BL", scopeType));
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("BR", scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_BL, scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_BR, scopeType));
 			}
 
 			if (speakers.HasFlag(SpeakerFlag.LowFrequency))
-				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl("LFE", scopeType));
+				oscilloscopesPanel.Controls.Add(CreateOscilloscopeControl(Resources.IDS_OSCIL_SPEAKER_LFE, scopeType));
 
 			// Now layout the panels
 			LayoutPanels();

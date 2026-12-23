@@ -133,7 +133,31 @@ This simple visual agent will show the sound coming out of the left and right sp
   <data name="IDS_OSCIL_NAME_AGENT1" xml:space="preserve">
     <value>Oscilloscope</value>
   </data>
+  <data name="IDS_OSCIL_SPEAKER_FL" xml:space="preserve">
+    <value>Front left</value>
+  </data>
+  <data name="IDS_OSCIL_SPEAKER_FR" xml:space="preserve">
+    <value>Front right</value>
+  </data>
+  <data name="IDS_OSCIL_SPEAKER_FC" xml:space="preserve">
+    <value>Front center</value>
+  </data>
   <data name="IDS_OSCIL_TOOLTIP" xml:space="preserve">
     <value>Click here to change the scope type</value>
+  </data>
+  <data name="IDS_OSCIL_SPEAKER_SL" xml:space="preserve">
+    <value>Side left</value>
+  </data>
+  <data name="IDS_OSCIL_SPEAKER_SR" xml:space="preserve">
+    <value>Side right</value>
+  </data>
+  <data name="IDS_OSCIL_SPEAKER_BL" xml:space="preserve">
+    <value>Back left</value>
+  </data>
+  <data name="IDS_OSCIL_SPEAKER_BR" xml:space="preserve">
+    <value>Back right</value>
+  </data>
+  <data name="IDS_OSCIL_SPEAKER_LFE" xml:space="preserve">
+    <value>Subwoofer</value>
   </data>
 </root>

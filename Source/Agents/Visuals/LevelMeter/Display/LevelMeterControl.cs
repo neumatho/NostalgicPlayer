@@ -28,10 +28,10 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter.Display
 
 		private static readonly (SpeakerFlag, string)[] speakerOrder =
 		[
-			(SpeakerFlag.FrontLeft, "FL"), (SpeakerFlag.FrontCenter, "FC"), (SpeakerFlag.FrontRight, "FR"),
-			(SpeakerFlag.SideLeft, "SL"), (SpeakerFlag.SideRight, "SR"),
-			(SpeakerFlag.BackLeft, "BL"), (SpeakerFlag.BackRight, "BR"),
-			(SpeakerFlag.LowFrequency, "LFE")
+			(SpeakerFlag.FrontLeft, Resources.IDS_METER_SPEAKER_FL), (SpeakerFlag.FrontCenter, Resources.IDS_METER_SPEAKER_FC), (SpeakerFlag.FrontRight, Resources.IDS_METER_SPEAKER_FR),
+			(SpeakerFlag.SideLeft, Resources.IDS_METER_SPEAKER_SL), (SpeakerFlag.SideRight, Resources.IDS_METER_SPEAKER_SR),
+			(SpeakerFlag.BackLeft, Resources.IDS_METER_SPEAKER_BL), (SpeakerFlag.BackRight, Resources.IDS_METER_SPEAKER_BR),
+			(SpeakerFlag.LowFrequency, Resources.IDS_METER_SPEAKER_LFE)
 		];
 
 		/********************************************************************/

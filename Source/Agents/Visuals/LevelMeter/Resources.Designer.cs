@@ -19,7 +19,7 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources {
@@ -87,6 +87,78 @@ namespace Polycode.NostalgicPlayer.Agent.Visual.LevelMeter {
         internal static string IDS_METER_NAME_AGENT1 {
             get {
                 return ResourceManager.GetString("IDS_METER_NAME_AGENT1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back left.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_BL {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_BL", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back right.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_BR {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_BR", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front center.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_FC {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_FC", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front left.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_FL {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_FL", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Front right.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_FR {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_FR", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subwoofer.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_LFE {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_LFE", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Side left.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_SL {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_SL", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Side right.
+        /// </summary>
+        internal static string IDS_METER_SPEAKER_SR {
+            get {
+                return ResourceManager.GetString("IDS_METER_SPEAKER_SR", resourceCulture);
             }
         }
     }
