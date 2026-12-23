@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/Test_LibOgg.yml'
+      - 'Source/Directory.Packages.props'
       - '**/LibOgg/**'
       - '**/LibOgg.Test/**'
 
@@ -40,7 +41,7 @@ jobs:
         uses: microsoft/setup-msbuild@v3
       - name: Collect NuGet package references
         shell: bash
-        run: grep -rh --include=*.csproj "PackageReference" Source | sort -u > nuget-packages.txt
+        run: grep -rhE --include=*.csproj --include=Directory.Packages.props "PackageReference|PackageVersion" Source | sort -u > nuget-packages.txt
       - name: Restore NuGet cache
         id: nuget-cache
         uses: actions/cache/restore@v6
