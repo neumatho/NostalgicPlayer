@@ -6,7 +6,7 @@
 using System;
 using Polycode.NostalgicPlayer.Library.Application;
 using Polycode.NostalgicPlayer.Logic.Composition;
-using Polycode.NostalgicPlayer.Platform.Composition;
+using Polycode.NostalgicPlayer.Platform.Windows.Composition;
 
 namespace Polycode.NostalgicPlayer.Client.ConsolePlayer
 {

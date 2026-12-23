@@ -7,7 +7,7 @@ using System;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Pages;
 using Polycode.NostalgicPlayer.Controls.Forms;
-using Polycode.NostalgicPlayer.External.Download;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow
 {

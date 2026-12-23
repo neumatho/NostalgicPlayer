@@ -140,6 +140,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\NostalgicPlayer.Kit.Utility\NostalgicPlayer.Kit.Utility.csproj" />
+    <ProjectReference Include="..\NostalgicPlayer.Logic\NostalgicPlayer.Logic.csproj" />
     <ProjectReference Include="..\NostalgicPlayer.Platform.Windows\NostalgicPlayer.Platform.Windows.csproj" />
   </ItemGroup>
 

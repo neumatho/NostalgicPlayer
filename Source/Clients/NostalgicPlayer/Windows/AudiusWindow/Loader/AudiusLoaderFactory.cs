@@ -5,9 +5,9 @@
 /******************************************************************************/
 using System;
 using Polycode.NostalgicPlayer.External.Audius;
-using Polycode.NostalgicPlayer.External.Download;
 using Polycode.NostalgicPlayer.Library.Agent;
 using Polycode.NostalgicPlayer.Library.Players;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Loader
 {

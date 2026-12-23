@@ -4,9 +4,8 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
-using Polycode.NostalgicPlayer.External.Download;
 
-namespace Polycode.NostalgicPlayer.Platform
+namespace Polycode.NostalgicPlayer.Platform.Windows
 {
 	/// <summary>
 	/// Create new instances of the picture downloader

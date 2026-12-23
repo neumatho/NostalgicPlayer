@@ -3,7 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-namespace Polycode.NostalgicPlayer.External.Download
+namespace Polycode.NostalgicPlayer.Platform
 {
 	/// <summary>
 	/// Create new instances of the picture downloader

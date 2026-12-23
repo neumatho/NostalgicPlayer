@@ -14,8 +14,8 @@ using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.ListItems;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Loader;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow;
 using Polycode.NostalgicPlayer.Controls;
-using Polycode.NostalgicPlayer.External.Download;
 using Polycode.NostalgicPlayer.Logic.Containers;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow
 {

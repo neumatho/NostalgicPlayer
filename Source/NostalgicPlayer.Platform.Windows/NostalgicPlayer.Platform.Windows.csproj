@@ -2,12 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <RootNamespace>Polycode.NostalgicPlayer.Platform</RootNamespace>
+    <RootNamespace>Polycode.NostalgicPlayer.Platform.Windows</RootNamespace>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Authors>Thomas Neumann</Authors>
     <Company>Polycode</Company>
     <Product>NostalgicPlayer</Product>
-    <Description>Windows specific code for GUI clients</Description>
+    <Description>Windows specific code</Description>
     <Version>3.6.0</Version>
     <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
@@ -17,8 +17,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NostalgicPlayer.External\NostalgicPlayer.External.csproj" />
-    <ProjectReference Include="..\NostalgicPlayer.Logic\NostalgicPlayer.Logic.csproj" />
+    <PackageReference Include="SimpleInjector" Version="5.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NostalgicPlayer.Platform\NostalgicPlayer.Platform.csproj" />
   </ItemGroup>
 
 </Project>

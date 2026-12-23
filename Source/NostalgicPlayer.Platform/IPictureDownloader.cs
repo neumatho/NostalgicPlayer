@@ -3,21 +3,27 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-namespace Polycode.NostalgicPlayer.Kit.Utility.Interfaces
+using System;
+using System.Drawing;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Polycode.NostalgicPlayer.Platform
 {
 	/// <summary>
-	/// Holds different system paths
+	/// Helper class to download pictures
 	/// </summary>
-	public interface IPlatformPath
+	public interface IPictureDownloader : IDisposable
 	{
 		/// <summary>
-		/// Return the path to where the settings should be stored
+		/// Change the max number of items in the cache
 		/// </summary>
-		string SettingsPath { get; }
+		void SetMaxNumberInCache(int maxNumberOfItemsInCache);
 
 		/// <summary>
-		/// Return the path to where the web browser (WebView2) user data should be stored
+		/// Return a bitmap of the picture at the URL given.
+		/// May not be called from the UI thread
 		/// </summary>
-		string WebBrowserPath { get; }
+		Task<Bitmap> GetPictureAsync(string url, CancellationToken cancellationToken);
 	}
 }

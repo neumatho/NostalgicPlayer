@@ -3,11 +3,9 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-using Polycode.NostalgicPlayer.External.Download;
-using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 using SimpleInjector;
 
-namespace Polycode.NostalgicPlayer.Platform.Composition
+namespace Polycode.NostalgicPlayer.Platform.Windows.Composition
 {
 	/// <summary>
 	/// Register all classes/interfaces into the dependency injection container

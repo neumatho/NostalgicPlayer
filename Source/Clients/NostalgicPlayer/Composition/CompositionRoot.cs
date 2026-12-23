@@ -17,7 +17,7 @@ using Polycode.NostalgicPlayer.Controls.Composition;
 using Polycode.NostalgicPlayer.External.Composition;
 using Polycode.NostalgicPlayer.Library.Application;
 using Polycode.NostalgicPlayer.Logic.Composition;
-using Polycode.NostalgicPlayer.Platform.Composition;
+using Polycode.NostalgicPlayer.Platform.Windows.Composition;
 using SimpleInjector;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Composition

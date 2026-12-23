@@ -11,9 +11,8 @@ using System.Net.Http;
 using System.Runtime.Versioning;
 using System.Threading;
 using System.Threading.Tasks;
-using Polycode.NostalgicPlayer.External.Download;
 
-namespace Polycode.NostalgicPlayer.Platform
+namespace Polycode.NostalgicPlayer.Platform.Windows
 {
 	/// <summary>
 	/// Helper class to download pictures

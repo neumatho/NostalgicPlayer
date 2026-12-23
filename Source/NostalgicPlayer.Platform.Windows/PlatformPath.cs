@@ -5,9 +5,8 @@
 /******************************************************************************/
 using System;
 using System.IO;
-using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
-namespace Polycode.NostalgicPlayer.Platform
+namespace Polycode.NostalgicPlayer.Platform.Windows
 {
 	/// <summary>
 	/// Holds different system paths

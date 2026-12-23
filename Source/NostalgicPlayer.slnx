@@ -435,6 +435,9 @@
   <Project Path="NostalgicPlayer.Platform.Windows/NostalgicPlayer.Platform.Windows.csproj">
     <BuildType Solution="Package|*" Project="Release" />
   </Project>
+  <Project Path="NostalgicPlayer.Platform/NostalgicPlayer.Platform.csproj" Id="06bbb667-353d-400c-9cb9-f12e128b5f06">
+    <BuildType Solution="Package|*" Project="Release" />
+  </Project>
   <Project Path="NostalgicPlayerPackage/NostalgicPlayerPackage.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
     <BuildType Solution="Package|*" Project="Release" />
     <Build Solution="Debug|*" Project="false" />

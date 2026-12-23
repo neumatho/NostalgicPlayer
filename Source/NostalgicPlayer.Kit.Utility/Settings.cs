@@ -10,6 +10,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Kit.Utility
 {
