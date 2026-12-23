@@ -491,6 +491,47 @@ namespace Polycode.NostalgicPlayer.Controls.Containers
 					SelectedTab = value;
 			}
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Get or set the selected page index. This shadows the base
+		/// property, because the base setter also moves the focus into the
+		/// selected page, which will activate the window if another window
+		/// has the focus
+		/// </summary>
+		/********************************************************************/
+		[Browsable(false)]
+		[DefaultValue(-1)]
+		public new int SelectedIndex
+		{
+			get => base.SelectedIndex;
+
+			set
+			{
+				if (value == base.SelectedIndex)
+					return;
+
+				// Let the base handle invalid indexes and the case where the
+				// native control has not been created yet (no focus is moved there)
+				if (!IsHandleCreated || (value < 0) || (value >= TabCount))
+				{
+					base.SelectedIndex = value;
+					return;
+				}
+
+				// Hidden tabs may not be selected
+				if (!IsPageVisible(TabPages[value]))
+					return;
+
+				// Change the tab directly in the native control. It does not
+				// send any notification back, so update the pages ourselves
+				User32.SendMessageW(Handle, WM.TCM_SETCURSEL, new IntPtr(value), IntPtr.Zero);
+
+				OnSelectedIndexChanged(EventArgs.Empty);
+			}
+		}
 		#endregion
 
 		#region ISupportInitialize

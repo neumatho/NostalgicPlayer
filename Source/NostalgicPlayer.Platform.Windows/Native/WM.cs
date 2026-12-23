@@ -63,6 +63,8 @@ namespace Polycode.NostalgicPlayer.Platform.Native
 		MOUSELAST = 0x020E,
 		/// <summary></summary>
 		NCMOUSELEAVE = 0x02A2,
+		/// <summary></summary>
+		TCM_SETCURSEL = 0x130c,
 
 		// Undocumented messages used by UxTheme to draw themed captions/frames
 
