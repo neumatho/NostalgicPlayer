@@ -14,7 +14,7 @@ using SharpCompress.Archives;
 using SharpCompress.Archives.Rar;
 using SharpCompress.Readers;
 using SharpCompress.Readers.Rar;
-using IArchive = Polycode.NostalgicPlayer.Kit.Interfaces.IArchive;
+using IArchive = Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Decrunchers.IArchive;
 
 namespace Polycode.NostalgicPlayer.Agent.Decruncher.SharpCompressDecruncher.Formats.Archives
 {

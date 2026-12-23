@@ -1,0 +1,123 @@
+﻿/******************************************************************************/
+/* This source, or parts thereof, may be used in any software as long the     */
+/* license of NostalgicPlayer is keep. See the LICENSE file for more          */
+/* information.                                                               */
+/******************************************************************************/
+using System.Collections.Generic;
+using Polycode.NostalgicPlayer.Kit.Containers;
+using Polycode.NostalgicPlayer.Kit.Containers.Events;
+using Polycode.NostalgicPlayer.Kit.Containers.Flags;
+using Polycode.NostalgicPlayer.Kit.Containers.Types;
+
+namespace Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players
+{
+	/// <summary>
+	/// Agents of this type can play modules
+	/// </summary>
+	public interface IModulePlayerAgent : IPlayerAgent
+	{
+		/// <summary>
+		/// Return some flags telling what the player supports
+		/// </summary>
+		ModulePlayerSupportFlag SupportFlags { get; }
+
+		/// <summary>
+		/// Will load the file into memory
+		/// </summary>
+		AgentResult Load(PlayerFileInfo fileInfo, out string errorMessage);
+
+		/// <summary>
+		/// Return a string containing a warning string. If there is no
+		/// warning, an empty string is returned
+		/// </summary>
+		string GetWarning();
+
+		/// <summary>
+		/// Initializes the player
+		/// </summary>
+		bool InitPlayer(out string errorMessage);
+
+		/// <summary>
+		/// Cleanup the player
+		/// </summary>
+		void CleanupPlayer();
+
+		/// <summary>
+		/// Initializes the current song
+		/// </summary>
+		bool InitSound(int songNumber, out string errorMessage);
+
+		/// <summary>
+		/// Cleanup the current song
+		/// </summary>
+		void CleanupSound();
+
+		/// <summary>
+		/// This is the main player method
+		/// </summary>
+		void Play();
+
+		/// <summary>
+		/// Return which speakers the player uses
+		/// </summary>
+		SpeakerFlag SpeakerFlags { get; }
+
+		/// <summary>
+		/// Tells which virtual channels the play want to use
+		/// </summary>
+		VirtualChannelType VirtualChannelType { get; }
+
+		/// <summary>
+		/// Return the number of channels the module want to reserve
+		/// </summary>
+		int VirtualChannelCount { get; }
+
+		/// <summary>
+		/// Return the number of channels the module use
+		/// </summary>
+		int ModuleChannelCount { get; }
+
+		/// <summary>
+		/// Return information about sub-songs
+		/// </summary>
+		SubSongInfo SubSongs { get; }
+
+		/// <summary>
+		/// Returns all the instruments available in the module. If none,
+		/// null is returned
+		/// </summary>
+		IEnumerable<InstrumentInfo> Instruments { get; }
+
+		/// <summary>
+		/// Returns all the samples available in the module. If none, null
+		/// is returned
+		/// </summary>
+		IEnumerable<SampleInfo> Samples { get; }
+
+		/// <summary>
+		/// Holds all the virtual channel instances used to play the samples
+		/// </summary>
+		VirtualChannelInfo VirtualChannels { get; set; }
+
+		/// <summary>
+		/// Return an effect master instance if the player adds extra mixer
+		/// effects to the output
+		/// </summary>
+		IEffectMaster EffectMaster { get; }
+
+		/// <summary>
+		/// Return the current playing frequency
+		/// </summary>
+		float PlayingFrequency { get; }
+
+		/// <summary>
+		/// Return the current state of the Amiga filter
+		/// </summary>
+		bool AmigaFilter { get; }
+
+		/// <summary>
+		/// Event called when the player change sub-song
+		/// </summary>
+		event SubSongChangedEventHandler SubSongChanged;
+	}
+}

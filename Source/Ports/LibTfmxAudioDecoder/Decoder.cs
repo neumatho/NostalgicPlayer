@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 using Polycode.NostalgicPlayer.Kit.C;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 using Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder.Containers;
 
 namespace Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder

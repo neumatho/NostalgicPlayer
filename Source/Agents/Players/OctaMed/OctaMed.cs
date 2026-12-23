@@ -9,7 +9,8 @@ using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Agent.Player.OctaMed.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 
 // This is needed to uniquely identify this agent
 [assembly: Guid("465B504C-44CE-4ECE-BD75-A36F80FB7BBF")]

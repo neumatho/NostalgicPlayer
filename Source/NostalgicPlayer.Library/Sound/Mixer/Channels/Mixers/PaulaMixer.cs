@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Containers.Types;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 using Polycode.NostalgicPlayer.Library.Sound.Mixer.Containers;
 
 namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers

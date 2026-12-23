@@ -4,7 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Collections.Generic;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 
 namespace Polycode.NostalgicPlayer.Library.Players
 {

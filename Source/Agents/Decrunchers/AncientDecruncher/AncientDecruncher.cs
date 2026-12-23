@@ -8,7 +8,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 using Polycode.NostalgicPlayer.Ports.LibAncient;
 using Polycode.NostalgicPlayer.Ports.LibAncient.Exceptions;
 

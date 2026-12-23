@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Agent.Decruncher.ArchiveDecruncher.Formats;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 
 // This is needed to uniquely identify this agent
 [assembly: Guid("CB57AB91-0F2B-4A5E-B962-81897CF1FE52")]

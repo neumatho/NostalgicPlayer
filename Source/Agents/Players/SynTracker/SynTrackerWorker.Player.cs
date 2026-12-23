@@ -6,7 +6,7 @@
 using System;
 using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Agent.Player.SynTracker.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.SynTracker
 {

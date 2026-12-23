@@ -4,7 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Windows.Forms;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 
 namespace Polycode.NostalgicPlayer.Kit.Gui.Windows
 {

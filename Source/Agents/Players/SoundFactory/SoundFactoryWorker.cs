@@ -11,7 +11,8 @@ using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Agent.Player.SoundFactory.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Kit.Utility;
 

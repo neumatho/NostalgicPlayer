@@ -11,7 +11,7 @@ using Polycode.NostalgicPlayer.Agent.ModuleConverter.ModuleConverter.Containers;
 using Polycode.NostalgicPlayer.Agent.ModuleConverter.ModuleConverter.Formats.Streams;
 using Polycode.NostalgicPlayer.Agent.ModuleConverter.ModuleConverter.Utility;
 using Polycode.NostalgicPlayer.Kit.Exceptions;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Decrunchers;
 using Polycode.NostalgicPlayer.Kit.Streams;
 
 namespace Polycode.NostalgicPlayer.Agent.ModuleConverter.ModuleConverter.Formats.Archives

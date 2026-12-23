@@ -12,7 +12,8 @@ using Polycode.NostalgicPlayer.Agent.Player.MusicAssembler.Containers;
 using Polycode.NostalgicPlayer.Kit;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using PositionInfo = Polycode.NostalgicPlayer.Agent.Player.MusicAssembler.Containers.PositionInfo;
 

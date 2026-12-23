@@ -8,7 +8,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.SampleConverters;
 
 // This is needed to uniquely identify this agent
 [assembly: Guid("10C33C5C-78F6-4649-B59E-7971832EFB23")]

@@ -6,7 +6,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Polycode.NostalgicPlayer.Kit.Helpers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 using Polycode.NostalgicPlayer.Kit.Streams;
 
 namespace Polycode.NostalgicPlayer.Library.Loaders.FileLoaders

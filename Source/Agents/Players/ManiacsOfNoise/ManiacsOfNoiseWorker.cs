@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.ManiacsOfNoise
 {

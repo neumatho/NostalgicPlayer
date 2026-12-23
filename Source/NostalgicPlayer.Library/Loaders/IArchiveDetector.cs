@@ -5,7 +5,7 @@
 /******************************************************************************/
 using System.Collections.Generic;
 using System.IO;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Decrunchers;
 
 namespace Polycode.NostalgicPlayer.Library.Loaders
 {

@@ -11,7 +11,13 @@ using System.Reflection;
 using System.Runtime.Loader;
 using System.Threading;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Decrunchers;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.ModuleConverters;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Output;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.SampleConverters;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Visuals;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 using Polycode.NostalgicPlayer.Library.Containers;
 

@@ -4,7 +4,7 @@
 /* information.                                                               */
 /******************************************************************************/
 using Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Implementation;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.DigiBoosterPro.Containers
 {

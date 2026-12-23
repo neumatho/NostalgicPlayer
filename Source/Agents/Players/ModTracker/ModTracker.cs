@@ -9,7 +9,8 @@ using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Agent.Player.ModTracker.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 
 // This is needed to uniquely identify this agent
 [assembly: Guid("2630FAE0-312B-4FC5-9C71-7D1016EC9562")]

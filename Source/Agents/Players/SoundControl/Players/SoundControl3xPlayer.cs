@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Polycode.NostalgicPlayer.Agent.Player.SoundControl.Containers;
 using Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.SoundControl.Players
 {

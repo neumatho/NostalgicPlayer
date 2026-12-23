@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Kit.Gui.Windows;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 
 // This is needed to uniquely identify this agent
 [assembly: Guid("AEC0DC9F-7854-40AD-9F30-DD87D374E996")]

@@ -7,7 +7,7 @@ using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 
 namespace Polycode.NostalgicPlayer.Kit.Bases
 {

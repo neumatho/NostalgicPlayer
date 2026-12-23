@@ -9,7 +9,7 @@ using System.IO;
 using System.Text;
 using Polycode.NostalgicPlayer.Agent.Player.IffSmus.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Kit.Utility;
 

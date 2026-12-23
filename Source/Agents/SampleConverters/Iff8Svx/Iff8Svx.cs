@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Agent.SampleConverter.Iff8Svx.Formats;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 
 // This is needed to uniquely identify this agent
 [assembly: Guid("4FC34553-033E-4AB7-B2BE-93DDFF028CF6")]

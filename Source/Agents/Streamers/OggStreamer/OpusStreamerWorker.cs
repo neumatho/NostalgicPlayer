@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using Polycode.NostalgicPlayer.Agent.Streamer.OggStreamer.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 using Polycode.NostalgicPlayer.Kit.Streams;
 using Polycode.NostalgicPlayer.Ports.LibOpusFile;
 using Polycode.NostalgicPlayer.Ports.LibOpusFile.Containers;

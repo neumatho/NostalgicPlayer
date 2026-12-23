@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using Polycode.NostalgicPlayer.Agent.ModuleConverter.ProWizardConverter.Formats;
 using Polycode.NostalgicPlayer.Kit.Bases;
 using Polycode.NostalgicPlayer.Kit.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 
 // This is needed to uniquely identify this agent
 [assembly: Guid("9B24479C-4F90-4335-AC5B-15C238C741AD")]

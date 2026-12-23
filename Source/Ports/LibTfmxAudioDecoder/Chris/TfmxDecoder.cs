@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using Polycode.NostalgicPlayer.Kit;
 using Polycode.NostalgicPlayer.Kit.C;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 using Polycode.NostalgicPlayer.Kit.Utility;
 using Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder.Chris.Containers;
 using Polycode.NostalgicPlayer.Ports.LibTfmxAudioDecoder.Containers;

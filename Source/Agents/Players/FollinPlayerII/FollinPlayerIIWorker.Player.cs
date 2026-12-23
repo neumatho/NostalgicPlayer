@@ -6,7 +6,7 @@
 using System;
 using System.Linq;
 using Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII.Containers;
-using Polycode.NostalgicPlayer.Kit.Interfaces;
+using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 
 namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII
 {
