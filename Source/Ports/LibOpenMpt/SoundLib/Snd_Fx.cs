@@ -974,14 +974,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 
 							case VolumeCommand.TonePortamento:
 							{
-								if (chn.RowCommand.Vol != 0)
-								{
-									(uint16 porta, bool clearEffectCommand) = GetVolCmdTonePorta(chn.RowCommand, 0);
-									chn.PortamentoSlide = porta;
+								(uint16 porta, bool clearEffectCommand) = GetVolCmdTonePorta(chn.RowCommand, 0);
+								InitTonePortamento(chn, porta);
 
-									if (clearEffectCommand)
-										command = EffectCommand.None;
-								}
+								if (clearEffectCommand)
+									command = EffectCommand.None;
 
 								break;
 							}
@@ -2461,6 +2458,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			// Test case: PanReset.it
 			if (m_PlayBehaviour[PlayBehaviour.ItPanningReset])
 				ApplyInstrumentPanning(chn, pIns, pSmp);
+
+			// IT compatibility: Sample global volume is also updated on instrument-less notes
+			// Test case: MultisampleVolumeSwitch.it
+			if (m_PlayBehaviour[PlayBehaviour.ItUpdateSampleGlobalVol])
+				chn.UpdateInstrumentVolume(pSmp, pIns);
 
 			// IT compatibility: Pitch/Pan Separation can be overriden by panning commands, and shouldn't be affected by note-off commands
 			// Test case: PitchPanReset.it
@@ -7382,6 +7384,10 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			else
 				period -= amount;
 
+			// Test case: FreqWraparound.xm
+			if (m_PlayBehaviour[PlayBehaviour.Ft2Periods] && ((int16)period > 31999) && (amount < 0))
+				period = 31999;
+
 			if (period < 1)
 			{
 				period = 1;
@@ -7529,6 +7535,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 				playState.m_nMusicSpeed = Math.Max(param >> 4, 1U);
 				playState.m_nMusicTempo = ConvertSt2Tempo((uint8)param);
 			}
+
+			OpenMpt.LimitMax(ref playState.m_nMusicSpeed, Snd_Def.Max_Ticks_Per_Row);
 		}
 
 

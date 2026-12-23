@@ -810,7 +810,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 					}
 
 					// MED stuff
-					if ((m_MedArpOffset < events.size()) && (events[m_MedArpOffset].U16 != 0))
+					if ((m_MedArpOffset < events.size()) && (m_MedArpPos < (events.size() - m_MedArpOffset)) && (events[m_MedArpOffset].U16 != 0))
 					{
 						m_LinearPitchFactor = (int16)(16 * events[m_MedArpOffset + m_MedArpPos].U8);
 						m_MedArpPos = (uint8)((m_MedArpPos + 1) % events[m_MedArpOffset].U16);
@@ -1909,6 +1909,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			#endregion
 
 			protected vector<State> states = new vector<State>();
+			protected ModInstrument oldInstr = null;
 
 			/********************************************************************/
 			/// <summary>
@@ -1930,7 +1931,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 					InstrumentSynthEvents script = scripts[i];
 					State state = states[i];
 
-					if (chn.TriggerNote)
+					if (chn.TriggerNote || (oldInstr != chn.pModInstrument))
 						state = states[i] = new State();
 
 					if ((i == 1) && (chn.RowCommand.Command == EffectCommand.Med_Synth_Jump) && chn.IsFirstTick)
@@ -1947,6 +1948,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 
 					state.NextTick(script, playState, channel, sndFile, this);
 				}
+
+				oldInstr = chn.pModInstrument;
 			}
 
 

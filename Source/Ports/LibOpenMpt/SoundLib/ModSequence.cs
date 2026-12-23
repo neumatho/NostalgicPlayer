@@ -190,7 +190,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public void SetDefaultSpeed(uint32 speed)
 		{
-			m_DefaultSpeed = speed != 0 ? speed : 6;
+			m_DefaultSpeed = speed != 0 ? Math.Min(speed, Snd_Def.Max_Ticks_Per_Row) : 6;
 		}
 
 

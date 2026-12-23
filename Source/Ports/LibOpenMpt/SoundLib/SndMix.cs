@@ -2345,9 +2345,6 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 						chn.nPeriod = m_nMaxPeriod;
 					}
 
-					if (m_PlayBehaviour[PlayBehaviour.Ft2Periods])
-						OpenMpt.Clamp(chn.nPeriod, 1, 31999);
-
 					period = chn.nPeriod;
 
 					// When glissando mode is set to semitones, clamp to the next halftone

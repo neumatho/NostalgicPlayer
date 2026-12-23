@@ -702,6 +702,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib.Containers
 		ItCompatGxxCarryPortaWithIns,
 
 		/// <summary>
+		/// Sample global volume update is applied also on instrument-less notes
+		/// </summary>
+		ItUpdateSampleGlobalVol,
+
+		/// <summary>
 		/// 
 		/// </summary>
 		MaxPlayBehaviours

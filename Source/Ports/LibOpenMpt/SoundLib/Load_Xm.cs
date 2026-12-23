@@ -63,6 +63,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			Ft2Generic = 0x20,
 
 			/// <summary>
+			/// Something we don't know, testing for DigiTrakker
+			/// </summary>
+			Other = 0x40,
+
+			/// <summary>
 			/// Not FastTracker 2: The instrument type changed between two
 			/// instruments, or a null character was found in the song title
 			/// </summary>
@@ -79,10 +84,20 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			DigiTrakker = 0x200,
 
 			/// <summary>
+			/// 
+			/// </summary>
+			Unmo3 = 0x400,
+
+			/// <summary>
+			/// IT2XM by Phoenix/Hornet
+			/// </summary>
+			It2Xm = 0x800,
+
+			/// <summary>
 			/// Allow an empty order list like in OpenMPT
 			/// (FT2 just plays pattern 0 if the order list is empty according to the header)
 			/// </summary>
-			EmptyOrders = 0x800
+			EmptyOrders = 0x1000
 		}
 
 		private const uint32 XmInstrumentHeaderSize = 263;
@@ -336,7 +351,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			file.Seek(fileHeader.Size + 60);
 
 			if (fileHeader.Version >= 0x0104)
-				ReadXmPatterns(file, ref fileHeader, this);
+			{
+				TrackerVersions patternTracker = ReadXmPatterns(file, ref fileHeader, this);
+
+				if ((patternTracker != TrackerVersions.Unknown) && madeWith.Test(TrackerVersions.NewModPlug))
+					madeWith = patternTracker | TrackerVersions.Confirmed;
+			}
 
 			bool isOxm = false;
 
@@ -383,13 +403,13 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 					}
 					else if (instrHeader.Size == 263)
 					{
-						// ModPlug Tracker Beta (Beta 1 still behaves like Alpha, but Beta 3.3 does it this way)
-						m_dwLastSavedWithVersion = Version.MPT_V._1_00_00_B3;
+						// ModPlug Tracker Beta (Beta 1 still behaves like Alpha, but Beta 2 does it this way)
+						m_dwLastSavedWithVersion = Version.MPT_V._1_00_00_B2;
 						madeWithTracker = "ModPlug Tracker 1.0 beta";
 					}
 					else
 					{
-						// WTF?
+						// WTF? Hallowed be thy name.xm by Mahtiviikinki has size == 248 and size == 33
 						madeWith = TrackerVersions.Unknown | TrackerVersions.Confirmed;
 					}
 				}
@@ -634,7 +654,13 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 
 			if (madeWith.Test(TrackerVersions.Confirmed))
 			{
-				if (madeWith.Test(TrackerVersions.ModPlugBidiFlag))
+				if (madeWith.Test(TrackerVersions.Unmo3) && !madeWith.Test(TrackerVersions.It2Xm))
+					madeWithTracker = "UNMO3";
+				else if (!madeWith.Test(TrackerVersions.Unmo3) && madeWith.Test(TrackerVersions.It2Xm))
+					madeWithTracker = "IT2XM";
+				else if (madeWith.Test(TrackerVersions.Unmo3) && madeWith.Test(TrackerVersions.It2Xm))
+					madeWithTracker = "UNMO3 / IT2XM";
+				else if (madeWith.Test(TrackerVersions.ModPlugBidiFlag))
 				{
 					m_dwLastSavedWithVersion = Version.MPT_V._1_11;
 					madeWithTracker = "ModPlug Tracker 1.0 - 1.11";
@@ -853,9 +879,10 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 		/// Read .XM patterns
 		/// </summary>
 		/********************************************************************/
-		private static void ReadXmPatterns(FileReader file, ref XmFileHeader fileHeader, CSoundFile sndFile)
+		private static TrackerVersions ReadXmPatterns(FileReader file, ref XmFileHeader fileHeader, CSoundFile sndFile)
 		{
 			bool isNitroTracker = CMemory.memcmp(fileHeader.TrackerName.ToArray().data(), "NitroTracker", 13) == 0;
+			TrackerVersions tracker = TrackerVersions.Unknown;
 
 			// Reading patterns
 			sndFile.Patterns.ResizeArray(fileHeader.Patterns);
@@ -893,7 +920,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 					continue;
 
 				const uint8 IsPackByte = 0x80;
-				const uint8 AllFlags = 0xff;
+				const uint8 AllFlagsSet = 0x9f;
+				const uint8 NoPackByte = 0xff;
 
 				const uint8 NotePresent = 0x01;
 				const uint8 InstrPresent = 0x02;
@@ -903,7 +931,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 
 				foreach (ModCommand m in sndFile.Patterns[pat])
 				{
-					if (!file.CanRead(1))
+					if (!patternChunk.CanRead(1))
 						break;
 
 					uint8 info = patternChunk.ReadUInt8();
@@ -915,12 +943,18 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 						// Interpret byte as flag set
 						if ((info & NotePresent) != 0)
 							m.Note = patternChunk.ReadUInt8();
+
+						// There are two tools whose output vaguely looks like old MPT versions, but they can be fingerprinted through nonsensical pattern packing:
+						// Old UNMO3 and Phoenix/Hornet's IT2XM use the pack byte even when all fields of a pattern cell are in use, effectively wasting a byte.
+						// IT2XM also writes the parameter bytes for effects even if it's 0 (see below)
+						if ((info == AllFlagsSet) && (tracker == TrackerVersions.Unknown))
+							tracker = TrackerVersions.Unmo3 | TrackerVersions.It2Xm;
 					}
 					else
 					{
 						// Interpret byte as note, read all other pattern fields as well
 						m.Note = info;
-						info = AllFlags;
+						info = NoPackByte;
 					}
 
 					if ((info & InstrPresent) != 0)
@@ -943,7 +977,17 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 						m.Note = ModCommand.Note_None;
 
 					if ((command | m.Param) != 0)
+					{
+						if ((m.Param == 0) && (info != NoPackByte))
+						{
+							if ((info & ParamPresent) != 0)
+								tracker = TrackerVersions.It2Xm;
+							else
+								tracker.Reset(TrackerVersions.It2Xm);
+						}
+
 						ModTools.ConvertModCommand(m, command, m.Param);
+					}
 					else
 						m.Command = EffectCommand.None;
 
@@ -971,6 +1015,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 					}
 				}
 			}
+
+			return tracker;
 		}
 
 

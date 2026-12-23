@@ -395,6 +395,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			{
 				if ((NoteMap[i] < ModCommand.Note_Min) || (NoteMap[i] > ModCommand.Note_Max))
 					NoteMap[i] = (uint8)(i + ModCommand.Note_Min);
+
+				if (Keyboard[i] >= Snd_Def.Max_Samples)
+					Keyboard[i] = 0;
 			}
 
 			if (!SoundLib.Resampling.IsKnownMode(Resampling))

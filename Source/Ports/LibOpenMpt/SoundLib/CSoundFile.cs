@@ -962,7 +962,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			}
 
 			// Checking samples, load external samples
-			for (SampleIndex nSmp = 1; nSmp <= m_nSamples; nSmp++)
+			for (SampleIndex nSmp = 0; nSmp <= m_nSamples; nSmp++)
 			{
 				ModSample sample = Samples[nSmp];
 				OpenMpt.LimitMax(ref sample.nLength, Snd_Def.Max_Sample_Length);
@@ -1009,7 +1009,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 				m_nDefaultRowsPerMeasure = m_nDefaultRowsPerBeat;
 
 			OpenMpt.LimitMax(ref m_nDefaultRowsPerBeat, Snd_Def.Max_Rows_Per_Beat);
-			OpenMpt.LimitMax(ref m_nDefaultRowsPerMeasure, Snd_Def.Max_Rows_Per_Beat);
+			OpenMpt.LimitMax(ref m_nDefaultRowsPerMeasure, Snd_Def.Max_Rows_Per_Measure);
 			OpenMpt.LimitMax(ref m_nDefaultGlobalVolume, Snd_Def.Max_Global_Volume);
 			OpenMpt.LimitMax(ref m_nSamplePreAmp, Snd_Def.Max_PreAmp);
 			OpenMpt.LimitMax(ref m_nVstiVolume, Snd_Def.Max_PreAmp);
@@ -1054,6 +1054,9 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 
 			if (GetType_() == ModType.None)
 				return false;
+
+//XX			for (PlugIndex plug = 0; plug < Snd_Def.Max_MixPlugins; plug++)
+//				m_MixPlugins[plug].Sanitize(plug);
 
 			m_pModSpecs = GetModSpecifications(GetBestSaveFormat());
 
@@ -1324,6 +1327,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 					playBehaviour.set(PlayBehaviour.ItVolColNoSlidePropagation);
 					playBehaviour.set(PlayBehaviour.ItStoppedFilterEnvAtStart);
 					playBehaviour.set(PlayBehaviour.ItCompatGxxCarryPortaWithIns);
+					playBehaviour.set(PlayBehaviour.ItUpdateSampleGlobalVol);
 					break;
 				}
 
@@ -2004,7 +2008,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 						bufferCount++;
 						playState.m_dBufferDiff--;
 					}
-					else if (m_PlayState.m_dBufferDiff <= -1)
+					else if (playState.m_dBufferDiff <= -1)
 					{
 						bufferCount--;
 						playState.m_dBufferDiff++;

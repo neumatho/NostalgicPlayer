@@ -30,6 +30,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 		public const RowIndex Default_Rows_Per_Beat = 4;
 		public const RowIndex Default_Rows_Per_Measure = 16;
 
+		public const uint32 Max_Ticks_Per_Row = 65536;
+
 		public const RowIndex Max_Pattern_Rows = 4096;
 		public const OrderIndex Max_Orders = OrderIndex_Max + 1;
 		public const PatternIndex Max_Patterns = 4000;
