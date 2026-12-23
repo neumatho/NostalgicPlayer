@@ -72,6 +72,15 @@ jobs:
                 $used[$lib.Value.path.ToLowerInvariant()] = $true
               }
             }
+            # Targeting and runtime packs (e.g. Microsoft.Windows.SDK.NET.Ref) are not listed as libraries
+            foreach ($framework in $assets.project.frameworks.PSObject.Properties) {
+              foreach ($download in $framework.Value.downloadDependencies) {
+                foreach ($range in $download.version.Split(';')) {
+                  $version = $range.Trim().Trim('[', ']').Split(',')[0].Trim()
+                  $used["$($download.name)/$version".ToLowerInvariant()] = $true
+                }
+              }
+            }
           }
           Write-Host "Packages in use: $($used.Count)"
 
