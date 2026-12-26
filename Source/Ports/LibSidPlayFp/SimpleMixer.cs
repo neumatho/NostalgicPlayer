@@ -119,7 +119,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 				foreach (MixerFunc mix in mix)
 				{
 					int_least32_t tmp = mix();
-					buffer[j++] = (short)tmp;
+					buffer[j++] = Clip(tmp);
 				}
 			}
 
@@ -142,14 +142,34 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		#region Private methods
 		/********************************************************************/
 		/// <summary>
-		/// Fixed point gain 1/n, keeps the sum of n full scale chips in 16
-		/// bit
+		/// 
 		/// </summary>
 		/********************************************************************/
-		private int_least32_t InvCount(c_uint n)
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private c_short Clip(int_least32_t x)
 		{
-			return Scale_Factor / (int_least32_t)n;
+			if (x < c_short.MinValue)
+				x = c_short.MinValue;
+
+			if (x > c_short.MaxValue)
+				x = c_short.MaxValue;
+
+			return (c_short)x;
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Fixed point gain 1/sqrt(n)
+		/// </summary>
+		/********************************************************************/
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private int_least32_t InvSqrt(c_uint n)
+		{
+			return (int_least32_t)((1.0 / CMath.sqrt(n)) * Scale_Factor);
+		}
+
 
 
 		/********************************************************************/
@@ -164,7 +184,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 				if (opl)
 					chips++;
 
-				monoScale = InvCount((c_uint)chips);
+				monoScale = InvSqrt((c_uint)chips);
 				mix.Add(MonoGeneric);
 				return;
 			}
@@ -191,8 +211,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 			}
 
 			//  Scale by chips in channel, empty channel stays silent
-			int_least32_t scaleL = countL != 0 ? InvCount(countL) : 0;
-			int_least32_t scaleR = countR != 0 ? InvCount(countR) : 0;
+			int_least32_t scaleL = countL != 0 ? InvSqrt(countL) : 0;
+			int_least32_t scaleR = countR != 0 ? InvSqrt(countR) : 0;
 
 			for (c_int i = 0; i < chips; i++)
 			{

@@ -415,6 +415,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibReSidFp
 			if (resampler != null)
 				resampler.Reset();
 
+			m_Noise.Reset();
+
 			busValue = 0;
 			busValueTtl = 0;
 			VoiceSync(false);

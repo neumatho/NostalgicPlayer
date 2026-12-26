@@ -40,7 +40,19 @@ namespace Polycode.NostalgicPlayer.Ports.LibReSidFp
 		public void SetLevel(int level)
 		{
 			m_Mask = (1U << level) - 1;
-			m_Middle = 1 << (level - 1);
+			m_Middle = level != 0 ? 1 << (level - 1) : 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public void Reset()
+		{
+			m_hpNoise = 0;
 		}
 
 

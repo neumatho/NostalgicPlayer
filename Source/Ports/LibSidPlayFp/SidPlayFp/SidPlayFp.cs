@@ -307,5 +307,18 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp
 		{
 			return sidPlayer.OplBuffer();
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Zero out X and Y registers before the init routine as a
+		/// workaround for broken tunes
+		/// </summary>
+		/********************************************************************/
+		public void ZeroXyHack(bool enable)
+		{
+			sidPlayer.ZeroXyHack(enable);
+		}
 	}
 }

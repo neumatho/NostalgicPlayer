@@ -116,6 +116,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		private uint_least16_t driverAddr;
 		private uint_least16_t driverLength;
 
+		private bool zeroXY = false;
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -217,6 +219,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		/********************************************************************/
 		public void Install(ISidMemory mem, uint8_t video)
 		{
+			bool isBasic = tuneInfo.Compatibility() == SidTuneInfo.compatibility_t.COMPATIBILITY_BASIC;
+
 			mem.FillRam(0, 0, 0x3ff);
 
 			if (tuneInfo.Compatibility() >= SidTuneInfo.compatibility_t.COMPATIBILITY_R64)
@@ -229,7 +233,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 			// If not a basic tune then the psiddrv must install
 			// interrupt hooks and trap programs trying to restart basic
-			if (tuneInfo.Compatibility() == SidTuneInfo.compatibility_t.COMPATIBILITY_BASIC)
+			if (isBasic)
 			{
 				// Install hook to set subtune number for basic
 				mem.SetBasicSubTune((uint8_t)(tuneInfo.CurrentSong() - 1));
@@ -260,7 +264,20 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 			pos++;
 
 			// Set init address
-			mem.WriteMemWord(pos, tuneInfo.Compatibility() == SidTuneInfo.compatibility_t.COMPATIBILITY_BASIC ? (uint_least16_t)0xbf55 : tuneInfo.InitAddr());
+			if (zeroXY && !isBasic)
+			{
+				// Hijack the init routine to zero out X and Y registers
+				mem.WriteMemByte(0x2f0, 0xa2);		// LDX
+				mem.WriteMemByte(0x2f1, 0x00);
+				mem.WriteMemByte(0x2f2, 0xa0);		// LDY
+				mem.WriteMemByte(0x2f3, 0x00);
+				mem.WriteMemByte(0x2f4, 0x4c);		// JMP
+				mem.WriteMemWord(0x2f5, tuneInfo.InitAddr());
+				mem.WriteMemWord(pos, 0x2f0);
+			}
+			else
+				mem.WriteMemWord(pos, isBasic ? (uint_least16_t)0xbf55 : tuneInfo.InitAddr());
+
 			pos += 2;
 
 			// Set play address
@@ -345,6 +362,19 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		public uint_least16_t DriverLength()
 		{
 			return driverLength;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Zero out X and Y registers before the init routine as a
+		/// workaround for broken tunes
+		/// </summary>
+		/********************************************************************/
+		public void SetZeroXY(bool zxy)
+		{
+			zeroXY = zxy;
 		}
 
 		#region Private methods

@@ -12,7 +12,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 	/// <summary>
 	/// 
 	/// </summary>
-	internal class OplEmu : C64Opl
+	internal sealed class OplEmu : C64Opl
 	{
 		private const uint32_t Opl_Clock = 3579545;
 
@@ -84,6 +84,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 			if (opl != null)
 				opl.Opl_Delete();
 
+			opl = null;
 			eventScheduler = null;
 		}
 

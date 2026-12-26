@@ -61,6 +61,8 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 
 		private readonly OplEmu oplEmu = new OplEmu();
 
+		private bool zeroXyHack = false;
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -160,6 +162,18 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 		public bool InstalledOpl()
 		{
 			return oplEmu.Locked();
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public void ZeroXyHack(bool enable)
+		{
+			zeroXyHack = enable;
 		}
 
 
@@ -575,6 +589,7 @@ namespace Polycode.NostalgicPlayer.Ports.LibSidPlayFp
 			info.driverLength = driver.DriverLength();
 			info.powerOnDelay = powerOnDelay;
 
+			driver.SetZeroXY(zeroXyHack);
 			driver.Install(c64.GetMemInterface(), videoSwitch);
 
 			if (!tune.PlaceSidTuneInC64Mem(c64.GetMemInterface()))

@@ -271,7 +271,7 @@ namespace Polycode.NostalgicPlayer.Ports.Tests.LibSidPlayFp.Test
 			engine.SetTestHook((addr, data) =>
 			{
 #if false
-				if ((addr >= 0x0400) && (addr <= 0x7ff))
+				if ((addr >= 0x0400) && (addr <= 0x07e7))
 				{
 					string fg = "[0;94";
 					string bg = ";44";

@@ -63,7 +63,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 						string stilPath = Path.Combine(documentsPath, "STIL.txt");
 						if (File.Exists(stilPath))
 						{
-							if (!ReadFile(stilPath, tempStil, true))
+							if (!ReadFile(stilPath, tempStil))
 								return false;
 						}
 					}
@@ -73,7 +73,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 						// Attempt to load the STIL file
 						string bugListPath = Path.Combine(documentsPath, "BUGlist.txt");
 						if (File.Exists(bugListPath))
-							ReadFile(bugListPath, tempBugList, false);
+							ReadFile(bugListPath, tempBugList);
 					}
 
 					// Now we have read all the data, so remember them in the object
@@ -112,7 +112,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			directory += '/';
 
 			// Lookup the entry
-			if (stilLookup.TryGetValue(directory, out List<string> entries))
+			if (stilLookup.TryGetValue(directory.ToLower(), out List<string> entries))
 				return entries;
 
 			return null;
@@ -139,7 +139,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			file = file.Replace('\\', '/');
 
 			// Lookup the entry
-			if (stilLookup.TryGetValue(file, out List<string> entries))
+			if (stilLookup.TryGetValue(file.ToLower(), out List<string> entries))
 				return entries;
 
 			return null;
@@ -166,7 +166,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 			file = file.Replace('\\', '/');
 
 			// Lookup the entry
-			if (bugListLookup.TryGetValue(file, out List<string> entries))
+			if (bugListLookup.TryGetValue(file.ToLower(), out List<string> entries))
 				return entries;
 
 			return null;
@@ -178,7 +178,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Read the given file into memory
 		/// </summary>
 		/********************************************************************/
-		private bool ReadFile(string fileName, Dictionary<string, List<string>> entries, bool isStilFile)
+		private bool ReadFile(string fileName, Dictionary<string, List<string>> entries)
 		{
 			try
 			{
@@ -201,7 +201,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 							if (line[0] == '/')
 							{
 								directoryEntries = new List<string>();
-								entries[line] = directoryEntries;
+								entries[line.ToLower()] = directoryEntries;
 							}
 							else if (directoryEntries != null)
 							{
