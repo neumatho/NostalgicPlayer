@@ -1,0 +1,330 @@
+LIGHT SPEED PLAYER (LSP) - MICRO FORMAT "LSPm"
+==============================================
+
+Covers the score files written by "LSPConvert -micro" and read by
+LightSpeedPlayer_Micro.asm v1.31. The standard format "LSP1" is described in
+LSP_File_Format.txt.
+
+Sources: the micro player and the LSPConvert source code
+(https://github.com/arnaud-carre/LSPlayer, commit a6f9868, v1.33). Sections 1 -
+10 describe the current format, sections 11 - 13 the version history.
+
+
+1. PURPOSE
+----------
+
+The format is made for very small intros (4 KiB, 64 KiB). The file is larger
+than the LSP1 version of the same song, but compresses better, because similar
+data is kept together: each voice has separate streams for commands, volumes,
+periods and instruments. It is meant to be packed by an executable packer.
+
+Main differences from LSP1:
+
+                        LSP1                      LSPm
+  Streams               2                         16 (4 kinds x 4 voices)
+  Commands              16-bit words via table    One byte per voice per tick
+  Instrument reference  Relative offset (s16)     Instrument number (u8)
+  Instruments           2600 max                  256 max
+  Loop                  Offsets in the header     Loop bits in a command byte
+  Id shared with bank   Yes, checked              Not in the score
+  Tick count            In the header             Not stored (see 4.)
+  BPM change in song    Yes                       No
+  Instrument, no note   Yes                       No
+  GetPos / SetPos       Optional                  No
+  ADPCM bank            Optional                  No
+  Safe to init twice    Yes                       No
+
+
+2. FILES
+--------
+
+  <name>_micro.lsmusic   Score (default name). Any memory, must be writable.
+  <name>.lsbank          Samples. Must be in chip memory.
+
+The .lsbank layout is the same as for LSP1: a u32 id at offset 0, then signed
+8-bit samples from offset 4. The micro player ignores the id, so it cannot
+detect that a score and a bank do not belong together.
+
+All values are big-endian. u8/u16/u32 = unsigned 8/16/32 bit.
+A tick is one call of LSP_MusicPlayTickMicro. Tick rate in Hz = BPM * 2 / 5.
+
+
+3. SCORE FILE LAYOUT
+--------------------
+
+  Offset    Size    Description
+  0         4       Magic "LSPm"
+  4         u8      Major version of the converter (1)
+  5         u8      Minor version. The player needs at least $0118 (1.24)
+  6         u16     BPM for the whole song
+  8         u16     Instrument count (I)
+  10        I * 12  Instrument table
+  10+12*I   16*u32  Stream offset table
+  74+12*I   ...     Stream data (this position is called BASE below)
+
+Files from converter 1.20 - 1.23 have a different layout. See section 11.
+
+3.1 Instrument table
+
+  Same 12-byte entry as in LSP1:
+
+  Offset  Size  Description
+  0       u32   Start offset in the .lsbank file
+  4       u16   Length in words
+  6       u32   Repeat start offset in the .lsbank file
+  10      u16   Repeat length in words
+
+  There is one entry per distinct (MOD sample, start offset) pair. At init the
+  player adds the bank address to both offsets.
+
+3.2 Stream offset table
+
+  16 offsets, all relative to BASE. At init the player turns them into
+  addresses.
+
+  Entry    Stream kind    Element
+  0 - 3    Command        u8, one per tick
+  4 - 7    Volume         u8, 0..64
+  8 - 11   Period         u16, Paula period value
+  12 - 15  Instrument     u8, index in the instrument table
+
+  Within each kind, the four entries belong to four voices, called V0 - V3
+  here. The streams of voice Vn are entries n, n+4, n+8 and n+12.
+
+3.3 Order of the stream data in the file
+
+  The data is not stored in table order:
+
+    period V0-V3, command V0-V3, volume V0-V3, instrument V0-V3
+
+  Periods come first so that they are word aligned (the 68000 cannot read a
+  word from an odd address). The streams follow each other without padding. A
+  reader should use the offset table and not rely on the order.
+
+
+4. STREAM LENGTHS AND TICK COUNT
+--------------------------------
+
+No lengths are stored, and an empty stream has the same offset as the next one.
+In files from the converter they can be calculated:
+
+  - Each command stream has exactly one byte per tick, so
+        ticks = entry[1] - entry[0]
+  - Any other stream ends where the next one in file order (3.3) begins, and
+    the last one (instrument V3) ends at the end of the file.
+
+
+5. COMMAND BYTE
+---------------
+
+  Bit  7    Volume:      read u8 from the voice's volume stream
+  Bit  6    Period:      read u16 from the voice's period stream
+  Bit  5    Instrument:  read u8 from the voice's instrument stream and start
+                         the sample (a normal note)
+  Bits 4-3  Loop control, only used for V3:
+              00  nothing
+              10  save loop point
+              11  jump to loop point
+              01  not used (the player treats it as 00)
+  Bits 2-0  Not used, 0
+
+  $00 = nothing happens for this voice on this tick.
+
+A stream is only advanced when its bit is set, except the command streams,
+which advance one byte on every tick.
+
+
+6. PLAYBACK OF ONE TICK
+-----------------------
+
+  1. For each voice that started a note on the previous tick, write its repeat
+     pointer and repeat length to AUDxLC / AUDxLEN. There is no command for
+     this in the file; the player remembers it.
+
+  2. For V0, V1, V2, V3 in that order:
+         cmd = next byte of the command stream
+         if bit 7: AUDxVOL = next u8  of the volume stream
+         if bit 6: AUDxPER = next u16 of the period stream
+         if bit 5: n = next u8 of the instrument stream
+                   AUDxLC  = start of instrument n
+                   AUDxLEN = length of instrument n
+                   remember its repeat pointer/length for the next tick
+                   add the channel to the DMA mask
+
+  3. Switch off DMA for the channels in the mask, and store the mask in the
+     low byte of the DMACON word supplied by the caller. The caller must write
+     that word ($80xx) to DMACON a little later, as for the standard player.
+     The word's high byte must already be $80; unlike the standard player, the
+     micro player does not set it.
+
+  4. Handle the loop bits of V3 (section 7).
+
+6.1 Which voice is which Paula channel?
+
+  The player sends V0 to channel 3, V1 to channel 2, V2 to channel 1 and V3 to
+  channel 0. The converter, and its built-in preview, use V0 = channel 0 up to
+  V3 = channel 3. The channels are thus mirrored on the Amiga. It is not
+  audible in stereo, since the panning is symmetric (channels 0 and 3 left, 1
+  and 2 right), but it matters if you read a single channel, e.g. for a VU
+  meter.
+
+
+7. LOOPING
+----------
+
+The loop bits are handled last in a tick, after all streams have advanced.
+
+  Save (10):   the positions of all 16 streams are saved as the loop point.
+  Jump (11):   all 16 positions are set back to the saved loop point.
+
+  - At init the loop point is the start of all streams.
+  - Song loops to the start: no save command is needed.
+  - Song loops to tick T > 0: the save command is on tick T-1, because the
+    saved positions are those of the following tick.
+  - The jump command is on the last tick of the song. That tick is played
+    normally; the next one is the loop tick.
+  - Since converter 1.26, volume and period are always set for all four voices
+    on the loop tick, so they are correct after looping.
+
+
+8. CONVERTER RESTRICTIONS WITH -micro
+-------------------------------------
+
+The conversion fails if:
+  - more than 256 instruments are needed (many different $9xx offsets)
+  - the MOD sets an instrument without a note
+  - the MOD has more than one BPM change, unless -fixed50hz is used (which
+    emulates tempo with a fixed 125 BPM)
+  - it is combined with -insane, -getpos, -setpos or -adpcm
+
+
+9. THINGS TO WATCH FOR
+----------------------
+
+  - Call init only once per loaded file. There is no relocation flag, so a
+    second call adds the bank address again and ruins the instrument table.
+    Reload the score to restart the song.
+  - Init returns the address of the BPM field in a0, as the CIA player needs.
+    It does not return the tick count in d0.
+  - LightSpeedPlayer.asm (standard) rejects "LSPm" files, and the micro player
+    rejects "LSP1" files. Both do so with an ILLEGAL instruction.
+
+
+10. CONSTRUCTED EXAMPLE
+-----------------------
+
+Made by hand from the description above, not by the converter. Two ticks, one
+instrument, V0 plays a note at volume 64 and period 428, and the song loops to
+the start. 107 bytes in total.
+
+  Offset  Bytes                      Meaning
+  0       4C 53 50 6D                "LSPm"
+  4       01 21                      Version 1.33
+  6       00 7D                      125 BPM
+  8       00 01                      1 instrument
+  10      00 00 00 04  10 00         Start 4, length 4096 words
+  16      00 00 00 04  00 01         Repeat start 4, repeat length 1 word
+  22      00000008 0000000A 0000000C 0000000E    Command offsets
+  38      00000010 00000011 00000012 00000013    Volume offsets
+  54      00000000 00000002 00000004 00000006    Period offsets
+  70      00000014 00000015 00000015 00000015    Instrument offsets
+
+  86      01 AC  01 AC  01 AC  01 AC             Periods V0-V3   (BASE)
+  94      E0 00  C0 00  C0 00  C0 18             Commands V0-V3, 2 ticks each
+  102     40  00  00  00                         Volumes V0-V3
+  106     00                                     Instrument V0
+
+  $E0 = volume + period + instrument, $C0 = volume + period,
+  $18 = jump to loop point.
+  Tick count = $0A - $08 = 2.
+
+
+11. LAYOUT PER VERSION
+----------------------
+
+The micro format has existed in two layouts, both with the magic "LSPm".
+Sections 1 - 10 describe the one from 1.24:
+
+  Field                  1.20 - 1.23    1.24 and later
+  Magic "LSPm"                0               0
+  Version                     4               4
+  BPM (u16)                   -               6
+  Instrument count            6               8
+  Instrument table            8              10
+  Stream offset table    8 + 12*I       10 + 12*I
+  Stream data           72 + 12*I       74 + 12*I
+
+  (I = instrument count.) The command byte, the 16 streams and the loop
+  handling show no change in the published source.
+
+Which micro player reads which file:
+
+  Micro player     Version check      Files it can really play
+  1.20 - 1.23      1.20 or later      1.20 - 1.23
+  1.24 and later   1.24 or later      1.24 and later
+
+  An old micro player accepts a new file, but reads the BPM as the instrument
+  count and corrupts the data. A new micro player stops with ILLEGAL on an old
+  file. Reconvert the MOD in that case.
+
+
+12. CHANGES PER VERSION
+-----------------------
+
+Based on the git history of the repository. Versions not listed did not change
+micro mode.
+
+[F] = file format   [P] = player code   [C] = converter
+
+1.20  2024-01-27
+  [F] First version of the format.
+  [P] New file LightSpeedPlayer_Micro.asm, with LSP_MusicInitMicro and
+      LSP_MusicPlayTickMicro. Init returns nothing.
+  [C] Added -micro.
+
+1.21  2024-01-28
+  [C] Fixed -amigapreview together with -micro.
+
+1.22  2024-02-04
+  [P] DMACON is written once per tick, after all voices, instead of once per
+      new note.
+  [C] Source code published, including the micro export.
+
+1.24  2024-02-05
+  [F] BPM field added at offset 6. Before this, the score did not contain the
+      song's tempo.
+  [P] Init returns the address of the BPM in a0, so that the micro player works
+      with LightSpeedPlayer_cia.asm. Requires files from 1.24 or later.
+  [P] The first commit (8bd916f) returned the address of the instrument count
+      instead. Fixed about an hour later (a6aa2aa), with the same version
+      number.
+
+1.26  2025-04-25
+  [C] Volume and period are always written on the loop tick, for micro files
+      too. Songs that sound wrong after looping should be reconverted.
+  [P] Only the version number in the header changed.
+
+1.27  2026-04-30
+  [C] -fixed50hz makes it possible to use MODs with BPM changes in micro mode.
+      They were rejected before.
+
+1.30  2026-05-03
+  [C] The new -adpcm option is rejected together with -micro.
+
+1.31  2026-05-05
+  [P] Only the version number in the header changed.
+
+The micro player code has not changed since the fix in 1.24. The header in the
+file said v1.20 until 1.26, so check the version compare in the init code to
+tell the players apart: $0114 = 1.20 - 1.23, $0118 = 1.24 and later.
+
+
+13. HOW THIS WAS CHECKED
+------------------------
+
+One real file (converter 1.26, 31 instruments, 9216 ticks, loop point at tick
+1536) was parsed and matched the description: all 16 streams ended exactly
+where expected. The .lsbank file was not available.
+
+The 1.20 - 1.23 layout has not been checked against a real file. It is taken
+from the player source and, for 1.22 and 1.23, the converter source.

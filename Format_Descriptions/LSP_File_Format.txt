@@ -1,0 +1,523 @@
+LIGHT SPEED PLAYER (LSP) - FILE FORMAT DESCRIPTION
+==================================================
+
+Covers the files read by LightSpeedPlayer.asm v1.31 (standard player).
+Sections 1 - 10 describe the current format. Sections 11 - 16 describe older
+versions and the differences between them. The micro format "LSPm" has its own
+description, LSP_Micro_Format.txt.
+
+Sources: the player source, the LSPConvert source code
+(https://github.com/arnaud-carre/LSPlayer, commit a6f9868, v1.33) and the
+example files in that repository. This is not an official specification.
+
+
+1. OVERVIEW
+-----------
+
+LSP is a preprocessed form of a 4-channel Amiga MOD. The converter plays the
+MOD offline and records which Paula register writes happen on each tick. No
+patterns, notes or effects remain, only register values.
+
+A song is two files:
+
+  .lsmusic   Score: header, instrument table, command table, two data
+             streams. Any memory. Must be writable (patched in place at init).
+  .lsbank    Sample data. Must be in chip memory.
+
+Conventions:
+  - All values are big-endian (68000 order).
+  - u8/u16/u32 = unsigned, s16 = signed 16-bit.
+  - Voices A,B,C,D = Paula channels 0,1,2,3. Per-voice data is always
+    stored in the order D, C, B, A.
+  - A "tick" is one call of LSP_MusicPlayTick.
+    Tick rate in Hz = BPM * 2 / 5   (125 BPM = 50 Hz).
+
+
+2. THE .lsbank FILE
+-------------------
+
+  Offset  Size  Description
+  0       u32   Unique id. Must equal the id in the .lsmusic file.
+  4       ...   Sample data: signed 8-bit mono PCM, samples back to back.
+
+There is no sample directory; the instrument table in the .lsmusic file holds
+all offsets and lengths. If the ADPCM flag is set, see section 7.
+
+
+3. THE .lsmusic FILE - LAYOUT
+-----------------------------
+
+Fixed part:
+
+  Offset  Size  Description
+  0       4     Magic "LSP1"
+  4       u32   Unique id (CRC based), same as first long of the .lsbank
+  8       u8    Major version of the converter (1)
+  9       u8    Minor version. Player v1.31 needs major/minor >= $011E (1.30)
+  10      u8    Relocation flag. 0 on disk. Set to $FF by the player at init
+  11      u8    Flags:
+                  bit 0  GetPos data present   (-getpos)
+                  bit 1  SetPos table present  (-setpos)
+                  bit 2  ADPCM packed bank     (-adpcm)
+                The player tests only bit 2.
+  12      u16   Default BPM. If the song changes BPM, the converter stores the
+                LAST value set, so the ticks before the first SET BPM may
+                play at a different tempo than in the MOD
+  14      u16   Escape value: REWIND
+  16      u16   Escape value: SET BPM
+  18      u16   Escape value: GET POS
+  20      u32   Music length in ticks
+
+Variable part, starting at offset 24, in this order:
+
+  [ADPCM info]        only if flag bit 2 is set (section 7)
+
+  u16                 Instrument count (I)
+  I * 12 bytes        Instrument table (section 4)
+
+  u16                 Command table size in words (N), incl. reserved entries
+  N * u16             Command table (section 5)
+
+  u16                 Sequence count (S), 0 if no SetPos data
+  S * 8 bytes         Sequence table (section 8)
+
+  u32                 Word stream size in bytes (W)
+  u32                 Byte stream loop point (offset in the byte stream)
+  u32                 Word stream loop point (offset in the word stream)
+
+  W bytes             Word stream
+  rest of file        Byte stream
+
+
+4. INSTRUMENT TABLE
+-------------------
+
+One 12-byte entry per distinct (MOD sample, start offset) pair. A MOD sample
+used with the $9xx effect therefore has several entries.
+
+  Offset  Size  Description
+  0       u32   Start offset in the .lsbank file
+  4       u16   Length in words
+  6       u32   Repeat start offset in the .lsbank file
+  10      u16   Repeat length in words
+
+Offsets count from the start of the .lsbank file, so the first sample is at 4.
+At init the player adds the bank address to both offsets.
+
+Each 6-byte half has the layout of Paula's AUDxLC (long) + AUDxLEN (word), so
+it can be copied directly to the hardware registers. Non-looping samples use
+a one-word repeat (length 1).
+
+
+5. COMMAND TABLE
+----------------
+
+Table of the distinct 16-bit "command words" of the song, most frequent first.
+
+  Bit    15 14 | 13 12 | 11 10 | 9 8 | 7 6 5 4 | 3 2 1 0
+         voice   voice   voice  voice  volume    period
+         D       C       B      A      D C B A   D C B A
+
+  Volume bit set:   a new volume (u8) follows in the byte stream
+  Period bit set:   a new period (u16) follows in the word stream
+
+  Voice code (2 bits):
+    00  Nothing
+    01  Write the repeat pointer/length saved by the last code 11
+        (nothing in the streams)
+    10  Set pointer/length without DMA restart (instrument without a note)
+        (s16 in the word stream)
+    11  Set pointer/length and restart DMA, i.e. a normal note
+        (s16 in the word stream)
+
+  Command word $0000 = nothing happens on this tick.
+
+Reserved entries: table indices 0, 256, 512, ... hold $0000 and are never
+referenced, because a zero byte is the index prefix (see 6.1).
+
+Escape values: three table entries hold the REWIND, SET BPM and GET POS values
+from the header. They are 16-bit values not used as real command words in the
+song, so they differ from file to file. They are always placed above index
+256, and the player only checks for them there. Short tables are padded with
+unused dummy entries to ensure this.
+
+The converter allows at most 765 (3 * 255) commands, reserved entries not
+included.
+
+
+6. THE TWO STREAMS
+------------------
+
+  Byte stream:  command indices, volumes, escape parameters
+  Word stream:  periods, instrument offsets (always word aligned)
+
+6.1 Command index (byte stream)
+
+    index = 0
+    loop: b = next byte
+          if b == 0: index += 256, repeat
+          index += b
+    command = command_table[index]
+
+  Examples:  05 -> 5      00 01 -> 257      00 00 10 -> 528
+
+6.2 Escape commands (only when index > 256)
+
+    REWIND    No parameter. Both streams jump to their loop points. End of song.
+    SET BPM   u8 = new BPM.
+    GET POS   u8 = current sequence position.
+
+  Escapes take no time: the player reads the next command in the same tick.
+
+6.3 Normal command - order of data
+
+    From the byte stream:
+      1. Volumes, u8, 0..64, for each volume bit set    (D, C, B, A)
+    From the word stream:
+      2. Periods, u16 (AUDxPER), for each period bit set (D, C, B, A)
+      3. Instrument offsets, s16, for each voice with code 10 or 11
+                                                         (D, C, B, A)
+
+6.4 Instrument offsets
+
+  Offsets are relative, in bytes, to a cursor in the instrument table. The
+  cursor is reset on every tick:
+
+    cursor = instrument_table - 12
+    for each voice D, C, B, A with code 10 or 11:
+        cursor += s16 from word stream
+        AUDxLC  = u32 at cursor
+        AUDxLEN = u16 at cursor + 4
+        cursor += 6
+        (the player saves cursor: for code 11 it is now the repeat half)
+
+  Code 11 points at the start of an entry (offset 0).
+  Code 10 points at the repeat half of an entry (offset 6).
+
+  Example, only voice D plays instrument 3:  s16 = 3*12 + 12 = 48
+
+6.5 DMA handling
+
+  For code 11 the player switches off DMA for the voice and writes the new
+  pointer and length. It does not switch DMA back on. It stores the channel
+  mask in the low byte of a DMACON word ($80xx) supplied by the caller, who
+  must write that word to DMACON a little later (the author suggests 11 raster
+  lines). On the next tick the converter emits code 01 for the voice, to
+  install the repeat part, unless a new note starts.
+
+
+7. ADPCM PACKED BANK (flag bit 2, v1.30 and later)
+--------------------------------------------------
+
+ADPCM info in the .lsmusic file, at offset 24:
+
+  u32           Packed data offset (P), relative to bank offset 4
+  u32           Lossless mask. Bit 31 = first sample in the bank, bit 30 =
+                second, ... 1 = stored as raw PCM, 0 = packed
+  u16 * n       One per sample in bank order: (sample length in words) - 1
+  u16           0 = end of list
+
+A value of 0 always ends the list, so a one-word sample cannot be described.
+
+The .lsbank file keeps its unpacked size. The bytes from 4 to 4+P are zero;
+the packed data fills the end of the file. The player unpacks in place,
+reading from 4+P and writing from offset 4, before relocating the instruments.
+
+Each packed byte holds two 4-bit codes, high nibble first:
+
+    sample = 0                      (reset for each sample)
+    for each nibble:
+        sample += table[nibble]     (8-bit)
+        output sample
+
+    table: 0, 1, 2, 4, 8, 16, 32, 64, -128, -64, -32, -16, -8, -4, -2, -1
+
+A packed sample of L words takes L bytes; a raw one takes 2*L bytes.
+
+
+8. SEQUENCE DATA (optional)
+---------------------------
+
+SetPos (-setpos): the sequence table has one 8-byte entry per song position:
+
+  u32   Offset of the position's data in the word stream
+  u32   Offset of the position's data in the byte stream, plus W
+
+Both are relative to the start of the word stream; the byte stream follows it
+directly, hence the "+ W". The player turns them into addresses at init.
+
+GetPos (-getpos): a GET POS escape is inserted in the byte stream at the first
+tick of each song position. It does not use the sequence table.
+
+
+9. NOTES
+--------
+
+  - Init modifies both the score (addresses, flag at offset 10) and, for ADPCM,
+    the bank. The flag prevents this from being done twice, so a file dumped
+    from memory after init is not valid at another address.
+  - The player executes ILLEGAL if the magic, id or version check fails.
+  - "-micro" files (magic "LSPm") are a different format, not readable by this
+    player. See LSP_Micro_Format.txt.
+  - "-insane" generates a player source for one specific song. It reads the
+    same kind of .lsmusic file, but the player is tied to that file.
+  - Converter error: a voice starts a note on one tick and gets a new
+    instrument without a note on the very next tick. The converter has no code
+    for this combination and, when asserts are disabled, writes a command word
+    of the form $FFxx: code 11 for all four voices, with wrong instrument
+    offsets. The player then restarts all four voices with wrong pointers. The
+    code is unchanged in 1.33. Parsers should tolerate offsets outside the
+    instrument table.
+
+
+10. EXAMPLE - rink-a-dink.lsmusic (v1.33), first bytes
+------------------------------------------------------
+
+  4C 53 50 31   "LSP1"
+  16 58 B4 45   Unique id
+  01 21         Version 1.33
+  00            Relocation flag
+  01            Flags: GetPos
+  00 7D         125 BPM
+  00 1D         REWIND  escape value
+  00 1E         SET BPM escape value
+  00 1F         GET POS escape value
+  00 00 25 35   9525 ticks
+  00 1C         28 instruments
+  00 00 95 C0   Instrument 0: start offset
+  30 C3                       length in words
+  00 00 B9 28                 repeat offset
+  1F 0F                       repeat length in words
+
+
+11. VERSION OVERVIEW - FIVE GENERATIONS
+---------------------------------------
+
+  Gen  File version  Change
+  1    1.00 - 1.03   Original format
+  2    1.04 - 1.06   New command word; escape values and tick count in header
+  3    1.10          Flags word and sequence table added
+  4    1.11 - 1.27   GET POS escape added; escapes always above index 256
+  5    1.30 -        Optional ADPCM packed bank
+
+  Sections 1 - 10 describe generation 5. The sections below are based on the git
+  history of the repository (2021-03-09 to 2026-09-30) and its versions.txt.
+  The converter source was only published from February 2024. For older
+  versions, the format is derived from the player source and example files.
+
+
+12. HEADER LAYOUT PER GENERATION (byte offsets)
+-----------------------------------------------
+
+  Field                  Gen 1   Gen 2   Gen 3   Gen 4   Gen 5
+  Magic "LSP1"             0       0       0       0       0
+  Unique id                4       4       4       4       4
+  Version                  8       8       8       8       8
+  Relocation flag/flags    -       -      10      10      10
+  BPM                     10      10      12      12      12
+  REWIND escape            -      12      14      14      14
+  SET BPM escape           -      14      16      16      16
+  GET POS escape           -       -       -      18      18
+  Tick count (u32)         -      16      18      20      20
+  ADPCM info               -       -       -       -     24 (if flag set)
+  Instrument count        12      20      22      24     24 or after ADPCM
+
+  Sequence count word after the command table: Gen 3 and later only.
+
+
+13. WHICH PLAYER READS WHICH FILE
+---------------------------------
+
+  Standard player   Version check             Files it can really play
+  1.00 - 1.03       none                      1.00 - 1.03
+  1.04              exactly 1.04              1.04
+  1.05 - 1.06       1.04 or later             1.04 - 1.06
+  1.10              1.10 or later             1.10
+  1.11 - 1.26       1.11 or later             1.11 and later, without ADPCM
+  1.30 - 1.31       1.30 or later             1.30 and later
+
+  - The check is only a minimum. Players before 1.11 accept newer files with a
+    different layout and will misread them. Players 1.11 - 1.26 will also
+    accept an ADPCM file but cannot unpack it.
+  - Players 1.30+ reject files from 1.11 - 1.27, although the layout is the
+    same when ADPCM is not used. Reconvert the MOD, or change the version check
+    in the player from (1<<8)|(30) to (1<<8)|(11). By the source this is enough,
+    but it has not been tested on an Amiga.
+  - Safest: always use the player and converter from the same release.
+
+
+14. FORMAT CHANGES IN DETAIL
+----------------------------
+
+Generation 1 (1.00 - 1.03)
+  Command word:
+    bits 15-12  Write repeat pointer/length, voice D C B A
+    bits 11-8   Volume,                      voice D C B A
+    bits  7-4   Period,                      voice D C B A
+    bits  3-0   New instrument + DMA start,  voice D C B A
+  Fixed escape values: REWIND = $FFFF, SET BPM = $F00F.
+  The player handles at most two zero prefix bytes in a command index.
+  An instrument can only be set together with a DMA restart.
+
+Generation 2 (1.04 - 1.06)
+  - New command word (the one still used): 2-bit code per voice in the high
+    byte, volumes in bits 7-4, periods in bits 3-0. The new code 10 makes an
+    instrument without a note possible.
+  - Escape values are chosen per song and stored in the header.
+  - Tick count added to the header.
+  - Any number of zero prefix bytes in a command index.
+  - "Already relocated" is marked in bit 0 of each instrument's start offset.
+
+Generation 3 (1.10)
+  - Word added at offset 10. Its high byte replaces the bit 0 marking.
+  - Sequence count and table added after the command table.
+  - Escapes can still have any index, also below 256, as in 1.04 - 1.06. They
+    must be checked for every command.
+  - GetPos searched the sequence table using the word stream position.
+
+Generation 4 (1.11 - 1.27)
+  - GET POS escape value added; the position is now embedded in the byte
+    stream instead of being searched for.
+  - Escapes are always above index 256, and the player checks only there.
+    Tables are padded with dummy entries. The example's table grew from 241
+    to 258 and then 260 entries.
+  - One commit after 1.11 (2022-12-08), SET BPM and GET POS also get a unique
+    unused value, to avoid collisions. Early 1.11 files may have $FFFF there.
+  - Flag bits 0 (GetPos) and 1 (SetPos), informative only. In 1.11, -getpos
+    alone also wrote the sequence table. From 1.12 only -setpos does.
+
+Generation 5 (1.30 - )
+  - Flag bit 2, the ADPCM info block and the packed bank.
+  - Without -adpcm the layout is identical to generation 4.
+
+
+15. CHANGES PER VERSION
+-----------------------
+
+[F] = file format   [P] = player code   [C] = converter
+
+Micro mode changes are in LSP_Micro_Format.txt, section 12.
+
+1.00  2021-03-09  First release: standard, CIA and "insane" players.
+
+1.01  2021-03-14
+  [P] Fixed crash-prone init when called twice (table pointer was not advanced)
+  [P] Insane: fixed one tick delay at loop
+  [C] Fixed end-of-song detection and very short samples. Added -renderwav.
+
+1.02  2021-03-17
+  [C] Fixed $9xx sample offset. Added -amigapreview and -nosettempo.
+
+1.03  2021-03-17
+  [P] Fixed wrong repeat data at speed $F01. Repeat pointers are now saved per
+      voice instead of in order of use.
+
+1.04  2021-10-24
+  [F] Generation 2.
+  [P] Voice handling rewritten as a loop. Init returns the tick count in d0 and
+      sets the caller's DMACON word to $8000. Version check added.
+  [C] Instruments without a note, $E9 retrigger, fix for -nosampleoptim.
+
+1.05  2021-11-13
+  [P] CIA: more registers saved in the interrupt.
+  [P] Version check changed from "equal" to "at least".
+
+1.06  2022-04-12
+  [P] CIA: fixed interrupt firing twice.
+
+1.10  2022-12-03
+  [F] Generation 3.
+  [P] New API: LSP_MusicInit and LSP_MusicPlayTick replace LSP_MusicDriver+0
+      and +4. Added LSP_MusicGetPos and LSP_MusicSetPos.
+  [C] Added -seqtiming. Insane player only generated with -insane.
+
+1.11  2022-12-07
+  [F] Generation 4.
+  [P] Faster command decoding. GetPos is a simple read. SetPos ignores
+      positions that are too high.
+  [P] Insane: fixed relocation when init is called twice.
+  [C] -seqtiming replaced by -getpos and -setpos.
+
+1.12  2023-04-15
+  [C] Fixed output size of -getpos / -setpos data.
+
+1.13  2023-04-30
+  [C] Added -shrink: removes sample data that is never played.
+
+1.20  2024-01-27
+  Added the separate micro format (-micro).
+  [P] CIA: saves all registers d0-a6.
+
+1.21  2024-01-28  Micro mode only.
+
+1.22  2024-02-04
+  [C] Converter source code published.
+
+1.23  2024-02-04
+  [P] Insane: supports LSP_MusicGetPos.
+
+1.24  2024-02-05  Micro mode only.
+
+1.25  2024-02-21
+  [C] Stable sorting: identical output on all platforms.
+
+1.26  2025-04-25
+  [C] Volume and period are always written at the loop point (fixes wrong
+      values after looping). Added -looppreview.
+
+1.27  2026-04-30
+  [C] Added -fixed50hz: plays any BPM from a 50 Hz tick.
+
+1.30  2026-05-03
+  [F] Generation 5.
+  [P] ADPCM unpacking in init. Requires files from 1.30 or later.
+  [C] Added -adpcm, -lossless, -mono, -lsbank, -lsmusic, -insanefile, -wav.
+
+1.31  2026-05-05
+  [C] Fixed wrong command table size when the number of commands is an exact
+      multiple of 255. Avoid older converters for such songs.
+  [P] No code change, only the version number.
+
+1.32  2026-09-30
+  [C] Automatic Windows, macOS and Ubuntu builds. Removed -pack.
+      The example file from this commit is still marked 1.31.
+
+1.33  2026-09-30
+  [C] Version number corrected.
+
+The standard player code is unchanged since 1.30, and its header still says
+v1.31 in release 1.33.
+
+
+16. HOW THIS WAS CHECKED
+------------------------
+
+The 16 versions of rink-a-dink.lsmusic in the git history (1.00 to 1.33) were
+parsed with a script following these descriptions. In every file the id
+matched the bank, both streams ended exactly where expected, and the song gave
+9525 ticks, which matches the header from 1.04 on.
+
+In addition, 57 different "LSP1" files from released productions were parsed
+(1.04, 1.05, 1.11, 1.12, 1.13, 1.24, 1.25, 1.26, 1.31 and 1.33). The .lsbank
+files were not available, so only the scores were checked.
+
+  - 50 files matched the descriptions completely.
+  - 4 files (all 1.26) were saved after init: relocation flag $FF and addresses
+    already patched. Otherwise valid.
+  - 2 files (1.11) have one extra zero byte at the end. Harmless padding.
+  - 1 file (1.26) contains the converter error described in section 9.
+
+Coverage of real files:
+
+  1.00 - 1.03                repository example only
+  1.04 - 1.06                yes (1.04 and 1.05)
+  1.10                       repository example only
+  1.11 - 1.27                yes
+  1.30 and later             yes, without ADPCM (1.31 and 1.33)
+  SetPos table               yes
+  Instrument without note    yes
+  BPM change within a song   yes (3 files)
+  ADPCM                      NO - from source only
+
+Two ".lsp" files use a different, headerless format that is not part of the
+version history. See LSP_Headerless_Format.txt.
