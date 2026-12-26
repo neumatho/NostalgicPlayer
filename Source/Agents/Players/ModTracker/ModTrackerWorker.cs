@@ -319,12 +319,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 					if (currentModuleType == ModuleType.HisMastersNoise)
 					{
 						for (int j = 0; j < 3 * 12; j++)
-							frequencies[4 * 12 + j] = (uint)(7093789.2 / (Tables.Periods[0, j] + (Tables.Periods[0, j] * sample.FineTuneHmn) / 256));
+							frequencies[(4 * 12) + j] = (uint)(7093789.2 / (Tables.Periods[0, j] + (Tables.Periods[0, j] * sample.FineTuneHmn) / 256));
 					}
 					else
 					{
 						for (int j = 0; j < 3 * 12; j++)
-							frequencies[4 * 12 + j] = PeriodToFrequency(Tables.Periods[sample.FineTune, j]);
+							frequencies[(4 * 12) + j] = PeriodToFrequency(Tables.Periods[sample.FineTune, j]);
 					}
 
 					yield return new SampleInfo

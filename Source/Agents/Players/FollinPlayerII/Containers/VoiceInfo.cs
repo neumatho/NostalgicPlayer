@@ -74,7 +74,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.FollinPlayerII.Containers
 		public bool VibratoTrillDirection { get; set; }
 		public byte VibratoHalfPeriodSpeed { get; set; }
 		public byte VibratoHalfPeriodSpeedCounter { get; set; }
-		
+
 		public byte TrillSpeed1 { get; set; }
 		public byte TrillSpeed2 { get; set; }
 		public byte TrillSpeedCounter { get; set; }

@@ -119,6 +119,9 @@
     <Project Path="Agents/Players/JamCracker/JamCracker.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>
+    <Project Path="Agents/Players/LightSpeedPlayer/LightSpeedPlayer.csproj" Id="3386cc43-04ca-4076-8a2a-0c03698d6e21">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
     <Project Path="Agents/Players/ManiacsOfNoise/ManiacsOfNoise.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>

@@ -139,6 +139,8 @@ Modules in all supported formats can be found on my homepage at https://nostalgi
 | JamCracker | .jam | | JamCracker |
 | Kefrens Sound Machine | .kms | ProWizard | ModTracker |
 | Laxity Tracker | .lax / .unic2 | ProWizard | ModTracker |
+| Light Speed Player | .lsmusic | | Light Speed Player |
+| Light Speed Player Micro | .lsmusic | | Light Speed Player |
 | Liquid Tracker | .liq | | Xmp |
 | Liquid Tracker NO | .liq | | Xmp |
 | Magnetic Fields Packer | .mfp | ProWizard | ModTracker |

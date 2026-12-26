@@ -65,7 +65,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels
 			if (startOffset >= sampleData.Length)
 				throw new ArgumentException("startOffset is bigger than sample array", nameof(startOffset));
 
-			newNumber = sampleNumber;
+			newNumber = sampleNumber != -1 ? sampleNumber : currentNumber;
 			newSample = sampleData;
 			newOffset = startOffset;
 

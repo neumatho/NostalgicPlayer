@@ -1458,6 +1458,14 @@
             <uap:DisplayName>Follin Player II</uap:DisplayName>
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="lsmusicfile">
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="audio/x-lsmusic">.lsmusic</uap:FileType>
+            </uap:SupportedFileTypes>
+            <uap:DisplayName>Light Speed Player</uap:DisplayName>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>
