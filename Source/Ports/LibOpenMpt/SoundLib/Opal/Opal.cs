@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System;
 using Polycode.NostalgicPlayer.Kit.Utility;
 using Polycode.NostalgicPlayer.Ports.LibOpenMpt.Common;
 
@@ -32,6 +33,11 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib.Opal
 		private const c_int NumChannels = 18;
 		private const c_int NumOperators = 36;
 
+		/// <summary>
+		/// Not in OpenMPT: the highest value a single operator can output
+		/// </summary>
+		private const double MaxOperatorOutput = 4084.0;
+
 		private int32_t SampleRate;
 		private int32_t SampleAccum;
 		private readonly int16_t[] LastOutput = new int16_t[2];
@@ -46,6 +52,12 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib.Opal
 		private bool NoteSel;
 		private bool TremoloDepth;
 		private bool VibratoDepth;
+
+		// Not in OpenMPT: the sum of the squared output values for each channel and
+		// the number of values in the sums since the visuals have read the levels.
+		// It does not change the sound
+		private readonly int64_t[] LevelSum = new int64_t[NumChannels];
+		private int64_t LevelSamples;
 
 		private static readonly c_int[] chan_Ops =
 		[
@@ -301,6 +313,35 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib.Opal
 			SampleAccum += Opl3SampleRate;
 		}
 
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Not in OpenMPT: Return the level the channel has played since the
+		/// last call to ResetLevels() as the RMS of its output (0.0 - 1.0)
+		/// </summary>
+		/********************************************************************/
+		public float GetLevel(c_int channel)
+		{
+			if (LevelSamples == 0)
+				return 0.0f;
+
+			return (float)Math.Min(Math.Sqrt((double)LevelSum[channel] / LevelSamples) / MaxOperatorOutput, 1.0);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Not in OpenMPT: Start measuring the levels from the beginning
+		/// </summary>
+		/********************************************************************/
+		public void ResetLevels()
+		{
+			Array.Clear(LevelSum);
+			LevelSamples = 0;
+		}
+
 		#region Private methods
 		/********************************************************************/
 		/// <summary>
@@ -365,7 +406,13 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib.Opal
 
 				leftMix += chanLeft;
 				rightMix += chanRight;
+
+				// A channel can be panned hard to one of the sides, so use the loudest one
+				int32_t chanLevel = chanLeft != 0 ? chanLeft : chanRight;
+				LevelSum[i] += chanLevel * chanLevel;
 			}
+
+			LevelSamples++;
 
 			// Clamp
 			if (leftMix < -0x8000)

@@ -453,6 +453,37 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt.SoundLib
 			Port(Snd_Def.ChannelIndex_Invalid, 0x104, 0);	// No 4-op voices
 		}
 
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Not in OpenMPT: Return the level the given channel has played
+		/// since the last call to ResetLevels() (0.0 - 1.0). The volume is
+		/// already a part of the level
+		/// </summary>
+		/********************************************************************/
+		public float GetLevel(ChannelIndex c)
+		{
+			uint8 oplCh = GetVoice(c);
+
+			if ((oplCh == Opl_Channel_Invalid) || (m_Opl == null))
+				return 0.0f;
+
+			return m_Opl.GetLevel(oplCh);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Not in OpenMPT: Start measuring the levels from the beginning
+		/// </summary>
+		/********************************************************************/
+		public void ResetLevels()
+		{
+			m_Opl?.ResetLevels();
+		}
+
 		#region Private methods
 		/********************************************************************/
 		/// <summary>

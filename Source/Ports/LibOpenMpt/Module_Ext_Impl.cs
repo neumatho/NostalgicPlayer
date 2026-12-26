@@ -451,10 +451,19 @@ namespace Polycode.NostalgicPlayer.Ports.LibOpenMpt
 						muted |= keyOff || !chn.dwFlags.Test(ChannelFlags.Chn_Adlib) || (sndFile.m_Opl == null) || !sndFile.m_Opl.IsActive(i);
 						looping = true;
 						newSamplePosition = null;
+
+						// The OPL voices are not mixed by the sample mixer, so get
+						// the level from the OPL emulator instead. The level is also
+						// used after key off, because the release can still be heard
+						level = sndFile.m_Opl?.GetLevel(i) ?? 0.0f;
 					}
 
 					result[i] = new ChannelChanged(enabled, muted, noteKicked, FindSampleNumber(chn.pModSample), -1, -1, chn.nLength, looping, false, newSamplePosition, volume, frequency, level);
 				}
+
+				// This also resets the voices used by the background channels, so
+				// their levels are not added to the next note using the same voice
+				sndFile.m_Opl?.ResetLevels();
 
 				return result;
 			}
