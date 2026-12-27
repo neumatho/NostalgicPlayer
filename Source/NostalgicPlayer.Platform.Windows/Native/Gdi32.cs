@@ -6,7 +6,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Polycode.NostalgicPlayer.Platform.Native
+namespace Polycode.NostalgicPlayer.Platform.Windows.Native
 {
 	/// <summary>
 	/// Holds needed dll calls to gdi32.dll
@@ -16,5 +16,8 @@ namespace Polycode.NostalgicPlayer.Platform.Native
 		/// <summary></summary>
 		[DllImport("gdi32.dll")]
 		public static extern IntPtr CreateRoundRectRgn(int x1, int y1, int x2, int y2, int w, int h);
+
+		[DllImport("gdi32.dll")]
+		public static extern IntPtr AddFontMemResourceEx(IntPtr pbFont, uint cbFont, IntPtr pdv, [In] ref uint pcFonts);
 	}
 }

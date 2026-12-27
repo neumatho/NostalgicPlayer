@@ -6,7 +6,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Polycode.NostalgicPlayer.Platform.Native
+namespace Polycode.NostalgicPlayer.Platform.Windows.Native
 {
 	/// <summary>
 	/// Holds needed dll calls to kernel32.dll

@@ -13,7 +13,7 @@ using Polycode.NostalgicPlayer.Controls.Designer;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls;
 using Polycode.NostalgicPlayer.Controls.Theme.Standard;
-using Polycode.NostalgicPlayer.Platform.Native;
+using Polycode.NostalgicPlayer.Platform.Windows.Native;
 
 namespace Polycode.NostalgicPlayer.Controls.Inputs
 {

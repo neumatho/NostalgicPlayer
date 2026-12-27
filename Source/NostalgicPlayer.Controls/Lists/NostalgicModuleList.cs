@@ -12,7 +12,7 @@ using System.Linq;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls.Designer;
 using Polycode.NostalgicPlayer.Logic.Containers;
-using Polycode.NostalgicPlayer.Platform.Native;
+using Polycode.NostalgicPlayer.Platform.Windows.Native;
 
 namespace Polycode.NostalgicPlayer.Controls.Lists
 {

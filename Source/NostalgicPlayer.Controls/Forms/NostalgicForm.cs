@@ -19,7 +19,7 @@ using Polycode.NostalgicPlayer.Controls.Menus;
 using Polycode.NostalgicPlayer.Controls.Theme;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces.Controls;
-using Polycode.NostalgicPlayer.Platform.Native;
+using Polycode.NostalgicPlayer.Platform.Windows.Native;
 
 namespace Polycode.NostalgicPlayer.Controls.Forms
 {

@@ -13,7 +13,7 @@ using Polycode.NostalgicPlayer.Controls.Images;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Library.Agent;
 using Polycode.NostalgicPlayer.Library.Containers;
-using Polycode.NostalgicPlayer.Platform.Native;
+using Polycode.NostalgicPlayer.Platform.Windows.Native;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AboutWindow
 {

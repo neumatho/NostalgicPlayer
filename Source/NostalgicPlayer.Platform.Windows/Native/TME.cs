@@ -5,7 +5,7 @@
 /******************************************************************************/
 using System;
 
-namespace Polycode.NostalgicPlayer.Platform.Native
+namespace Polycode.NostalgicPlayer.Platform.Windows.Native
 {
 	/// <summary>
 	/// 

@@ -7,7 +7,7 @@ using System;
 using System.ComponentModel;
 using System.Threading;
 using System.Windows.Forms;
-using Polycode.NostalgicPlayer.Platform.Native;
+using Polycode.NostalgicPlayer.Platform.Windows.Native;
 
 namespace Polycode.NostalgicPlayer.Controls.Components
 {

@@ -3,7 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-namespace Polycode.NostalgicPlayer.Platform.Native
+namespace Polycode.NostalgicPlayer.Platform.Windows.Native
 {
 	/// <summary>
 	/// Different hittest results
