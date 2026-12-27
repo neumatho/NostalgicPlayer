@@ -17,10 +17,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Drawing.Common" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\NostalgicPlayer.Kit.Utility\NostalgicPlayer.Kit.Utility.csproj" />
   </ItemGroup>
 

@@ -3,6 +3,7 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
+using System.Runtime.Versioning;
 using SimpleInjector;
 
 namespace Polycode.NostalgicPlayer.Platform.Windows.Composition
@@ -17,8 +18,11 @@ namespace Polycode.NostalgicPlayer.Platform.Windows.Composition
 		/// Register all platform specific classes into the container
 		/// </summary>
 		/********************************************************************/
+		[SupportedOSPlatform("windows")]
 		public static void RegisterPlatform(this Container container)
 		{
+			container.RegisterSingleton<IFontFactory, FontFactory>();
+
 			container.RegisterSingleton<IPlatformPath, PlatformPath>();
 			container.RegisterSingleton<IPictureDownloaderFactory, PictureDownloaderFactory>();
 		}

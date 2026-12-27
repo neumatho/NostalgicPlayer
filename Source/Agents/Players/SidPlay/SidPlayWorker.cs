@@ -5,10 +5,6 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Text;
-using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using System.Threading;
 using Polycode.NostalgicPlayer.Agent.Player.SidPlay.Roms;
 using Polycode.NostalgicPlayer.Kit.Bases;
@@ -19,6 +15,7 @@ using Polycode.NostalgicPlayer.Kit.Interfaces.Agents;
 using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 using Polycode.NostalgicPlayer.Kit.Interfaces.Channels;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
+using Polycode.NostalgicPlayer.Platform;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.Builders.ReSidFpBuilder;
 using Polycode.NostalgicPlayer.Ports.LibSidPlayFp.SidPlayFp;
 
@@ -27,12 +24,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 	/// <summary>
 	/// Main worker class
 	/// </summary>
-	internal class SidPlayWorker : ModulePlayerAgentBase, IMixedBufferPlayer, IDuration, IAgentSettingsRegistrar
+	internal class SidPlayWorker : ModulePlayerAgentBase, IMixedBufferPlayer, IDuration, IAgentSettingsRegistrar, IDisposable
 	{
 		private const int BufferSize = 512;
 		private const int ClockCyclesToPlay = 5000;
 
 		private readonly ISettingsFactory settingsFactory;
+		private readonly IFontFactory fontFactory;
 
 		private SidTune sidTune;
 
@@ -60,11 +58,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		private List<string> comments;
 		private List<string> lyrics;
 
-		[DllImport("gdi32.dll")]
-		private static extern IntPtr AddFontMemResourceEx(IntPtr pbFont, uint cbFont, IntPtr pdv, [In] ref uint pcFonts);
-
-		private PrivateFontCollection fonts;
-		private Font commentFont;
+		private IFont commentFont;
 
 		private DurationInfo[] allDurationInfo;
 
@@ -75,9 +69,23 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public SidPlayWorker(ISettingsFactory settingsFactory)
+		public SidPlayWorker(ISettingsFactory settingsFactory, IFontFactory fontFactory)
 		{
 			this.settingsFactory = settingsFactory;
+			this.fontFactory = fontFactory;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// 
+		/// </summary>
+		/********************************************************************/
+		public void Dispose()
+		{
+			commentFont?.Dispose();
+			commentFont = null;
 		}
 
 		#region Settings registration
@@ -573,33 +581,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Return a specific font to be used for the comments
 		/// </summary>
 		/********************************************************************/
-		[SupportedOSPlatform("windows")]
-		public override Font CommentFont
+		public override IFont CommentFont
 		{
 			get
 			{
-				// The font is loaded with GDI+, which only exists on Windows
-				if (!OperatingSystem.IsWindows())
-					return null;
-
 				if (!sidTune.GetInfo().IsMusFormat())
 					return null;
 
 				if (commentFont == null)
 				{
 					// Load the font from the resources
-					byte[] fontData = Resources.C64_Pro_Mono_STYLE;
-					IntPtr fontPtr = Marshal.AllocCoTaskMem(fontData.Length);
-					Marshal.Copy(fontData, 0, fontPtr, fontData.Length);
+					fontFactory.AddFont(Resources.C64_Pro_Mono_STYLE);
 
-					uint dummy = 0;
-					fonts = new PrivateFontCollection();
-					fonts.AddMemoryFont(fontPtr, fontData.Length);
-					AddFontMemResourceEx(fontPtr, (uint)fontData.Length, IntPtr.Zero, ref dummy);
-
-					Marshal.FreeCoTaskMem(fontPtr);
-
-					commentFont = new Font(fonts.Families[0], 6);
+					commentFont = fontFactory.CreateFont("C64 Pro Mono", 6);
 				}
 
 				return commentFont;
@@ -622,8 +616,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Return a specific font to be used for the lyrics
 		/// </summary>
 		/********************************************************************/
-		[SupportedOSPlatform("windows")]
-		public override Font LyricsFont => CommentFont;
+		public override IFont LyricsFont => CommentFont;
 
 
 

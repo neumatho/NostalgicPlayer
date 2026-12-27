@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Library.Containers;
+using Polycode.NostalgicPlayer.Platform.Windows;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pages
 {
@@ -63,12 +64,14 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.ModuleInfoWindow.Pag
 					visible = true;
 
 					// Switch font
-					commentText.Font = staticInfo.CommentFont ?? themeManager.CurrentTheme.StandardFonts.MonospaceFont;
+					commentText.Font = staticInfo.CommentFont != null ? ((WindowsFont)staticInfo.CommentFont).RealFont : themeManager.CurrentTheme.StandardFonts.MonospaceFont;
 
 					// Set text
 					commentText.Lines = staticInfo.Comment;
 				}
 			}
+			else
+				commentText.Font = themeManager.CurrentTheme.StandardFonts.MonospaceFont;
 
 			return visible;
 		}

@@ -4,12 +4,12 @@
 /* information.                                                               */
 /******************************************************************************/
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 using Polycode.NostalgicPlayer.Library.Loaders;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Library.Containers
 {
@@ -192,7 +192,7 @@ namespace Polycode.NostalgicPlayer.Library.Containers
 		/// Returns the font to be used for comments or null
 		/// </summary>
 		/********************************************************************/
-		public Font CommentFont
+		public IFont CommentFont
 		{
 			get;
 		}
@@ -216,7 +216,7 @@ namespace Polycode.NostalgicPlayer.Library.Containers
 		/// Returns the font to be used for lyrics or null
 		/// </summary>
 		/********************************************************************/
-		public Font LyricsFont
+		public IFont LyricsFont
 		{
 			get;
 		}

@@ -137,6 +137,8 @@ namespace Polycode.NostalgicPlayer.Library.Loaders
 			Stream = null;
 
 			PlayerAgentInfo = null;
+
+			DisposePlayer(playerAgent);
 			playerAgent = null;
 
 			ConverterAgentInfo = null;
@@ -257,6 +259,19 @@ namespace Polycode.NostalgicPlayer.Library.Loaders
 		}
 
 		#region Private methods
+		/********************************************************************/
+		/// <summary>
+		/// Dispose the given player if needed
+		/// </summary>
+		/********************************************************************/
+		private void DisposePlayer(IPlayerAgent player)
+		{
+			if (player is IDisposable disposable)
+				disposable.Dispose();
+		}
+
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Will try to find a player that understand the data in the loader
@@ -469,10 +484,16 @@ namespace Polycode.NostalgicPlayer.Library.Loaders
 								}
 
 								if (agentResult == AgentResult.Unknown)
+								{
+									DisposePlayer(player);
 									player = null;
+								}
 							}
 							else
+							{
+								DisposePlayer(player);
 								player = null;
+							}
 						}
 					}
 				}
@@ -562,11 +583,20 @@ namespace Polycode.NostalgicPlayer.Library.Loaders
 					PlayerAgentInfo = agentInfo;
 					playerAgent = player;
 
+					foreach ((IPlayerAgent player, AgentInfo agentInfo) agent1 in agents)
+					{
+						if (agent1.player != player)
+							DisposePlayer(agent1.player);
+					}
+
 					return true;
 				}
 			}
 
 			// No player was found
+			foreach ((IPlayerAgent player, AgentInfo agentInfo) agent in agents)
+				DisposePlayer(agent.player);
+
 			return false;
 		}
 
@@ -724,6 +754,8 @@ namespace Polycode.NostalgicPlayer.Library.Loaders
 						errorMessage = string.Format(Resources.IDS_ERR_LOAD_MODULE, fileInfo.FileName, string.IsNullOrEmpty(PlayerAgentInfo.TypeName) ? PlayerAgentInfo.AgentName : PlayerAgentInfo.TypeName, playerError);
 
 						PlayerAgentInfo = null;
+
+						DisposePlayer(playerAgent);
 						playerAgent = null;
 
 						result = false;

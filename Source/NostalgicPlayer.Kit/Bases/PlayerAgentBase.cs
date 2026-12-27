@@ -5,10 +5,10 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Kit.Bases
 {
@@ -99,7 +99,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// Return a specific font to be used for the comments
 		/// </summary>
 		/********************************************************************/
-		public virtual Font CommentFont => null;
+		public virtual IFont CommentFont => null;
 
 
 
@@ -117,7 +117,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// Return a specific font to be used for the lyrics
 		/// </summary>
 		/********************************************************************/
-		public virtual Font LyricsFont => null;
+		public virtual IFont LyricsFont => null;
 
 
 

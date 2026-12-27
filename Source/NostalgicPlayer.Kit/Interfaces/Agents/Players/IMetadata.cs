@@ -4,8 +4,8 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
-using System.Drawing;
 using Polycode.NostalgicPlayer.Kit.Containers;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players
 {
@@ -33,7 +33,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players
 		/// <summary>
 		/// Return a specific font to be used for the comments
 		/// </summary>
-		Font CommentFont { get; }
+		IFont CommentFont { get; }
 
 		/// <summary>
 		/// Return the lyrics separated in lines
@@ -43,7 +43,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players
 		/// <summary>
 		/// Return a specific font to be used for the lyrics
 		/// </summary>
-		Font LyricsFont { get; }
+		IFont LyricsFont { get; }
 
 		/// <summary>
 		/// Return all pictures available

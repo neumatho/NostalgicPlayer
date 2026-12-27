@@ -105,7 +105,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Loader
 		/// Return a specific font to be used for the comments
 		/// </summary>
 		/********************************************************************/
-		public Font CommentFont => null;
+		public IFont CommentFont => null;
 
 
 
@@ -123,7 +123,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Loader
 		/// Return a specific font to be used for the lyrics
 		/// </summary>
 		/********************************************************************/
-		public Font LyricsFont => null;
+		public IFont LyricsFont => null;
 
 
 

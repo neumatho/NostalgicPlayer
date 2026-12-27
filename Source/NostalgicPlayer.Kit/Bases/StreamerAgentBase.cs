@@ -5,12 +5,12 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players;
 using Polycode.NostalgicPlayer.Kit.Streams;
+using Polycode.NostalgicPlayer.Platform;
 
 namespace Polycode.NostalgicPlayer.Kit.Bases
 {
@@ -27,9 +27,9 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		private string title;
 		private string author;
 		private string[] comment;
-		private Font commentFont;
+		private IFont commentFont;
 		private string[] lyrics;
-		private Font lyricsFont;
+		private IFont lyricsFont;
 		private PictureInfo[] pictures;
 
 		private readonly Dictionary<int, ModuleInfoChanged> changedModuleInfo = new Dictionary<int, ModuleInfoChanged>();
@@ -199,7 +199,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// Return a specific font to be used for the comments
 		/// </summary>
 		/********************************************************************/
-		public virtual Font CommentFont => commentFont;
+		public virtual IFont CommentFont => commentFont;
 
 
 
@@ -217,7 +217,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/// Return a specific font to be used for the lyrics
 		/// </summary>
 		/********************************************************************/
-		public virtual Font LyricsFont => lyricsFont;
+		public virtual IFont LyricsFont => lyricsFont;
 
 
 
