@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <PackageReference Include="SimpleInjector" />
+    <PackageReference Include="System.Drawing.Common" />
   </ItemGroup>
 
   <ItemGroup>

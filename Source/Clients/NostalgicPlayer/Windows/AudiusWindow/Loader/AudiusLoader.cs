@@ -4,8 +4,6 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -206,11 +204,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Loader
 				{
 					PictureInfo picture = Task.Run(async () =>
 					{
-						Bitmap bitmap = await pictureDownloader.GetPictureAsync(track.Artwork._480x480, CancellationToken.None);
+						IBitmap bitmap = await pictureDownloader.GetPictureAsync(track.Artwork._480x480, CancellationToken.None);
 
 						using (MemoryStream ms = new MemoryStream())
 						{
-							bitmap.Save(ms, ImageFormat.Png);
+							bitmap.Save(ms);
 
 							return new PictureInfo(ms.ToArray(), Resources.IDS_AUDIUS_PICTURE_NAME);
 						}

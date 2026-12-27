@@ -22,6 +22,7 @@ namespace Polycode.NostalgicPlayer.Platform.Windows.Composition
 		public static void RegisterPlatform(this Container container)
 		{
 			container.RegisterSingleton<IFontFactory, FontFactory>();
+			container.RegisterSingleton<IBitmapFactory, BitmapFactory>();
 
 			container.RegisterSingleton<IPlatformPath, PlatformPath>();
 			container.RegisterSingleton<IPictureDownloaderFactory, PictureDownloaderFactory>();

@@ -10,11 +10,11 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls;
 using Polycode.NostalgicPlayer.Controls.Events;
-using Polycode.NostalgicPlayer.Controls.Extensions;
 using Polycode.NostalgicPlayer.Controls.Images;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.External.Audius.Models.Users;
 using Polycode.NostalgicPlayer.Platform;
+using Polycode.NostalgicPlayer.Platform.Windows;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Pages
 {
@@ -33,6 +33,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Pages
 
 		private IThemeManager themeManager;
 		private INostalgicImageBank imageBank;
+		private IBitmapFactory bitmapFactory;
 
 		private IPictureDownloader pictureDownloader;
 
@@ -62,10 +63,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Pages
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeControl(IThemeManager themeManager, INostalgicImageBank imageBank)
+		public void InitializeControl(IThemeManager themeManager, INostalgicImageBank imageBank, IBitmapFactory bitmapFactory)
 		{
 			this.themeManager = themeManager;
 			this.imageBank = imageBank;
+			this.bitmapFactory = bitmapFactory;
 
 			themeManager.ThemeChanged += ThemeChanged;
 
@@ -490,13 +492,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Pages
 		/********************************************************************/
 		private void DownloadPictures()
 		{
-			Bitmap coverPhoto = null;
-			Bitmap profilePhoto = null;
+			IBitmap coverPhoto = null;
+			IBitmap profilePhoto = null;
 
 			Task.Run(async () =>
 			{
-				Task<Bitmap> coverPhotoTask = pictureDownloader.GetPictureAsync(userModel.CoverPhoto?._640x, CancellationToken.None);
-				Task<Bitmap> profilePhotoTask = pictureDownloader.GetPictureAsync(userModel.ProfilePicture?._150x150, CancellationToken.None);
+				Task<IBitmap> coverPhotoTask = pictureDownloader.GetPictureAsync(userModel.CoverPhoto?._640x, CancellationToken.None);
+				Task<IBitmap> profilePhotoTask = pictureDownloader.GetPictureAsync(userModel.ProfilePicture?._150x150, CancellationToken.None);
 
 				try
 				{
@@ -518,16 +520,16 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Pages
 			}).Wait();
 
 			if (coverPhoto != null)
-				infoPanel.SetBackgroundImage(coverPhoto);
+				infoPanel.SetBackgroundImage(((WindowsBitmap)coverPhoto).RealBitmap);
 			else
 				infoPanel.BackColor = Color.Gainsboro;
 
 			if (profilePhoto != null)
 			{
 				// Scale the bitmap to 128 x 128 pixels
-				using (Bitmap scaledBitmap = new Bitmap(profilePhoto, 128, 128))
+				using (IBitmap scaledBitmap = bitmapFactory.Create(profilePhoto, 128, 128))
 				{
-					profilePictureBox.Image = scaledBitmap.CreateCircularBitmap(2);
+					profilePictureBox.Image = ((WindowsBitmap)bitmapFactory.CreateCircularBitmap(scaledBitmap, 2)).RealBitmap;
 				}
 			}
 		}

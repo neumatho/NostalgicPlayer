@@ -3,13 +3,14 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-using System;
+using System.Runtime.Versioning;
 
 namespace Polycode.NostalgicPlayer.Platform.Windows
 {
 	/// <summary>
 	/// Create new instances of the picture downloader
 	/// </summary>
+	[SupportedOSPlatform("windows")]
 	internal class PictureDownloaderFactory : IPictureDownloaderFactory
 	{
 		/********************************************************************/
@@ -19,10 +20,7 @@ namespace Polycode.NostalgicPlayer.Platform.Windows
 		/********************************************************************/
 		public IPictureDownloader GetDownloader()
 		{
-			if (OperatingSystem.IsWindows())
-				return new PictureDownloader();
-
-			throw new NotSupportedException("Not running on Windows");
+			return new PictureDownloader();
 		}
 	}
 }

@@ -9,7 +9,7 @@ using System.Runtime.Versioning;
 namespace Polycode.NostalgicPlayer.Platform.Windows
 {
 	/// <summary>
-	/// 
+	/// Windows wrapper for Font
 	/// </summary>
 	[SupportedOSPlatform("windows")]
 	public class WindowsFont : IFont
@@ -30,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Platform.Windows
 
 		/********************************************************************/
 		/// <summary>
-		/// Dispose the font and release handles
+		/// Dispose the font
 		/// </summary>
 		/********************************************************************/
 		public void Dispose()

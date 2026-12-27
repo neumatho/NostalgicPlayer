@@ -6,25 +6,39 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Runtime.Versioning;
 
-namespace Polycode.NostalgicPlayer.Controls.Extensions
+namespace Polycode.NostalgicPlayer.Platform.Windows
 {
 	/// <summary>
-	/// Extension methods to the Bitmap class
+	/// Create new bitmap instances
 	/// </summary>
-	public static class BitmapExtension
+	[SupportedOSPlatform("windows")]
+	internal class BitmapFactory : IBitmapFactory
 	{
+		/********************************************************************/
+		/// <summary>
+		/// Scale the given bitmap to the size given and return a new one
+		/// </summary>
+		/********************************************************************/
+		public IBitmap Create(IBitmap originalBitmap, int width, int height)
+		{
+			return new WindowsBitmap(new Bitmap(((WindowsBitmap)originalBitmap).RealBitmap, width, height));
+		}
+
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Create a circular bitmap from the given source bitmap
 		/// </summary>
 		/********************************************************************/
-		public static Bitmap CreateCircularBitmap(this Bitmap bitmap, int borderWidth = 0)
+		public IBitmap CreateCircularBitmap(IBitmap bitmap, int borderWidth)
 		{
 			int size = Math.Min(bitmap.Width, bitmap.Height);
-			Bitmap newBitmap = new Bitmap(size, size);
+			WindowsBitmap newBitmap = new WindowsBitmap(new Bitmap(size, size));
 
-			using (Graphics g = Graphics.FromImage(newBitmap))
+			using (Graphics g = Graphics.FromImage(newBitmap.RealBitmap))
 			{
 				g.SmoothingMode = SmoothingMode.AntiAlias;
 
@@ -32,7 +46,7 @@ namespace Polycode.NostalgicPlayer.Controls.Extensions
 				{
 					path.AddEllipse(0, 0, size, size);
 					g.SetClip(path);
-					g.DrawImage(bitmap, 0, 0, size, size);
+					g.DrawImage(((WindowsBitmap)bitmap).RealBitmap, 0, 0, size, size);
 					g.ResetClip();
 				}
 

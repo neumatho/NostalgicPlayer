@@ -4,7 +4,6 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
-using System.Drawing;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.Events;
 using Polycode.NostalgicPlayer.Controls;
@@ -14,6 +13,7 @@ using Polycode.NostalgicPlayer.Controls.Images;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.External;
 using Polycode.NostalgicPlayer.Platform;
+using Polycode.NostalgicPlayer.Platform.Windows;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.ListItems
 {
@@ -24,11 +24,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.ListIte
 	{
 		private IThemeManager themeManager;
 		private INostalgicImageBank imageBank;
+		private IBitmapFactory bitmapFactory;
 
 		private AudiusMusicListItem item;
 
 		private TaskHelper taskHelper;
-		private Bitmap coverBitmap;
+		private IBitmap coverBitmap;
 
 		/********************************************************************/
 		/// <summary>
@@ -51,10 +52,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.ListIte
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeControl(IThemeManager themeManager, INostalgicImageBank imageBank)
+		public void InitializeControl(IThemeManager themeManager, INostalgicImageBank imageBank, IBitmapFactory bitmapFactory)
 		{
 			this.themeManager = themeManager;
 			this.imageBank = imageBank;
+			this.bitmapFactory = bitmapFactory;
 
 			themeManager.ThemeChanged += ThemeChanged;
 		}
@@ -97,16 +99,16 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.AudiusWindow.ListIte
 			{
 				taskHelper.RunTask(async (cancellationToken) =>
 				{
-					Bitmap originalBitmap = await pictureDownloader.GetPictureAsync(item.ImageUrl, cancellationToken);
+					IBitmap originalBitmap = await pictureDownloader.GetPictureAsync(item.ImageUrl, cancellationToken);
 					if (originalBitmap == null)
 						return;
 
 					// Scale the bitmap to 128 x 128 pixels
-					coverBitmap = new Bitmap(originalBitmap, 128, 128);
+					coverBitmap = bitmapFactory.Create(originalBitmap, 128, 128);
 
 					BeginInvoke(() =>
 					{
-						itemPictureBox.Image = coverBitmap;
+						itemPictureBox.Image = ((WindowsBitmap)coverBitmap).RealBitmap;
 					});
 				}, (ex) =>
 				{

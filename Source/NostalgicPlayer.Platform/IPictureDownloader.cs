@@ -4,7 +4,6 @@
 /* information.                                                               */
 /******************************************************************************/
 using System;
-using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -24,6 +23,6 @@ namespace Polycode.NostalgicPlayer.Platform
 		/// Return a bitmap of the picture at the URL given.
 		/// May not be called from the UI thread
 		/// </summary>
-		Task<Bitmap> GetPictureAsync(string url, CancellationToken cancellationToken);
+		Task<IBitmap> GetPictureAsync(string url, CancellationToken cancellationToken);
 	}
 }

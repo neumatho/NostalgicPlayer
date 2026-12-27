@@ -30,7 +30,7 @@ namespace Polycode.NostalgicPlayer.Platform.Windows
 
 		private class PictureCacheEntry
 		{
-			public Bitmap Picture { get; set; }
+			public IBitmap Picture { get; set; }
 			public DateTime LastAccessed { get; set; }
 		}
 
@@ -95,7 +95,7 @@ namespace Polycode.NostalgicPlayer.Platform.Windows
 		/// May not be called from the UI thread
 		/// </summary>
 		/********************************************************************/
-		public async Task<Bitmap> GetPictureAsync(string url, CancellationToken cancellationToken)
+		public async Task<IBitmap> GetPictureAsync(string url, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrEmpty(url))
 				return null;
@@ -150,7 +150,7 @@ namespace Polycode.NostalgicPlayer.Platform.Windows
 			}
 
 			// Start the download
-			Bitmap downloadedPicture = null;
+			IBitmap downloadedPicture = null;
 
 			try
 			{
@@ -166,7 +166,7 @@ namespace Polycode.NostalgicPlayer.Platform.Windows
 
 								await using (Stream stream = await response.Content.ReadAsStreamAsync(linkedToken.Token))
 								{
-									downloadedPicture = new Bitmap(stream);
+									downloadedPicture = new WindowsBitmap(new Bitmap(stream));
 								}
 							}
 						}
