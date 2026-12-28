@@ -252,6 +252,7 @@ Modules in all supported formats can be found on my homepage at https://nostalgi
 | TFMX Professional | .tfx / mdat. / .tfm | | TFMX |
 | TFMX 7 voices | .tfx / mdat. / .tfm | | TFMX |
 | The Dark Demon | .tdd | ProWizard | ModTracker |
+| The Musical Enlightenment | .tme | | The Musical Enlightenment |
 | The Player 2.2A | .p22a | ProWizard | ModTracker |
 | The Player 3.0A | .p30a | ProWizard | ModTracker |
 | The Player 4.0A | .p40a | ProWizard | ModTracker |

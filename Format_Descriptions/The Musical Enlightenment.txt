@@ -1,0 +1,336 @@
+===============================================================================
+  The Musical Enlightenment (TME) - module file format description
+===============================================================================
+
+Sources:  The replay routine "PLAY - module for Packed TME song-files" by
+          N.J. Luuring jr. (1/1/90), as adapted in apTME.library 1.11
+          (14-May-1995, "Adapted by Tax").
+Verified against 15 test modules (two, jock4, mysticfever, labyrinth.msx,
+          montis_czardas_1, hawkeye, happy_me, slap2, demo_song and the
+          C64 conversions). All 15 files match the layout below byte for
+          byte (calculated size = file size).
+
+Conventions:
+  - All values are big-endian (Motorola 68000).
+  - Offsets are decimal, with hex in parentheses where useful.
+  - "byte" = 8 bits, "word" = 16 bits, "long" = 32 bits.
+  - One PAL frame (1/50 s) is the basic time unit. The player is called
+    once per frame (VBlank).
+
+
+-------------------------------------------------------------------------------
+1. OVERALL LAYOUT
+-------------------------------------------------------------------------------
+
+  Offset           Size               Contents
+  ---------------  -----------------  -----------------------------------------
+  0     ($0000)    4                  song_len
+  4     ($0004)    16 x 4  =   64     Tune table (16 subsongs)
+  68    ($0044)    32 x 128 = 4096    Instruments (32)
+  4164  ($1044)    64 x 9  =  576     Arpeggio tables (64)
+  4740  ($1284)    16 x 128 = 2048    LFO waveforms (16)
+  6788  ($1A84)    2                  Number of table entries (positions)
+  6790  ($1A86)    2                  Number of events
+  6792  ($1A88)    2                  Number of fx instructions
+  6794  ($1A8A)    32                 Song name (NUL-terminated)
+  -----------------------------------------------------------------------------
+  6826  ($1AAA)    = header size (song_SIZE), followed by:
+
+                   N_entries x 12     Table entries (position list)
+                   N_events  x 6      Events (pattern data, 32 per track)
+                   variable           256 fx programs (4 bytes per instruction)
+                   variable           Sample data for the used instruments
+
+There is no magic ID. The format is recognised by its size (see section 11).
+
+
+-------------------------------------------------------------------------------
+2. HEADER FIELDS
+-------------------------------------------------------------------------------
+
+Offset 0, long: song_len
+  Not used by the player. In 13 of the 15 test files the value equals the
+  file size. In two files (c64_conversation_02, c64conversion2) it is
+  4 bytes less than the file size; the same two files contain one fx
+  instruction more than "number of fx instructions" states. Do not rely
+  on this field.
+
+Offset 6788, word: number of table entries (length of the position list).
+Offset 6790, word: number of events. In practice always a multiple of 32.
+Offset 6792, word: number of fx instructions (4-byte units in the fx area).
+  Not used by the player, which instead walks the fx area and counts
+  terminators (see section 8). May be one too low (see above).
+Offset 6794, 32 bytes: song name, NUL-terminated ASCII. Often just "MUS".
+
+
+-------------------------------------------------------------------------------
+3. TUNE TABLE (16 x 4 bytes, offset 4)
+-------------------------------------------------------------------------------
+
+Each tune (subsong) is 4 bytes:
+
+  +0  byte  start   First table entry (index)
+  +1  byte  end     End entry (exclusive). When playback reaches "end",
+                    it jumps back to "start" (the song loops).
+  +2  byte  speed   Speed. A new row is played every (speed+1) frames.
+  +3  byte  mask    Bits 0-3: active voices (channels 0-3). Voices with
+                    bit = 0 never have their DMA switched on.
+                    Bit 4:   Amiga audio filter / power LED. 1 = filter OFF
+                             (bset #1,$BFE001), 0 = filter ON.
+
+If both start and end are 0, the tune is unused (MUSIC_Play returns
+without playing). Song length in positions = end - start.
+
+Example (montis_czardas_1): tune 0 = start 0, end 80, speed 1, mask $1F.
+Tunes 1-15 are empty (0, 0, 5, $0F).
+
+
+-------------------------------------------------------------------------------
+4. INSTRUMENTS (32 x 128 bytes, offset 68)
+-------------------------------------------------------------------------------
+
+  +0    24 bytes  Sample header (see below)
+  +24   32 bytes  Name (NUL-terminated). A first byte of 0 means the
+                  instrument does not exist and has no sample data.
+  +56   word      Volume. ONLY THE HIGH BYTE IS USED (0-64).
+                  In all test files the low byte is 0, e.g. $4000 = 64.
+  +58   6 bytes   Envelope (ADSR-like, see section 4.2)
+  +64   64 bytes  Default fx program: 16 instructions x 4 bytes
+                  (same format as section 8). Used when an event has
+                  fx = 0.
+
+4.1 Sample header (24 bytes)
+
+  +0   long  samp_start    Address of the sample data. The value in the
+                           file is a stale memory address and is ignored;
+                           the player writes the real address on load.
+  +4   long  samp_len      Sample length in BYTES in the file. Used to
+                           locate the next sample.
+  +8   long  samp_stlen    Length (in WORDS) of the initial playback.
+                           Only the low word is used.
+  +12  long  samp_restoff  Loop start in WORDS from the start of the sample.
+  +16  long  samp_restlen  Loop length in WORDS. 1 = no loop (Paula plays
+                           a single word, in practice silence).
+  +20  word  samp_offlen   Not used by the player (various values in the
+                           test files, probably an editor value).
+  +22  word  samp_flags    Not used (always 0 in the test files).
+
+  Note: stlen is not always len/2; 26 instruments in the test files have
+  stlen*2 != len.
+
+  Playback: When a note is triggered, start/stlen are written to Paula. On
+  the following frame start + restoff*2 and restlen are written, which
+  Paula picks up when the first part has finished (the usual
+  "attack + loop" technique).
+
+4.2 Envelope (6 bytes, offset +58)
+
+  +0  rate[0]   Attack time  (frames - 1)
+  +1  rate[1]   Decay time
+  +2  rate[2]   Release time
+  +3  level[0]  Attack level (0-255)
+  +4  level[1]  Decay/sustain level
+  +5  level[2]  Release level
+
+  Phases: 0 = ATTACK, 1 = DECAY, 2 = RELEASE, 3 = SUSTAIN.
+  On a new note the envelope starts in phase 0 at level 0. Each phase
+  slides linearly from the current level to level[phase] over
+  rate[phase]+1 frames, then moves on: ATTACK -> DECAY -> SUSTAIN,
+  RELEASE -> SUSTAIN. In SUSTAIN the level stays put. RELEASE is only
+  reached via note 126 (see 7.2).
+
+  Typical value in the test files: [0,0,0, 255,255,0] = full level at
+  once, held, and release goes to 0.
+
+
+-------------------------------------------------------------------------------
+5. ARPEGGIO TABLES (64 x 9 bytes, offset 4164)
+-------------------------------------------------------------------------------
+
+  +0       byte   (length << 4) | speed
+                  length: number of notes (1-15, 0 means 8)
+                  speed:  roughly speed+1 frames per note
+  +1..+8   bytes  Semitone offsets, added to the base note
+                  (index into the note table).
+
+Example: $30 F9 FD 02 ... = length 3, speed 0, notes -7, -3, +2.
+
+
+-------------------------------------------------------------------------------
+6. LFO WAVEFORMS (16 x 128 bytes, offset 4740)
+-------------------------------------------------------------------------------
+
+16 tables of 128 signed bytes (-128..127), used by vibrato and tremolo.
+The position wraps modulo 128. In the test files LFO 0 is typically a
+sine (00 04 0B 11 18 1E ...).
+
+
+-------------------------------------------------------------------------------
+7. TABLE ENTRIES AND EVENTS
+-------------------------------------------------------------------------------
+
+7.1 Table entry (12 bytes, starting at offset 6826)
+
+One entry = one position in the song, 3 bytes per voice (voices 0-3):
+
+  +0  byte  track     Track number (0-255)
+  +1  byte  instadd   Added to the instrument number (instrument
+                      transpose)
+  +2  byte  noteadd   Added to the note number (transpose in semitones)
+
+A track is 32 rows (events). Track n starts at
+  event_base + n * 32 * 6.
+A new entry is loaded every time 32 rows have been played.
+
+7.2 Event (6 bytes)
+
+  +0  byte  note     Bits 0-6:
+                       0       = no new note (row is ignored)
+                       1-36    = note (after noteadd), see note table
+                       126     = RELEASE (envelope enters release phase)
+                       127     = VOICE OFF (channel DMA is switched off)
+                     Bit 7 = "no retrigger": pitch, glide, arpeggio and
+                       volume are updated, but sample, envelope and fx are
+                       not restarted (legato).
+  +1  byte  sample   0 = keep current instrument, 1-32 = instrument
+                     (minus 1, plus instadd, AND $1F).
+  +2  byte  fx       0 = use the instrument's default fx program,
+                     1-255 = use fx program n (section 8).
+  +3  byte  vol      Signed value added to the instrument volume.
+  +4  byte  flags    See below.
+  +5  byte  par      Parameter for the flag effects.
+
+  Flags:
+    bit 0  ARPEGGIO     par = arpeggio number (0-63)
+    bit 1  SIMPLEGLIDE  par = signed period change per frame
+    bit 2  NONOTEADD    ignore the entry's noteadd
+    bit 3  NOINSTADD    ignore the entry's instadd
+    bit 4  SUPERGLIDE   glide to the next event's note over par+1 frames.
+                        The next event in the track is used only as the
+                        target and is not played itself. Takes priority
+                        over ARPEGGIO.
+    bit 5  ARPONCE      the arpeggio is played only once (otherwise loops)
+    bit 6  ARPBLOW      sample and envelope are retriggered on every
+                        arpeggio note
+
+  Note table (Amiga periods, 3 octaves, note 1 = first value):
+    856 808 762 720 678 640 604 570 538 508 480 453
+    428 404 381 360 339 320 302 285 269 254 240 226
+    214 202 190 180 170 160 151 143 135 127 120 113
+  Note 1 = C-1 in ProTracker terms, note 36 = B-3. The player does not
+  check the upper bound, so notes > 36 read past the table. The highest
+  note in the test files is 36. Periods below 113 are clamped to 113.
+
+
+-------------------------------------------------------------------------------
+8. FX PROGRAMS (after the events)
+-------------------------------------------------------------------------------
+
+The fx area contains exactly 256 programs stored back to back. Each
+program is a sequence of 4-byte instructions ending with an instruction
+whose first byte is 0 (STOP). The terminator belongs to the program. To
+find program n you therefore have to walk through the programs from the
+start. Many programs are empty (a single STOP instruction).
+
+Instruction (4 bytes):
+  +0  byte  ins     Bits 4-7: opcode, bits 0-3: LFO number (used by the
+                    *.level opcodes)
+  +1  byte  value
+  +2  word  time
+
+  Opcode  Name              Effect
+  ------  ----------------  ------------------------------------------------
+  0       STOP              The program stops for this voice.
+  1       VIBRATO.level     Vibrato depth slides to value over time+1
+                            frames, LFO = bits 0-3.
+  2       VIBRATO.speed     Vibrato speed slides to value over time+1
+                            frames.
+  3       TREMOLO.level     As 1, but for volume.
+  4       TREMOLO.speed     As 2, but for volume.
+  5       SPECIAL.level     Not applied by this player (no effect).
+  6       SPECIAL.speed     No effect.
+  7       DELAY             Wait time frames, then continue with the next
+                            instruction.
+  8       GOTO              Continue in fx program number value.
+  9-15    -                 Undefined (jumps outside the table).
+
+  Opcodes 0-6 and 8 are executed one after another within the same frame
+  until a DELAY or STOP is reached.
+
+  Vibrato:  period = base period + (LFO[pos] * level) >> 7
+  Tremolo:  volume = base volume + (LFO[pos] * level) >> 9
+  pos += speed every frame (modulo 128). level and speed are 0-255.
+  If the target level is 0, the effect is switched off immediately.
+
+Example default program: 10 00 0000 / 30 00 0000 / 50 00 0000 /
+00 00 0000 = switch vibrato, tremolo and special off, stop.
+
+
+-------------------------------------------------------------------------------
+9. SAMPLE DATA
+-------------------------------------------------------------------------------
+
+Directly after the fx area comes the sample data: 8-bit signed PCM, no
+padding. The order is instrument 0-31, but only instruments with a name
+(first name byte != 0) have data, each with samp_len bytes.
+
+
+-------------------------------------------------------------------------------
+10. VOLUME CALCULATION (per frame)
+-------------------------------------------------------------------------------
+
+  basevolume = instrument.volume (high byte) + event.vol   (signed)
+  src        = (basevolume * envelope level) >> 8
+  volume     = src + tremolo, clamped to at most 64 (no lower bound)
+
+
+-------------------------------------------------------------------------------
+11. FORMAT DETECTION
+-------------------------------------------------------------------------------
+
+apTME.library recognises a module as follows:
+  1. size = 6826 + N_entries*12 + N_events*6
+  2. Walk through the 256 fx programs (as in section 8), adding 4 bytes per
+     instruction. Return "unknown" if this runs past the end of the file.
+  3. Add samp_len for every instrument that has a name.
+  4. The module is accepted if the result is within +/- 64 bytes of the
+     file size.
+
+In all 15 test files the difference is exactly 0.
+
+
+-------------------------------------------------------------------------------
+12. PLAYBACK SEQUENCE (summary)
+-------------------------------------------------------------------------------
+
+Every frame:
+  1. Switch on DMA for channels that were triggered in the previous frame.
+  2. Count down the speed counter. On underflow (every speed+1 frames):
+     - after 32 rows: load the next table entry (loop at tune.end)
+     - read one row (event) for each of the 4 voices
+  3. Run the fx programs (DELAY counters, new instructions).
+  4. Calculate glide, arpeggio, vibrato, envelope and tremolo, and write
+     period, volume and sample address/length to Paula ($DFF0A0...).
+
+The player sets ADKCON = $00FF on init (no modulation between channels).
+
+
+-------------------------------------------------------------------------------
+13. NOTES ON apTME.library (not part of the format)
+-------------------------------------------------------------------------------
+
+  - The library always reports 16 subsongs, including the empty ones.
+  - TM_GetSampleInfo reads the volume from the LOW byte (inst_volume+1),
+    while the player uses the high byte. Since the low byte is 0 in all
+    test files, the sample list shows volume 0. This is a bug in the
+    adapter.
+  - TM_GetSampleInfo writes a NUL into the instrument name at byte 20
+    (modifies the module data in memory and truncates names to 20
+    characters).
+  - The samp_start fields in the module are overwritten on load with real
+    addresses, so a module cannot be played twice from a copy without
+    re-initialisation. Sample data must be in CHIP RAM.
+  - The "times" counter (MUSIC_Times) is never decremented (the line is
+    commented out), so songs play forever.
+
+===============================================================================

@@ -209,6 +209,9 @@
     <Project Path="Agents/Players/Tfmx/Tfmx.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>
+    <Project Path="Agents/Players/TheMusicalEnlightenment/TheMusicalEnlightenment.csproj" Id="d0ab47f8-a9f6-4256-ab00-96fa8705ff11">
+      <BuildType Solution="Package|*" Project="Release" />
+    </Project>
     <Project Path="Agents/Players/VoodooSupremeSynthesizer/VoodooSupremeSynthesizer.csproj">
       <BuildType Solution="Package|*" Project="Release" />
     </Project>

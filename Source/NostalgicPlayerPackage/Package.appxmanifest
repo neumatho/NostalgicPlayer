@@ -1466,6 +1466,14 @@
             <uap:DisplayName>Light Speed Player</uap:DisplayName>
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="tmefile">
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="audio/x-tme">.tme</uap:FileType>
+            </uap:SupportedFileTypes>
+            <uap:DisplayName>The Musical Enlightenment</uap:DisplayName>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>
