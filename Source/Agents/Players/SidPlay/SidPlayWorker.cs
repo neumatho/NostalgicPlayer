@@ -5,6 +5,7 @@
 /******************************************************************************/
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Polycode.NostalgicPlayer.Agent.Player.SidPlay.Roms;
 using Polycode.NostalgicPlayer.Kit.Bases;
@@ -31,6 +32,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 
 		private readonly ISettingsFactory settingsFactory;
 		private readonly IFontFactory fontFactory;
+		private readonly IBitmapFactory bitmapFactory;
 
 		private SidTune sidTune;
 
@@ -55,10 +57,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		private static readonly SidStil sidStil = new SidStil();
 		private static readonly SidSongLength sidSongLength = new SidSongLength();
 
+		private IFont commentFont;
+
 		private List<string> comments;
 		private List<string> lyrics;
-
-		private IFont commentFont;
+		private SidPicture sidPicture;
 
 		private DurationInfo[] allDurationInfo;
 
@@ -69,10 +72,11 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public SidPlayWorker(ISettingsFactory settingsFactory, IFontFactory fontFactory)
+		public SidPlayWorker(ISettingsFactory settingsFactory, IFontFactory fontFactory, IBitmapFactory bitmapFactory)
 		{
 			this.settingsFactory = settingsFactory;
 			this.fontFactory = fontFactory;
+			this.bitmapFactory = bitmapFactory;
 		}
 
 
@@ -237,6 +241,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 					for (uint i = 0; i < lyricsCount; i++)
 						lyrics.Add(tuneInfo.LyricsString(i));
 				}
+
+				// Get picture if any
+				sidPicture = new SidPicture(bitmapFactory);
+				sidPicture.LoadPictures(settings.CgscPicturePath, fileInfo.FileName);
 			}
 			catch (Exception)
 			{
@@ -617,6 +625,15 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 		/// </summary>
 		/********************************************************************/
 		public override IFont LyricsFont => CommentFont;
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return all pictures available
+		/// </summary>
+		/********************************************************************/
+		public override PictureInfo[] Pictures => sidPicture.GetPictures().ToArray();
 
 
 

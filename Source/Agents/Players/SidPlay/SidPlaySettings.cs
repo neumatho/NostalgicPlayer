@@ -296,5 +296,19 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlay
 
 			set => settings.SetBoolEntry("HVSC", "SongLength", value);
 		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Full path to the CGSC picture directory
+		/// </summary>
+		/********************************************************************/
+		public string CgscPicturePath
+		{
+			get => settings.GetStringEntry("CGSC", "PicturePath");
+
+			set => settings.SetStringEntry("CGSC", "PicturePath", value);
+		}
 	}
 }

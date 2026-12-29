@@ -11,6 +11,12 @@ namespace Polycode.NostalgicPlayer.Platform
 	public interface IBitmapFactory
 	{
 		/// <summary>
+		/// Create a new bitmap with the size given and with the image in
+		/// 32bppArgb format
+		/// </summary>
+		IBitmap Create(int[] image, int width, int height);
+
+		/// <summary>
 		/// Scale the given bitmap to the size given and return a new one
 		/// </summary>
 		IBitmap Create(IBitmap originalBitmap, int width, int height);

@@ -182,10 +182,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			digiboostCheckBox.Checked = settings.DigiBoostEnabled;
 			mixerComboBox.SelectedIndex = (int)settings.Mixer;
 
-			hvscvPathTextBox.Text = settings.HvscPath;
+			hvscPathTextBox.Text = settings.HvscPath;
 			stilCheckBox.Checked = settings.StilEnabled;
 			bugListCheckBox.Checked = settings.BugListEnabled;
 			songLengthCheckBox.Checked = settings.SongLengthEnabled;
+
+			cgscPicturePathTextBox.Text = settings.CgscPicturePath;
 		}
 
 
@@ -235,10 +237,12 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			settings.DigiBoostEnabled = digiboostCheckBox.Checked;
 			settings.Mixer = (SidPlay.SidPlaySettings.MixerType)mixerComboBox.SelectedIndex;
 
-			settings.HvscPath = hvscvPathTextBox.Text;
+			settings.HvscPath = hvscPathTextBox.Text;
 			settings.StilEnabled = stilCheckBox.Checked;
 			settings.BugListEnabled = bugListCheckBox.Checked;
 			settings.SongLengthEnabled = songLengthCheckBox.Checked;
+
+			settings.CgscPicturePath = cgscPicturePathTextBox.Text;
 
 			// Save the settings to disk
 			settings.Settings.SaveSettings();
@@ -259,14 +263,28 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 		#region Event handlers
 		/********************************************************************/
 		/// <summary>
-		/// Is called when the user click the directory button
+		/// Is called when the user click the HVSC directory button
 		/// </summary>
 		/********************************************************************/
 		private void HvscPathButton_Click(object sender, System.EventArgs e)
 		{
-			string newDirectory = SelectDirectory(hvscvPathTextBox.Text);
+			string newDirectory = SelectDirectory(hvscPathTextBox.Text);
 			if (!string.IsNullOrEmpty(newDirectory))
-				hvscvPathTextBox.Text = newDirectory;
+				hvscPathTextBox.Text = newDirectory;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Is called when the user click the CGSC picture directory button
+		/// </summary>
+		/********************************************************************/
+		private void CgscPicturePathButton_Click(object sender, System.EventArgs e)
+		{
+			string newDirectory = SelectDirectory(cgscPicturePathTextBox.Text);
+			if (!string.IsNullOrEmpty(newDirectory))
+				cgscPicturePathTextBox.Text = newDirectory;
 		}
 		#endregion
 

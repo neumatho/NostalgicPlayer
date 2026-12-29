@@ -61,6 +61,24 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to CGSC.
+        /// </summary>
+        internal static string IDS_SETTINGS_CGSC {
+            get {
+                return ResourceManager.GetString("IDS_SETTINGS_CGSC", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Path to CGSC picture collection.
+        /// </summary>
+        internal static string IDS_SETTINGS_CGSC_PICPATH {
+            get {
+                return ResourceManager.GetString("IDS_SETTINGS_CGSC_PICPATH", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to CIA model.
         /// </summary>
         internal static string IDS_SETTINGS_CIA {

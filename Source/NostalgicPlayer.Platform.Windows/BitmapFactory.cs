@@ -6,6 +6,8 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 namespace Polycode.NostalgicPlayer.Platform.Windows
@@ -16,6 +18,25 @@ namespace Polycode.NostalgicPlayer.Platform.Windows
 	[SupportedOSPlatform("windows")]
 	internal class BitmapFactory : IBitmapFactory
 	{
+		/********************************************************************/
+		/// <summary>
+		/// Create a new bitmap with the size given and with the image in
+		/// 32bppArgb format
+		/// </summary>
+		/********************************************************************/
+		public IBitmap Create(int[] image, int width, int height)
+		{
+			Bitmap bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+
+			BitmapData data = bitmap.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, bitmap.PixelFormat);
+			Marshal.Copy(image, 0, data.Scan0, image.Length);
+			bitmap.UnlockBits(data);
+
+			return new WindowsBitmap(bitmap);
+		}
+
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Scale the given bitmap to the size given and return a new one

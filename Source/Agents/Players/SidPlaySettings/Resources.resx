@@ -156,6 +156,9 @@
   <data name="IDS_SETTINGS_HVSC" xml:space="preserve">
     <value>HVSC</value>
   </data>
+  <data name="IDS_SETTINGS_CGSC" xml:space="preserve">
+    <value>CGSC</value>
+  </data>
   <data name="IDS_SETTINGS_HVSC_BUGLIST" xml:space="preserve">
     <value>Enable bug list</value>
   </data>
@@ -200,5 +203,8 @@
   </data>
   <data name="IDS_SETTINGS_SID_NOT_KNOWN" xml:space="preserve">
     <value>Only when model is not known</value>
+  </data>
+  <data name="IDS_SETTINGS_CGSC_PICPATH" xml:space="preserve">
+    <value>Path to CGSC picture collection</value>
   </data>
 </root>

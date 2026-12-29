@@ -181,4 +181,10 @@ SID modules contains tunes and sound effects from the good old Commodore 64.  Th
   <data name="IDS_SID_NOT_PRESENT" xml:space="preserve">
     <value>Not present</value>
   </data>
+  <data name="IDS_SID_PICTURE" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="IDS_SID_PICTURE_ALT" xml:space="preserve">
+    <value>Alternative picture</value>
+  </data>
 </root>

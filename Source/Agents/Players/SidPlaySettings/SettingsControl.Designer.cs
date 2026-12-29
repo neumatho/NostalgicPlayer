@@ -51,7 +51,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			sidNotKnownRadioButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicRadioButton();
 			hvscGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
 			hvscLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
-			hvscvPathTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
+			hvscPathTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
 			hvscPathButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			songLengthCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			stilCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
@@ -61,6 +61,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			enableFilterCheckBox = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox();
 			mixerLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			mixerComboBox = new Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox();
+			cgscGroupBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox();
+			cgscPicturePathButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
+			cgscPicturePathTextBox = new Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox();
+			cgscPictureLabel = new Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel();
 			((System.ComponentModel.ISupportInitialize)controlResource).BeginInit();
 			ciaGroupBox.SuspendLayout();
 			clockGroupBox.SuspendLayout();
@@ -69,6 +73,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			sidPanel.SuspendLayout();
 			hvscGroupBox.SuspendLayout();
 			optionsGroupBox.SuspendLayout();
+			cgscGroupBox.SuspendLayout();
 			SuspendLayout();
 			// 
 			// controlResource
@@ -204,7 +209,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			// 
 			// sidGroupBox
 			// 
-			sidGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
 			sidGroupBox.Controls.Add(sid8580RadioButton);
 			sidGroupBox.Controls.Add(sid6581RadioButton);
 			sidGroupBox.Controls.Add(sidPanel);
@@ -264,7 +268,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			// 
 			hvscGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 			hvscGroupBox.Controls.Add(hvscLabel);
-			hvscGroupBox.Controls.Add(hvscvPathTextBox);
+			hvscGroupBox.Controls.Add(hvscPathTextBox);
 			hvscGroupBox.Controls.Add(hvscPathButton);
 			hvscGroupBox.Controls.Add(songLengthCheckBox);
 			hvscGroupBox.Controls.Add(stilCheckBox);
@@ -285,13 +289,13 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			hvscLabel.TabIndex = 0;
 			hvscLabel.Text = "Path to HVSC collection";
 			// 
-			// hvscvPathTextBox
+			// hvscPathTextBox
 			// 
-			hvscvPathTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-			hvscvPathTextBox.Location = new System.Drawing.Point(142, 22);
-			hvscvPathTextBox.Name = "hvscvPathTextBox";
-			hvscvPathTextBox.Size = new System.Drawing.Size(422, 21);
-			hvscvPathTextBox.TabIndex = 1;
+			hvscPathTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			hvscPathTextBox.Location = new System.Drawing.Point(168, 22);
+			hvscPathTextBox.Name = "hvscPathTextBox";
+			hvscPathTextBox.Size = new System.Drawing.Size(396, 21);
+			hvscPathTextBox.TabIndex = 1;
 			// 
 			// hvscPathButton
 			// 
@@ -306,7 +310,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			// 
 			// songLengthCheckBox
 			// 
-			songLengthCheckBox.Location = new System.Drawing.Point(350, 47);
+			songLengthCheckBox.Location = new System.Drawing.Point(376, 47);
 			songLengthCheckBox.Name = "songLengthCheckBox";
 			controlResource.SetResourceKey(songLengthCheckBox, "IDS_SETTINGS_HVSC_SONGLENGTH");
 			songLengthCheckBox.Size = new System.Drawing.Size(165, 16);
@@ -315,7 +319,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			// 
 			// stilCheckBox
 			// 
-			stilCheckBox.Location = new System.Drawing.Point(142, 47);
+			stilCheckBox.Location = new System.Drawing.Point(168, 47);
 			stilCheckBox.Name = "stilCheckBox";
 			controlResource.SetResourceKey(stilCheckBox, "IDS_SETTINGS_HVSC_STIL");
 			stilCheckBox.Size = new System.Drawing.Size(83, 16);
@@ -324,7 +328,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			// 
 			// bugListCheckBox
 			// 
-			bugListCheckBox.Location = new System.Drawing.Point(239, 47);
+			bugListCheckBox.Location = new System.Drawing.Point(265, 47);
 			bugListCheckBox.Name = "bugListCheckBox";
 			controlResource.SetResourceKey(bugListCheckBox, "IDS_SETTINGS_HVSC_BUGLIST");
 			bugListCheckBox.Size = new System.Drawing.Size(95, 16);
@@ -333,7 +337,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			// 
 			// optionsGroupBox
 			// 
-			optionsGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+			optionsGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
 			optionsGroupBox.Controls.Add(digiboostCheckBox);
 			optionsGroupBox.Controls.Add(enableFilterCheckBox);
 			optionsGroupBox.Controls.Add(mixerLabel);
@@ -381,18 +385,61 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			mixerComboBox.Size = new System.Drawing.Size(160, 21);
 			mixerComboBox.TabIndex = 3;
 			// 
+			// cgscGroupBox
+			// 
+			cgscGroupBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			cgscGroupBox.Controls.Add(cgscPicturePathButton);
+			cgscGroupBox.Controls.Add(cgscPicturePathTextBox);
+			cgscGroupBox.Controls.Add(cgscPictureLabel);
+			cgscGroupBox.Location = new System.Drawing.Point(8, 273);
+			cgscGroupBox.Name = "cgscGroupBox";
+			controlResource.SetResourceKey(cgscGroupBox, "IDS_SETTINGS_CGSC");
+			cgscGroupBox.Size = new System.Drawing.Size(596, 53);
+			cgscGroupBox.TabIndex = 5;
+			cgscGroupBox.Text = "CGSC";
+			// 
+			// cgscPicturePathButton
+			// 
+			cgscPicturePathButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+			cgscPicturePathButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.General;
+			cgscPicturePathButton.ImageName = "Path";
+			cgscPicturePathButton.Location = new System.Drawing.Point(568, 21);
+			cgscPicturePathButton.Name = "cgscPicturePathButton";
+			cgscPicturePathButton.Size = new System.Drawing.Size(22, 22);
+			cgscPicturePathButton.TabIndex = 2;
+			cgscPicturePathButton.Click += CgscPicturePathButton_Click;
+			// 
+			// cgscPicturePathTextBox
+			// 
+			cgscPicturePathTextBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+			cgscPicturePathTextBox.Location = new System.Drawing.Point(168, 22);
+			cgscPicturePathTextBox.Name = "cgscPicturePathTextBox";
+			controlResource.SetResourceKey(cgscPicturePathTextBox, "cgscPicturePathTextBox");
+			cgscPicturePathTextBox.Size = new System.Drawing.Size(396, 21);
+			cgscPicturePathTextBox.TabIndex = 1;
+			// 
+			// cgscPictureLabel
+			// 
+			cgscPictureLabel.Location = new System.Drawing.Point(6, 26);
+			cgscPictureLabel.Name = "cgscPictureLabel";
+			controlResource.SetResourceKey(cgscPictureLabel, "IDS_SETTINGS_CGSC_PICPATH");
+			cgscPictureLabel.Size = new System.Drawing.Size(156, 13);
+			cgscPictureLabel.TabIndex = 0;
+			cgscPictureLabel.Text = "Path to CGSC picture collection";
+			// 
 			// SettingsControl
 			// 
 			AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
 			BackColor = System.Drawing.Color.Transparent;
+			Controls.Add(cgscGroupBox);
 			Controls.Add(optionsGroupBox);
 			Controls.Add(hvscGroupBox);
 			Controls.Add(sidGroupBox);
 			Controls.Add(clockGroupBox);
 			Controls.Add(ciaGroupBox);
-			MinimumSize = new System.Drawing.Size(612, 277);
+			MinimumSize = new System.Drawing.Size(612, 334);
 			Name = "SettingsControl";
-			Size = new System.Drawing.Size(612, 277);
+			Size = new System.Drawing.Size(612, 334);
 			((System.ComponentModel.ISupportInitialize)controlResource).EndInit();
 			ciaGroupBox.ResumeLayout(false);
 			clockGroupBox.ResumeLayout(false);
@@ -403,6 +450,8 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 			hvscGroupBox.PerformLayout();
 			optionsGroupBox.ResumeLayout(false);
 			optionsGroupBox.PerformLayout();
+			cgscGroupBox.ResumeLayout(false);
+			cgscGroupBox.PerformLayout();
 			ResumeLayout(false);
 
 		}
@@ -428,7 +477,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox hvscGroupBox;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel hvscLabel;
 		private Polycode.NostalgicPlayer.Controls.Containers.NostalgicGroupBox optionsGroupBox;
-		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox hvscvPathTextBox;
+		private Polycode.NostalgicPlayer.Controls.Inputs.NostalgicTextBox hvscPathTextBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton hvscPathButton;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox stilCheckBox;
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox songLengthCheckBox;
@@ -440,5 +489,9 @@ namespace Polycode.NostalgicPlayer.Agent.Player.SidPlaySettings
 		private Polycode.NostalgicPlayer.Controls.Buttons.NostalgicCheckBox digiboostCheckBox;
 		private Polycode.NostalgicPlayer.Controls.Lists.NostalgicComboBox mixerComboBox;
 		private Polycode.NostalgicPlayer.Controls.Texts.NostalgicLabel mixerLabel;
+		private Controls.Containers.NostalgicGroupBox cgscGroupBox;
+		private Controls.Texts.NostalgicLabel cgscPictureLabel;
+		private Controls.Inputs.NostalgicTextBox cgscPicturePathTextBox;
+		private Controls.Buttons.NostalgicImageButton cgscPicturePathButton;
 	}
 }
