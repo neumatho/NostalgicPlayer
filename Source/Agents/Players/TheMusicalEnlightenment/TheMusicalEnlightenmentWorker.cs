@@ -3,7 +3,6 @@
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
-using System;
 using System.Collections.Generic;
 using Polycode.NostalgicPlayer.Agent.Player.TheMusicalEnlightenment.Containers;
 using Polycode.NostalgicPlayer.Kit.Bases;
@@ -73,15 +72,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.TheMusicalEnlightenment
 		/********************************************************************/
 		public override AgentResult Load(PlayerFileInfo fileInfo, out string errorMessage)
 		{
-			try
-			{
-				return LoadModule(fileInfo.ModuleStream, out errorMessage) ? AgentResult.Ok : AgentResult.Error;
-			}
-			catch (Exception)
-			{
-				Cleanup();
-				throw;
-			}
+			return LoadModule(fileInfo.ModuleStream, out errorMessage) ? AgentResult.Ok : AgentResult.Error;
 		}
 		#endregion
 

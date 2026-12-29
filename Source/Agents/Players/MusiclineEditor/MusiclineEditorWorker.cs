@@ -97,15 +97,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.MusiclineEditor
 		/********************************************************************/
 		public override AgentResult Load(PlayerFileInfo fileInfo, out string errorMessage)
 		{
-			try
-			{
-				return LoadModule(fileInfo.ModuleStream, out errorMessage) ? AgentResult.Ok : AgentResult.Error;
-			}
-			catch (Exception)
-			{
-				Cleanup();
-				throw;
-			}
+			return LoadModule(fileInfo.ModuleStream, out errorMessage) ? AgentResult.Ok : AgentResult.Error;
 		}
 		#endregion
 

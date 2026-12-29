@@ -69,15 +69,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.RichardJoseph
 		/********************************************************************/
 		public override AgentResult Load(PlayerFileInfo fileInfo, out string errorMessage)
 		{
-			try
-			{
-				return LoadModule(fileInfo, out errorMessage) ? AgentResult.Ok : AgentResult.Error;
-			}
-			catch (Exception)
-			{
-				Cleanup();
-				throw;
-			}
+			return LoadModule(fileInfo, out errorMessage) ? AgentResult.Ok : AgentResult.Error;
 		}
 		#endregion
 
