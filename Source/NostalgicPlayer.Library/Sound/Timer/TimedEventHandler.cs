@@ -163,6 +163,25 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Timer
 
 		/********************************************************************/
 		/// <summary>
+		/// Return the number of frames until next event
+		/// </summary>
+		/********************************************************************/
+		public int GetWaitTimeUntilNextEvent()
+		{
+			if (events.Count == 0)
+				return int.MaxValue;
+
+			events.Sort();
+
+			EventItem item = events[0];
+
+			return (int)(item.ExecutionTime - currentTimeInFrames);
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
 		/// Will execute all events before the current time
 		/// </summary>
 		/********************************************************************/

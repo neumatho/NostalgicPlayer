@@ -22,6 +22,8 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 	{
 		private static readonly SubSongInfo subSongInfo = new SubSongInfo(1, 0);
 
+		private readonly List<EventArgs> events = new List<EventArgs>();
+
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
@@ -243,6 +245,21 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		public event SubSongChangedEventHandler SubSongChanged;
 		#endregion
 
+		#region IEvent implementation
+		/********************************************************************/
+		/// <summary>
+		/// Return all events that needs to be triggered from the player
+		/// </summary>
+		/********************************************************************/
+		public virtual EventArgs[] GetTriggeredEvents()
+		{
+			EventArgs[] result = events.ToArray();
+			events.Clear();
+
+			return result;
+		}
+		#endregion
+
 		#region Helper methods
 		/********************************************************************/
 		/// <summary>
@@ -291,6 +308,20 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		protected uint PeriodToFrequency(ushort period)
 		{
 			return period != 0 ? 3546895U / period : 0;
+		}
+
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Call this so put an event on the queue instead of trigger it
+		/// directly
+		/// </summary>
+		/********************************************************************/
+		protected void AddEventToQueue(EventArgs e)
+		{
+			if (!doNotTrigEvents)
+				events.Add(e);
 		}
 
 

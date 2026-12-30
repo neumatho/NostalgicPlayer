@@ -50,6 +50,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 		private int[][] mixingBuffers;				// A buffer for each mixer channel to hold the mixed data
 		private int bufferSizeInFrames;				// The maximum number of frames a buffer can be
 		private int framesLeft;						// Number of frames left to call the player
+		private int eventFramesLeft;				// Number of frames left to call the next event
 
 		private int framesTakenSinceLastCall;		// Holds number of frames taken since the last call to Play(). Used by channel visualizers
 
@@ -214,6 +215,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 			// Initialize ticks left to call the player
 			framesLeft = 0;
 			framesTakenSinceLastCall = 0;
+
+			eventFramesLeft = 0;
 
 			// Ok to play
 			playing = true;
@@ -603,11 +606,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 
 			if (playing)
 			{
-				// This method is called right after the previous buffer has been played,
-				// so at this point, add the number of samples played since last call
-				DoTimedEvents();
-				IncreaseCurrentTime(framesToProcess);
-
 				// Set all the mixer channels to enabled/disabled depending on the user state
 				for (int i = 0; i < virtualChannelCount; i++)
 				{
@@ -619,6 +617,13 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 				int todoInFrames = framesToProcess;
 				while (todoInFrames > 0)
 				{
+					if (eventFramesLeft == 0)
+					{
+						DoTimedEvents();
+
+						eventFramesLeft = GetWaitTimeUntilNextEvent();
+					}
+
 					if (framesLeft == 0)
 					{
 						// Call the player to play the next frame
@@ -653,6 +658,8 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 							foreach (EventArgs e in currentPlayer.GetTriggeredEvents())
 								timedEventHandler.AddEvent(new PlayerEvent(this, e), framesTakenSinceLastCall);
 
+							eventFramesLeft = GetWaitTimeUntilNextEvent();
+
 							framesTakenSinceLastCall = 0;
 							framesLeft = CalculateFramesUntilNextPlayCall(mixerFrequency);
 
@@ -683,7 +690,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 					}
 
 					// Find the number of frames to mix
-					int leftInFrames = Math.Min(framesLeft, todoInFrames);
+					int leftInFrames = Math.Min(Math.Min(framesLeft, todoInFrames), eventFramesLeft);
 
 					// Call visualizers
 					currentVisualizer.TellAgentsAboutChannelChange(leftInFrames);
@@ -703,8 +710,11 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer.Channels.Mixers
 					// Calculate new values for the counter variables
 					framesTakenSinceLastCall += leftInFrames;
 					framesLeft -= leftInFrames;
+					eventFramesLeft -= leftInFrames;
 					todoInFrames -= leftInFrames;
 					totalFrames += leftInFrames;
+
+					IncreaseCurrentTime(leftInFrames);
 
 					// Check all the channels to see if they are still active
 					SetChannelAsActive(currentPlayer.VirtualChannels, mixerChannelInfo);

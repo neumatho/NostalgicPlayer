@@ -272,21 +272,6 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		}
 		#endregion
 
-		#region IEvent implementation
-		/********************************************************************/
-		/// <summary>
-		/// Return all events that needs to be triggered from the player
-		/// </summary>
-		/********************************************************************/
-		public virtual EventArgs[] GetTriggeredEvents()
-		{
-			EventArgs[] result = events.ToArray();
-			events.Clear();
-
-			return result;
-		}
-		#endregion
-
 		#region Helper methods
 		/********************************************************************/
 		/// <summary>

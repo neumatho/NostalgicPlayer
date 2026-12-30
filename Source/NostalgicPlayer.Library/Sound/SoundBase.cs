@@ -23,8 +23,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 		/// <summary></summary>
 		protected TimedEventWithNoLatencyHandler noLatencyTimedEventHandler;
 
-		private int framesPlayedLastRound;
-
 		private ClockUpdatedEvent clockUpdatedEvent;
 		private PositionChangedEvent positionChangedEvent;
 
@@ -159,7 +157,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 			// Initializer event timer
 			timedEventHandler = new TimedEventHandler();
 			noLatencyTimedEventHandler = new TimedEventWithNoLatencyHandler();
-			framesPlayedLastRound = 0;
 
 			clockUpdatedEvent = new ClockUpdatedEvent(this, noLatencyTimedEventHandler);
 			positionChangedEvent = new PositionChangedEvent(this, noLatencyTimedEventHandler);
@@ -236,15 +233,25 @@ namespace Polycode.NostalgicPlayer.Library.Sound
 		#region Helper methods
 		/********************************************************************/
 		/// <summary>
-		/// Increase the current time by the number of samples given
+		/// Increase the current time by the number of frames given
 		/// </summary>
 		/********************************************************************/
 		protected void IncreaseCurrentTime(int numberOfFrames)
 		{
-			timedEventHandler.IncreaseCurrentTime(framesPlayedLastRound);
-			noLatencyTimedEventHandler?.IncreaseCurrentTime(framesPlayedLastRound);
+			timedEventHandler.IncreaseCurrentTime(numberOfFrames);
+			noLatencyTimedEventHandler?.IncreaseCurrentTime(numberOfFrames);
+		}
 
-			framesPlayedLastRound = numberOfFrames;
+
+
+		/********************************************************************/
+		/// <summary>
+		/// Return the number of frames until next event
+		/// </summary>
+		/********************************************************************/
+		protected int GetWaitTimeUntilNextEvent()
+		{
+			return Math.Min(timedEventHandler.GetWaitTimeUntilNextEvent(), noLatencyTimedEventHandler.GetWaitTimeUntilNextEvent());
 		}
 
 

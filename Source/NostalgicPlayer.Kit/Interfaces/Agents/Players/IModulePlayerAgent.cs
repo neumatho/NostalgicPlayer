@@ -14,7 +14,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players
 	/// <summary>
 	/// Agents of this type can play modules
 	/// </summary>
-	public interface IModulePlayerAgent : IPlayerAgent
+	public interface IModulePlayerAgent : IPlayerAgent, IEvent
 	{
 		/// <summary>
 		/// Return some flags telling what the player supports

@@ -10,7 +10,7 @@ namespace Polycode.NostalgicPlayer.Kit.Interfaces.Agents.Players
 	/// <summary>
 	/// Agents of this type can play some kind of file
 	/// </summary>
-	public interface IPlayerAgent : IModuleInformation, IEndDetection, IEvent, IAgentWorker
+	public interface IPlayerAgent : IModuleInformation, IEndDetection, IAgentWorker
 	{
 		/// <summary>
 		/// Returns the file extensions that identify this player

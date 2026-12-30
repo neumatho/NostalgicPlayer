@@ -351,10 +351,6 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Resampler
 								timedEventHandler.AddEvent(new ModuleInfoChangedEvent(this, moduleInfoChanged), 0);
 						}
 
-						// Check for other player events
-						foreach (EventArgs e in currentPlayer.GetTriggeredEvents())
-							timedEventHandler.AddEvent(new PlayerEvent(this, e), 0);
-
 						if (currentPlayer.HasEndReached)
 						{
 							currentPlayer.HasEndReached = false;
