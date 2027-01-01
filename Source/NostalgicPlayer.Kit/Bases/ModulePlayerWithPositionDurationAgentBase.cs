@@ -156,12 +156,6 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 			playerRestartTime = TimeSpan.Zero;
 
 			PositionInfoForPositionDuration positionInfo = GetPositionInfo(0);
-			if (positionInfo == null)
-			{
-				errorMessage = string.Empty;
-				return true;
-			}
-
 			InitializeWorkingPositionSubSongArray(positionInfo);
 
 			PlayingFrequency = positionInfo.PlayingFrequency;
@@ -448,7 +442,10 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 		/********************************************************************/
 		private PositionInfoForPositionDuration GetPositionInfo(int index)
 		{
-			return index < currentDurationInfo.PositionInfo.Length ? (PositionInfoForPositionDuration)currentDurationInfo.PositionInfo[index] : null;
+			if (index >= currentDurationInfo.PositionInfo.Length)
+				index = currentDurationInfo.PositionInfo.Length - 1;
+
+			return (PositionInfoForPositionDuration)currentDurationInfo.PositionInfo[index];
 		}
 
 
